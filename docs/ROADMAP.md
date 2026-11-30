@@ -36,6 +36,7 @@ Forward-looking specs for agents and contributors. `SPEC.md` describes what exis
 | F-023 | Interactive programs: `input()`, keys, clicks, timers, games level | P2 | L epic | F-005, F-010, F-017, F-018, F-021 | 04, 05, 08 | Done |
 | F-024 | Robot Buddy: animated, customizable guide and welcome tour | P2 | L epic | F-013, F-014, F-019, F-020 | — | Done |
 | F-025 | Calmer first screen: slim header, More and Tools menus | P2 | M | F-019, F-020, F-022 | — | Done |
+| F-026 | Phone and tablet flow: code, Run and drawing close together | P2 | M | F-019, F-025 | 26, 30 | Approved |
 
 Suggested order: F-003, F-004, F-006 (independent quick wins) → F-001 → F-002 → F-005 → then P2 by maintainer preference.
 
@@ -382,3 +383,11 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 **Status: Done.** Tests in `tests/toolbars.spec.js`. Approved by the maintainer on 2026-11-30. Full spec: [docs/specs/F-025-calmer-first-screen.md](specs/F-025-calmer-first-screen.md). From the 2026-11-30 design critique of `app.html`: about 38 controls above the fold, a drawing toolbar that wraps, and a 140 px header. Decided: a slim one-row header; Copy code and Export .py move into a More ⋯ menu (Reset lesson code and Load Example stay visible); XY, Pointer and Save PNG move into a Tools ⋯ menu (zoom and Clear stay visible). One implementation PR.
 
 **Acceptance criteria.** Header at most 72 px at 1280 and 1440 px in both languages; the drawing header fits on one row; every moved action works by mouse and keyboard with its existing persistence; accessible menus (Esc returns focus, one open at a time, inside the viewport at 390/800/1280 px); a11y and localization tests stay green; the lesson card and Run stay above the fold.
+
+---
+
+## F-026 Phone and tablet flow
+
+**Status: Approved** (maintainer, 2026-11-30). Full spec: [docs/specs/F-026-phone-tablet-flow.md](specs/F-026-phone-tablet-flow.md). From the 2026-11-30 design critique of `app.html`: on a 390 px phone Run is at 967 px and the drawing at 1,963 px; on a 1024 px tablet the drawing sits under the editor. Decided: below 860 px the sidebar becomes a lesson picker with progress and an All lessons button, the code area is shorter, and after a Normal-mode run that draws the page jumps to the drawing with a Back to code button; between 861 and 1180 px the sidebar starts collapsed so code and drawing sit side by side. One implementation PR.
+
+**Acceptance criteria.** Run on the first screen at 390 and 800 px in both languages; the drawing in view after a successful drawing run on phones, never after an error, an input() wait or in Step mode, instant with reduced motion; code beside drawing at 1024 px when the learner never chose a sidebar state, and a stored choice respected; nothing changes above 1180 px; a11y and localization tests stay green.
