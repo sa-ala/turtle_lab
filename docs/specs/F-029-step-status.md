@@ -21,7 +21,7 @@ The second design critique (2026-11-30) found that while a Step run is paused th
 - No change to stepping semantics, speeds or the live-region announcements.
 
 ## User experience
-1. While paused, `#debugInfo` reads **Paused before line N: ‹code› — ‹explanation› Use Next step or Continue.** in Challenge Amber (cream background, amber border, amber ink, semi-bold). After **Next step** it stays paused at the next line; after **Continue** it returns to **Running line N: …**.
+1. While paused, `#debugInfo` reads **Paused. Line N runs next: ‹code› — ‹explanation› Use Next step or Continue.** (wording changed by GAP-44; it first read "Paused before line N") in Challenge Amber (cream background, amber border, amber ink, semi-bold). After **Next step** it stays paused at the next line; after **Continue** it returns to **Running line N: …**.
 2. Running uses Lab Violet (guidance) instead of an off-palette blue; the current code line uses a green-to-violet wash.
 3. In Arabic the code fragment is isolated as left-to-right text.
 4. The status and the step buttons share one flexible row that wraps when the editor column is too narrow for both (at most desktop widths the paused message needs its own line).
@@ -31,7 +31,7 @@ The second design critique (2026-11-30) found that while a Step run is paused th
 ### Strings
 | Key | en | ar |
 | --- | --- | --- |
-| `pausedLine` | Paused before line ${n}: ${code} | متوقف قبل السطر ${n}: ${code} |
+| `pausedLine` | Paused. Line ${n} runs next: ${code} | متوقف. السطر ${n} يعمل بعد ذلك: ${code} |
 | `pausedHint` | Use Next step or Continue. | استخدم الخطوة التالية أو متابعة. |
 
 ## Technical design
