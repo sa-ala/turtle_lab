@@ -83,9 +83,9 @@ test("GAP-18: Arabic-only landing view uses the Arabic font stack on body", asyn
 for (const [lang, collapsed] of [["en", false], ["ar", false], ["en", true]]) {
   test(`GAP-26: no horizontal page scroll at 420px (${lang}${collapsed ? ", sidebar collapsed" : ""})`, async ({ page }) => {
     await page.setViewportSize({ width: 420, height: 900 });
+    if (collapsed) await page.addInitScript(() => localStorage.setItem("tl.side.v1", "1")); // F-026: no collapse button on phones; a stored choice from a wider screen
     await openApp(page);
     if (lang === "ar") await page.selectOption("#langSelect", "ar");
-    if (collapsed) await page.click("#toggleLessons");
     const { scroll, client } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
     expect(scroll).toBeLessThanOrEqual(client);
     await runAndWait(page);
@@ -125,6 +125,7 @@ for (const lang of ["en", "ar"]) {
 for (const width of [1440, 900]) {
   test(`GAP-30: the lesson select stays inside the sidebar at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => localStorage.setItem("tl.side.v1", "0")); // F-026: at 900 px the sidebar starts collapsed unless the learner expanded it
     await openApp(page);
     await selectLesson(page, 46); // a long title
     const box = (sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right }; });
