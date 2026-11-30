@@ -104,7 +104,7 @@ Finishing, skipping or closing it (✕, or Esc while focus is in the bubble or o
 | Event | Once? | Hop to | Says (en) |
 | --- | --- | --- | --- |
 | First successful run | once | Drawing | Nice! Your turtle moved. Try changing a number and run again. |
-| First error | once | Error line | Oops, a bug! Read the red line and the message under your code. |
+| First error | once | Beside the editor at the error line (GAP-34: never on the code or the error banner) | Oops, a bug! Read the red line and the message above your code. |
 | Lesson marked done | every time | — (dock) | You did it! ⭐ |
 | Badge earned | every badge | Badges tab | New badge: *badge*! You unlocked a new look for me: *parts*. *(Try it on button)* |
 | First lesson of a new level | once per level | Lesson card | Welcome to *level name*! |
@@ -155,7 +155,7 @@ A "Show the robot buddy" checkbox for classrooms. Unchecked sets `off`, which re
 | `tour7` | Lessons, help and badges live down here. Collect them all! | الدروس والمساعدة والأوسمة موجودة هنا في الأسفل. اجمعها كلها! |
 | `tour8` | Click me anytime to change my look. Have fun coding! | اضغط عليّ في أي وقت لتغيير شكلي. استمتع بالبرمجة! |
 | `tipFirstRun` | Nice! Your turtle moved. Try changing a number and run again. | رائع! تحركت سلحفاتك. جرّب تغيير رقم وشغّل مرة أخرى. |
-| `tipFirstError` | Oops, a bug! Read the red line and the message under your code. | أوبس، خطأ! اقرأ السطر الأحمر والرسالة تحت الكود. |
+| `tipFirstError` | Oops, a bug! Read the red line and the message above your code. | أوبس، خطأ! اقرأ السطر الأحمر والرسالة فوق الكود. |
 | `tipDone` | You did it! ⭐ | أحسنت! ⭐ |
 | `tipBadge(part)` | New badge! You unlocked *part* for me. | وسام جديد! لقد فتحت لي *part*. |
 | `tipLevel(level)` | Welcome to *level*! | أهلًا بك في *level*! |

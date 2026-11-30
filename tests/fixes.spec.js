@@ -156,3 +156,55 @@ for (const lang of ["en", "ar"]) {
     expect(gap).toBeGreaterThanOrEqual(6);
   });
 }
+
+// GAP-34: Robo's first-error tip covered the error banner and the code, and an earlier tip's action button stayed in the bubble.
+test.describe("GAP-34: the first-error tip leaves the error and the code visible", () => {
+  test.use({ buddy: { toured: true } });
+  const BROKEN = "import turtle\nt = turtle.Turtle()\nfor i in range(4)\n    t.forward(50)\n";
+  const overlaps = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+  const box = (page, sel) => page.locator(sel).first().boundingBox();
+
+  for (const [lang, width] of [["en", 1440], ["ar", 1440], ["en", 1280]]) {
+    test(`robot and bubble stay off the editor and the error banner (${lang}, ${width} px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+      await page.fill("#code", BROKEN);
+      await runAndWait(page);
+      await expect(page.locator("#buddyText")).toHaveText(await t(page, "tipFirstError"));
+      expect(await page.evaluate(() => buddyAt), "the robot hops to the error line").not.toBeNull();
+      await page.waitForTimeout(700); // the hop is a .6 s transition
+      const [robot, bubble, editor, banner, line] = await Promise.all(["#buddyDock", "#buddyBubble", ".editwrap", "#debugInfo", ".codeLineHL.error"].map((s) => box(page, s)));
+      for (const [name, r] of [["robot", robot], ["bubble", bubble]]) {
+        expect(overlaps(r, editor), `${name} covers the code`).toBe(false);
+        expect(overlaps(r, banner), `${name} covers the error banner`).toBe(false);
+      }
+      // beside the red line: their heights overlap
+      expect(robot.y < line.y + line.height && robot.y + robot.height > line.y).toBe(true);
+      await expect(page.locator("#buddyActions")).toBeHidden();
+    });
+  }
+
+  test("on a narrow screen the robot stays home instead of landing on the code", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 1000 });
+    await openApp(page);
+    await page.fill("#code", BROKEN);
+    await runAndWait(page);
+    await expect(page.locator("#buddyText")).toHaveText(await t(page, "tipFirstError"));
+    expect(await page.evaluate(() => buddyAt)).toBeNull();
+    const [robot, bubble, banner, line] = await Promise.all(["#buddyDock", "#buddyBubble", "#debugInfo", ".codeLineHL.error"].map((s) => box(page, s)));
+    expect(overlaps(bubble, robot), "bubble hides the robot").toBe(false);
+    expect(overlaps(bubble, banner), "bubble covers the error banner").toBe(false);
+    expect(overlaps(bubble, line), "bubble covers the red line").toBe(false);
+  });
+
+  test("a tip without actions drops the previous tip's button", async ({ page }) => {
+    await openApp(page);
+    await page.click("#lessonCardDone"); // lesson 1 earns a badge: that tip has "Try it on"
+    await expect(page.locator('#buddyActions [data-tip="customize"]')).toBeVisible();
+    await page.fill("#code", BROKEN);
+    await runAndWait(page);
+    await expect(page.locator("#buddyText")).toHaveText(await t(page, "tipFirstError"));
+    // checked at once: the tip closes itself after 8 s, which also clears the actions
+    expect(await page.evaluate(() => [getComputedStyle($("buddyActions")).display, $("buddyActions").querySelectorAll("button").length])).toEqual(["none", 0]);
+  });
+});
