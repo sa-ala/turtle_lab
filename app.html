@@ -2534,6 +2534,15 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
             display: none !important
         }
     }
+
+    /* GAP-35: white on the green gradient was 3.1:1 to 1.9:1 (1.6:1 on the high-contrast neon green). Navy ink reads 5.2:1 to 8.3:1 and keeps the bright Run button; high contrast uses black (12.8:1) */
+    button.primary {
+        color: #14213d
+    }
+
+    body.hc button.primary {
+        color: #000
+    }
 </style>
 </head>
 <body>

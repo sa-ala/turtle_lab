@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T11:04:02.041Z",
+  "generatedAt": "2026-11-30T12:16:26.111Z",
   "title": "Design System: Turtle Lab",
   "extensions": {
     "colorMeta": {
@@ -504,7 +504,7 @@
       "refersTo": "button-run",
       "description": "The one loud green action per view.",
       "html": "<button class=\"ds-btn ds-btn-run\">▶ Run</button>",
-      "css": ".ds-btn{font:650 1rem/1.2 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;border:0;border-radius:999px;padding:10px 14px;min-height:40px;cursor:pointer;transition:transform .2s}.ds-btn:hover{transform:translateY(-1px)}.ds-btn:focus-visible{outline:3px solid #ffb703;outline-offset:2px}.ds-btn-run{background:linear-gradient(135deg,#1da780,#34d399);color:#fff;box-shadow:0 6px 14px #14213d20}"
+      "css": ".ds-btn{font:650 1rem/1.2 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;border:0;border-radius:999px;padding:10px 14px;min-height:40px;cursor:pointer;transition:transform .2s}.ds-btn:hover{transform:translateY(-1px)}.ds-btn:focus-visible{outline:3px solid #ffb703;outline-offset:2px}.ds-btn-run{background:linear-gradient(135deg,#1da780,#34d399);color:#14213d;box-shadow:0 6px 14px #14213d20}"
     },
     {
       "name": "Stop Button",
@@ -596,6 +596,11 @@
       {
         "name": "The Readable Red Rule",
         "body": "White text never sits on Berry; buttons use Deep Berry.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-on-Green Rule",
+        "body": "Text on Turtle Green or Mint Glow is Navy Ink (5.2:1 to 8.3:1), never white (3.1:1 to 1.9:1); in high contrast it is black on the neon green.",
         "section": "colors"
       },
       {

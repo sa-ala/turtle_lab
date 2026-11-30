@@ -208,3 +208,22 @@ test.describe("GAP-34: the first-error tip leaves the error and the code visible
     expect(await page.evaluate(() => [getComputedStyle($("buddyActions")).display, $("buddyActions").querySelectorAll("button").length])).toEqual(["none", 0]);
   });
 });
+
+// GAP-35: white text on the green .primary gradient was below 4.5:1 (axe skips text on gradients, so it was not reported).
+test("GAP-35: primary buttons keep 4.5:1 against every gradient color, in both themes", async ({ page }) => {
+  await openApp(page);
+  const worst = () => page.evaluate(() => {
+    const lum = (c) => { const [r, g, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    return [...document.querySelectorAll("button.primary")].map((b) => {
+      const s = getComputedStyle(b), stops = s.backgroundImage.match(/rgba?\([^)]*\)/g) || [s.backgroundColor];
+      return { id: b.id, min: Math.min(...stops.map((c) => ratio(c, s.color))) };
+    });
+  });
+  for (const theme of ["normal", "high contrast"]) {
+    const list = await worst();
+    expect(list.map((b) => b.id)).toContain("runBtn");
+    for (const b of list) expect(b.min, `${b.id || "primary button"} (${theme})`).toBeGreaterThanOrEqual(4.5);
+    await page.click("#hc");
+  }
+});

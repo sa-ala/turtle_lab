@@ -84,7 +84,7 @@ components:
     height: "40px"
   button-run:
     backgroundColor: "{colors.brand-green}"
-    textColor: "{colors.tray-white}"
+    textColor: "{colors.navy-ink}"
     rounded: "{rounded.pill}"
     padding: "10px 14px"
     height: "40px"
@@ -185,6 +185,8 @@ A cheerful, functional palette: one fresh green for doing, sunny amber for chall
 
 **The Readable Red Rule.** White text never sits on Berry; buttons use Deep Berry.
 
+**The Ink-on-Green Rule.** Text on Turtle Green or Mint Glow is Navy Ink (5.2:1 to 8.3:1), never white (3.1:1 to 1.9:1); in high contrast it is black on the neon green.
+
 ## Typography
 
 **Body Font:** Inter, falling back to system-ui, -apple-system and Segoe UI. No web font is downloaded (privacy and offline), so most learners see their system UI font.
@@ -243,7 +245,7 @@ Soft everywhere, with a clear hierarchy of corners: the bigger the surface, the 
 Soft and tactile: chunky labels on fully rounded pills.
 - **Shape:** full pill (999px), minimum height 40 px (34 to 36 px for small and toolbar buttons).
 - **Default:** Tray White with Navy Ink label, 650 weight, Button lift shadow.
-- **Run (primary):** gradient from Turtle Green to Mint Glow (135°), white label, the loudest control on screen. Only one per view.
+- **Run (primary):** gradient from Turtle Green to Mint Glow (135°), Navy Ink label (black in high contrast), the loudest control on screen. Only one per view. Dialog confirm buttons, "I did it!" and Robo's Next / Try it on share this primary style.
 - **Stop:** Deep Berry with white text while a run is active; neutral grey (#e5e7eb, #4b5563 text) when disabled, never faded red.
 - **File actions (Reset lesson code, Copy code, Export .py, Load Example):** transparent with a Hairline Blue border and no shadow, smaller (0.82rem). Quieter than run controls by design.
 - **Mark challenge done:** Challenge Cream pill with a 2 px Challenge Amber border and Challenge Amber Ink label; it should look like ticking off a task, not like Run.

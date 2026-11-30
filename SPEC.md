@@ -10,7 +10,7 @@ approved roadmap or a guarantee of browser compatibility.
 | Attribute | Baseline |
 | --- | --- |
 | Review date | 2026-11-30 |
-| Source revision | `9f9e296` plus GAP-34 (robot buddy first-error tip placement and stale tip buttons) |
+| Source revision | `51c4abf` plus GAP-35 (readable text on primary buttons) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -1255,6 +1255,7 @@ filing or implementing a fix.
 | GAP-32 | **Open.** In a heavily loaded parallel test run, a Step-mode run with a 1 ms step delay (test-only; the UI's fastest is 200 ms) sometimes stalls inside a turtle call and never finishes, with no error (lessons 43 and 46). It never happens when the test runs alone | Not reproduced by learners. `tests/curriculum.spec.js` retries those tests twice; investigate Skulpt turtle animation suspensions in Step mode before removing the retry |
 | GAP-33 | **Fixed.** In Arabic (RTL) the sidebar lesson number circles touched the title, because `.num` used `margin-right` | `.num` uses `margin-inline-end`; `tests/fixes.spec.js` in both languages |
 | GAP-34 | **Fixed.** On the first error the robot buddy's tip covered the error banner and the first code lines, and the robot sat on the gutter beside the red line. A tip without buttons also kept the previous tip's button (for example **Try it on** inside the error tip), because `.buddyActions` had no `[hidden]` rule. The tip said the message was *under* the code; it is above | The error tip names areas to keep clear (`#debugInfo`, `.editwrap`): the robot hops beside the editor at the error line's height or stays home, and the bubble takes the spot that covers the least of them and not the robot (`buddyAvoid`, `buddyCover`, `buddyTargetRect`). `.buddyActions[hidden]` is hidden and `buddySay` clears old buttons. Copy says "above" / "فوق". `tests/fixes.spec.js` at 1440 px in both languages, 1280 px and 800 px |
+| GAP-35 | **Fixed.** `.primary` buttons (Run, dialog confirms, I did it!, New project, Robo's Save, Next and Try it on) had white text on the green gradient: 3.1:1 to 1.9:1, and 1.6:1 on the high-contrast neon green. axe skips text on gradients, so it was not reported | `.primary` text is Navy Ink `#14213d` (5.2:1 to 8.3:1), black in high contrast (12.8:1); the gradient is unchanged. `tests/fixes.spec.js` checks every primary button against each gradient color in both themes |
 
 ## 14. Test-planning reference
 
