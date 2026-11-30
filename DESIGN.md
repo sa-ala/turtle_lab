@@ -264,11 +264,14 @@ Soft and tactile: chunky labels on fully rounded pills.
 
 ### Inputs / Fields
 - **Style:** Tray White with a Hairline Blue border, 14 px corners, 10 px padding, inheriting the body font. Header selects (language) become pills with Button lift.
+- **Errors panel:** Pill Wash when there is nothing wrong ("No errors…"); it turns berry-pink only when it holds an error. In high contrast, dark grey and dark berry.
 - **Code board:** Code Night textarea with a Code Rail line-number gutter (Gutter Slate numbers, right-aligned, on the left in both languages); 16 px / 1.55 monospace; no visible border or outline; Step mode highlights the current line in place with a Turtle Green to Lab Violet wash.
 - **Step status:** the banner above the code is Lab Violet while stepping and Challenge Amber (cream, amber border, amber ink) while paused, so a paused run never looks like a running one. Variables open under the code, never above it.
 
 ### Navigation
 - **Header:** one slim row (at most 72 px): a 40 px logo tile, the wordmark at clamp(1.3rem, 1.7vw, 1.6rem) with the subtitle beside it in Slate Muted, High contrast and language on the end side.
+- **High contrast toggle:** a pressed toggle (`aria-pressed`); when on it is an inverted white pill with black text. In high contrast every header and tray pill (Clear, Tools ⋯, More ⋯, Back to code) keeps a 2 px white edge, and the progress track is black with a white edge.
+- **Lesson rail (861 to 1180 px, collapsed):** a 58 px button with 📚 over a small "Lessons" word (overline size), never the bare emoji.
 - **Menus (More ⋯, Tools ⋯):** a quiet pill button opens a Tray White panel (Hairline border, 14 px corners, Tray float shadow) below it, aligned to its end side and kept inside the viewport. Items are full-width rows (10 px corners) with a Pill Wash hover and a Lab Violet focus ring; checkable items show ✓ and a mint highlight. While a Tools item is on, the button carries a Turtle Green dot. High contrast: black panel, 2 px white border.
 - **Tabs:** transparent, Slate Muted, top corners rounded; the active tab becomes a Tray White tab with Hairline borders on three sides and Deep Turtle Green text, joining the panel below. A small red dot marks a tab with new output.
 - **Lesson list:** collapsible level headings (overline style, ▸ turning 90°, mirrored in RTL) with a "0/3 done" count; lesson rows with a circular number badge; the active row gets a mint-to-cream gradient and Deep Turtle Green text.

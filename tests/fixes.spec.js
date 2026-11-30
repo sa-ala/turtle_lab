@@ -246,7 +246,7 @@ test("GAP-37: the sidebar toggle has a name, a book when collapsed, and an arrow
   await page.setViewportSize({ width: 1024, height: 768 });
   await openApp(page);
   const tg = page.locator("#toggleLessons");
-  await expect(tg).toHaveText("📚");
+  await expect(tg).toContainText("📚");
   await expect(tg).toHaveAttribute("aria-label", await t(page, "showLessonsName"));
   await tg.click();
   await expect(tg).toHaveText("◀");
@@ -311,4 +311,75 @@ test.describe("GAP-41: a lesson change starts with a blank sheet and empty resul
     expect(await page.locator("#target").evaluate((el) => el.childElementCount)).toBeGreaterThan(0);
     await expect(page.locator("#out")).toHaveText("hello");
   });
+});
+
+// GAP-42: in high contrast the progress track was light (0/51 read as a full bar), the toggle showed no on state, and Clear / Tools had no edge.
+test("GAP-42: high contrast shows its state, an empty progress track and edged pills", async ({ page }) => {
+  await openApp(page);
+  await expect(page.locator("#hc")).toHaveAttribute("aria-pressed", "false");
+  await page.click("#hc");
+  await expect(page.locator("#hc")).toHaveAttribute("aria-pressed", "true");
+  const v = await page.evaluate(() => ({ track: getComputedStyle(document.querySelector(".progress")).backgroundColor, toggle: getComputedStyle($("hc")).backgroundColor, clear: getComputedStyle($("clearBtn")).borderTopWidth, tools: getComputedStyle($("toolsBtn")).borderTopWidth }));
+  expect(v).toEqual({ track: "rgb(0, 0, 0)", toggle: "rgb(255, 255, 255)", clear: "2px", tools: "2px" });
+  await openApp(page); // stored, and the state is restored on load
+  await expect(page.locator("#hc")).toHaveAttribute("aria-pressed", "true");
+});
+
+// GAP-43: "No errors" was shown on the error-pink panel.
+test("GAP-43: the Errors panel is berry only when it holds an error", async ({ page }) => {
+  await openApp(page);
+  const bg = () => page.locator("#err").evaluate((el) => getComputedStyle(el).backgroundColor);
+  await runAndWait(page);
+  await expect(page.locator("#err")).toHaveText(await t(page, "successErr"));
+  expect(await bg()).toBe("rgb(238, 244, 255)");
+  await page.fill("#code", "import turtle\nt = turtle.Turtle()\nfor i in range(4)\n    t.forward(50)\n");
+  await runAndWait(page);
+  expect(await bg()).toBe("rgb(255, 231, 238)");
+});
+
+// GAP-44: the paused banner said "Paused before line N … Python is reading this instruction"; it now says which line runs next.
+// The Ctrl+Enter hint also showed on touch screens, which have no keyboard shortcut.
+test("GAP-44: the paused banner says which line runs next", async ({ page }) => {
+  await openApp(page);
+  await page.fill("#code", "import turtle\nt = turtle.Turtle()\nfor i in range(3):\n    t.forward(30)\n");
+  await page.selectOption("#runMode", "step");
+  await page.selectOption("#stepSpeed", "900");
+  await page.evaluate(() => { window.__r = run(); });
+  await expect(page.locator("#pauseBtn")).toBeEnabled();
+  await page.click("#pauseBtn");
+  await expect(page.locator("#debugInfo")).toHaveClass(/\bpaused\b/);
+  const n = Number(await page.locator("#rail .railLine.current").textContent());
+  await expect(page.locator("#debugInfo")).toContainText(await page.evaluate((k) => T("pausedLine")(k, ""), n).then((x) => x.replace(/:\s*$/, "")));
+  await expect(page.locator("#debugInfo")).toContainText(`Line ${n} runs next`);
+  await page.click("#stopTop");
+});
+
+test.describe("GAP-44: touch screens", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test("no Ctrl+Enter hint", async ({ page }) => {
+    await openApp(page);
+    await expect(page.locator("#runHint")).toBeHidden();
+  });
+});
+
+// GAP-45: the collapsed lesson rail was a bare 📚 with no visible word.
+for (const lang of ["en", "ar"]) {
+  test(`GAP-45: the collapsed rail shows a visible Lessons label (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    const tg = page.locator("#toggleLessons");
+    await expect(tg.locator(".railLabel")).toHaveText(await t(page, "lessonsWord"));
+    await expect(tg.locator(".railLabel")).toBeVisible();
+    const [b, r] = await Promise.all([tg.boundingBox(), tg.locator(".railLabel").boundingBox()]);
+    expect(r.x >= b.x && r.x + r.width <= b.x + b.width + 0.5, "label fits the button").toBe(true);
+  });
+}
+
+// GAP-46: drift left after GAP-39: a generic green on the current gutter line and two sizes off the type scale.
+test("GAP-46: gutter highlight and small text use the design tokens", async ({ page }) => {
+  await openApp(page);
+  const v = await page.evaluate(() => ({ sub: getComputedStyle(document.querySelector(".sub")).fontSize, vars: getComputedStyle($("varsList")).fontSize }));
+  expect(v).toEqual({ sub: "13.76px", vars: "13.76px" });
+  const css = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).map((r) => r.cssText).join("\n"));
+  expect(css).not.toContain("rgba(34, 197, 94, 0.16)");
 });
