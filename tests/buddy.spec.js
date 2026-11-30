@@ -645,3 +645,81 @@ test.describe("F-028: tips after a run", () => {
     });
   }
 });
+
+// ---------- F-032: Robo stays clear of what it helps with ----------
+const overlap = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+
+test.describe("F-032: tips avoid their subject and pass quickly", () => {
+  test.use({ buddy: { toured: true } });
+
+  test("AC1: the level welcome keeps the robot and its bubble off the lesson card", async ({ page }) => {
+    await openApp(page);
+    await selectLesson(page, 11); // first lesson of Level 4
+    await expect(tourText(page)).toHaveText(await page.evaluate(() => T("tipLevel")(lessonData(current).level)));
+    await page.waitForTimeout(700);
+    const [robot, bub, card] = await Promise.all(["#buddyDock", "#buddyBubble", "#lessonCard"].map((s) => page.locator(s).boundingBox()));
+    expect(overlap(robot, card), "robot on the card").toBe(false);
+    expect(overlap(bub, card), "bubble on the card").toBe(false);
+  });
+
+  test("AC1: on a phone the first-error bubble leaves Mark challenge done visible", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openApp(page, "/app.html#lesson=l26-debug-the-turtle-missing-colon");
+    await runAndWait(page);
+    await expect(tourText(page)).toHaveText(await t(page, "tipFirstError"));
+    const [bub, done] = await Promise.all(["#buddyBubble", "#lessonCardDone"].map((s) => page.locator(s).boundingBox()));
+    expect(overlap(bub, done)).toBe(false);
+  });
+
+  test("AC2: a passing tip closes on the next edit or Run; a tip with a button stays", async ({ page }) => {
+    await openApp(page);
+    await runAndWait(page);
+    await expect(tourText(page)).toHaveText(await t(page, "tipFirstRun"));
+    await page.locator("#code").press("End");
+    await page.locator("#code").type(" ");
+    await expect(page.locator("#buddyBubble")).toBeHidden({ timeout: 2000 }); // well before the 8 s auto-close
+    await selectLesson(page, 11);
+    await expect(tourText(page)).toHaveText(await page.evaluate(() => T("tipLevel")(lessonData(current).level)));
+    await page.evaluate(() => { run(); });
+    await expect(page.locator("#buddyBubble")).toBeHidden({ timeout: 2000 });
+    await page.waitForFunction(() => activeRun === null);
+    await selectLesson(page, 0);
+    await page.click("#lessonCardDone"); // badge tip with Try it on
+    await expect(page.locator('#buddyActions [data-tip="customize"]')).toBeVisible();
+    await page.locator("#code").type(" ");
+    await expect(page.locator("#buddyBubble")).toBeVisible();
+  });
+});
+
+test.describe("F-032: at home the robot tucks away from the code", () => {
+  test.use({ buddy: { toured: true, quiet: true } });
+
+  test("AC3: away from the code and the drawing it does not tuck", async ({ page }) => {
+    await openApp(page); // 1280 px: the corner sits beside the drawing card
+    await page.waitForTimeout(200);
+    await expect(page.locator("#buddyDock")).not.toHaveClass(/\btucked\b/);
+  });
+
+  test("AC3: over the code it tucks against the edge; focus brings it back", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 1000 });
+    await openApp(page, "/app.html#lang=ar");
+    await page.evaluate(() => document.querySelector(".editwrap").scrollIntoView({ block: "end", behavior: "instant" }));
+    await expect(page.locator("#buddyDock")).toHaveClass(/\btucked\b/);
+    const box = await page.locator("#buddyDock").boundingBox();
+    expect(box.x, "mostly behind the left edge in Arabic").toBeLessThan(0);
+    await page.focus("#buddy");
+    await expect.poll(() => page.locator("#buddyDock").evaluate((d) => getComputedStyle(d).transform)).toBe("none");
+    await page.keyboard.press("Enter"); // the menu opens and the robot stays out
+    await expect(page.locator("#buddyMenu")).toBeVisible();
+    await expect(page.locator("#buddyDock")).not.toHaveClass(/\btucked\b/);
+  });
+
+  test("AC3: a robot the learner placed never tucks", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("tl.buddy.v1", JSON.stringify({ toured: true, quiet: true, seen: [], pos: { x: 0, y: 1 } })));
+    await page.setViewportSize({ width: 800, height: 1000 });
+    await openApp(page, "/app.html#lang=ar");
+    await page.evaluate(() => document.querySelector(".editwrap").scrollIntoView({ block: "end", behavior: "instant" }));
+    await page.waitForTimeout(200);
+    await expect(page.locator("#buddyDock")).not.toHaveClass(/\btucked\b/);
+  });
+});

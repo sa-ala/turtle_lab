@@ -42,6 +42,7 @@ Forward-looking specs for agents and contributors. `SPEC.md` describes what exis
 | F-029 | Step mode says Paused when paused | P2 | S | F-010, F-020 | — | Done |
 | F-030 | Fewer equal choices: one success message, one completion name, Teacher & Parent and My Projects in a More menu | P2 | S | F-012, F-025, F-027 | 29 | Done |
 | F-031 | The completion moment: the lesson card celebrates, one green action, light toasts | P2 | S | F-020, F-027 | — | Done |
+| F-032 | Robo stays clear of what it helps with: card no-go, passing tips, tucking at rest | P2 | S | F-024, F-028 | — | Done |
 
 Suggested order: F-003, F-004, F-006 (independent quick wins) → F-001 → F-002 → F-005 → then P2 by maintainer preference.
 
@@ -416,3 +417,7 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 ## F-031 The completion moment
 
 **Status: Done.** Tests in `tests/completion.spec.js`. Full spec: [docs/specs/F-031-completion-moment.md](specs/F-031-completion-moment.md). From the fourth design critique of `app.html` (2026-11-30, 27/40): the completion toast read as loose text on the code board and Robo's green Try it on competed with Next. The lesson card now shows the win line and a short star burst, Try it on is secondary, and toasts are a light chip.
+
+## F-032 Robo stays clear of what it helps with
+
+**Status: Done.** Tests in `tests/buddy.spec.js`. Full spec: [docs/specs/F-032-robo-placement.md](specs/F-032-robo-placement.md). From the fourth design critique of `app.html` (2026-11-30): Robo's tips covered the lesson card, the Turtle panel and Mark challenge done, lingered through runs, and its resting spot sat on the code's line numbers in Arabic at 800 px. The lesson card joins the no-go areas, every tip avoids its subject, passing tips close on Run or edit, and at rest Robo tucks behind the window edge while it would cover the code or the drawing.

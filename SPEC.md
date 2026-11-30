@@ -10,7 +10,7 @@ approved roadmap or a guarantee of browser compatibility.
 | Attribute | Baseline |
 | --- | --- |
 | Review date | 2026-11-30 |
-| Source revision | `c991325` plus F-031 (completion moment) |
+| Source revision | `d8b80f5` plus F-032 (Robo placement) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -220,8 +220,8 @@ robot menu is active, and only the latest is shown:
 | First lesson of a new level (from Level 2, after start-up) | once per level (`seen: level-N`) | the lesson card |
 | Idle nudge | after 3 min without typing, clicking or running, at most once per 5 min; one of four tips | none |
 
-Tips close after 8 s. The robot only hops to a control that is on screen; tips
-never scroll the page. It never lands on the drawing, the code, the editor toolbar or the drawing toolbar (F-028; their outer 12 px of padding may be touched): it tries beside the target, then below, then above, and stays home when no spot is clear. The bubble takes the spot covering least of those areas and of the areas the tip names (the tour step's target; the error banner, weighted ten times, and the code). **Quiet mode** drops one-time tips and idle nudges and turns
+Tips close after 8 s (the level welcome and the first-run tip after 6 s); a tip without buttons also closes on the next Run or code edit (F-032). The robot only hops to a control that is on screen; tips
+never scroll the page. At rest, while its corner would sit on the code or the drawing, it tucks two thirds behind the window edge and comes back on hover, focus, a tip or its menu; a robot the learner placed never tucks (F-032). It never lands on the drawing, the code, the editor toolbar, the drawing toolbar or the lesson card (F-028, F-032; a hop may stand inside the card when its target is in it; their outer 12 px of padding may be touched): it tries beside the target, then below, then above, and stays home when no spot is clear. The bubble takes the spot covering least of those areas and of the areas the tip names (the tour step's target; the error banner, weighted ten times, and the code). **Quiet mode** drops one-time tips and idle nudges and turns
 off hopping; completions still get a bubble at the dock.
 
 ### 4.3 Replace or recover code
@@ -1301,6 +1301,7 @@ for the limitations above.
 | Localization | LTR code/output in RTL layout, right gutter, translated lesson panels and controls, preserved draft, independent landing/app preferences, known untranslated strings |
 | Responsive layout | Widths around 640/860/1040/1180 boundaries, collapsed/expanded sidebar, narrow screens, long code/content, orientation changes, print-only sheet |
 | Accessibility | Keyboard/focus traversal, Tab escape behavior, ARIA state correctness, screen-reader labels/status, zoom announcement, contrast, reduced motion, print readability |
+| Robo placement (F-032) | Level welcome off the lesson card; phone first-error bubble off Mark challenge done; a passing tip closes within 2 s of an edit or Run, a tip with Try it on stays; tucks over the code in Arabic at 800 px, comes back on focus and with its menu, not at 1280 px on load, never when placed (covered by `tests/buddy.spec.js`) |
 | Completion moment (F-031) | Win line in both languages as a status region and not in the toast, cleared on lesson change and not shown again on return, filled from the Challenges tab too; star burst removed after it plays, none and no pop with reduced motion; Robo's Try it on secondary with only Run and Next primary; toast colors in light and high contrast (covered by `tests/completion.spec.js`) |
 | Fewer choices (F-030) | One success message per run (nudge or banner), Output only from the program, the Challenges tab's Mark challenge done and no "I did it!", the zoom reset label and disabled state in both languages, five visible tabs, More menu by mouse and keyboard with the opened tab selected and focused, Esc and print (covered by `tests/fewer-choices.spec.js`) |
 | Next lesson (F-027) | Next hidden until done, label from the next lesson in both languages, opens it with focus on the code and an announcement, shown after reload and relabeled on a language switch, Gallery after the last lesson, Robo's tip without a Next (only Try it on for a badge) and closed by the card's Next (GAP-40), axe (covered by `tests/next-lesson.spec.js`, `tests/a11y.spec.js`) |
