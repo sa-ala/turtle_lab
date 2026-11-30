@@ -1,9 +1,9 @@
 // My Projects (ROADMAP F-012, SPEC.md §4.3, §9).
-import { test, expect, openApp, runAndWait, t } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, openLearnTab } from "./fixtures.js";
 
 const MINE = "import turtle\nt = turtle.Turtle()\nt.circle(40)  # my flower\n";
 const reopen = async (page) => { await page.reload(); await page.waitForFunction(() => typeof pyState !== "undefined" && pyState === "ready"); };
-const openTab = (page) => page.click('.learn .tab[data-tab="projects"]');
+const openTab = (page) => openLearnTab(page, "projects");
 const rows = (page) => page.locator("#projects .project");
 const row = (page, name) => page.locator("#projects .project", { has: page.locator("strong").getByText(name, { exact: true }) });
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("tl.projects.v1") || "[]"));

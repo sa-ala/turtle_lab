@@ -40,6 +40,7 @@ Forward-looking specs for agents and contributors. `SPEC.md` describes what exis
 | F-027 | Next lesson after finishing one | P2 | S | F-019, F-020, F-024 | — | Done |
 | F-028 | Robo stays off the drawing, the code and the toolbars | P2 | S | F-024 | 34 | Done |
 | F-029 | Step mode says Paused when paused | P2 | S | F-010, F-020 | — | Done |
+| F-030 | Fewer equal choices: one success message, one completion name, Teacher & Parent and My Projects in a More menu | P2 | S | F-012, F-025, F-027 | 29 | Done |
 
 Suggested order: F-003, F-004, F-006 (independent quick wins) → F-001 → F-002 → F-005 → then P2 by maintainer preference.
 
@@ -406,3 +407,7 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 ## F-029 Step mode says Paused when paused
 
 **Status: Done.** Tests in `tests/step-debugger.spec.js`. Full spec: [docs/specs/F-029-step-status.md](specs/F-029-step-status.md). From the same critique: while paused the visible status still said "Running line N", and the Variables panel pushed the code down. The banner now says "Paused before line N" in amber, and Variables open under the code.
+
+## F-030 Fewer equal choices
+
+**Status: Done.** Tests in `tests/fewer-choices.spec.js`. Full spec: [docs/specs/F-030-fewer-choices.md](specs/F-030-fewer-choices.md). From the second design critique of `app.html` (2026-11-30): one success message per run (Output keeps only the program's output), one name for finishing a lesson (Mark challenge done), a zoom reset that is not a second "Reset", and five kids' tabs with Teacher & Parent and My Projects in a More menu (approved by the maintainer).

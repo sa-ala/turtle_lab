@@ -1,6 +1,6 @@
 // Accessibility pass (ROADMAP F-013, SPEC.md §10.3; GAP-22).
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, openApp, runAndWait, t, selectLesson, menuClick } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, menuClick, openLearnTab } from "./fixtures.js";
 
 async function seriousViolations(page) {
   const r = await new AxeBuilder({ page }).analyze();
@@ -22,7 +22,7 @@ for (const lang of ["en", "ar"]) {
     if (lang === "ar") await page.selectOption("#langSelect", "ar");
     expect(await seriousViolations(page), "first load").toEqual([]);
     for (const tabId of ["syntax", "challenge", "gallery", "teacher", "badges", "projects"]) {
-      await page.click(`.learn .tab[data-tab="${tabId}"]`);
+      await openLearnTab(page, tabId);
       expect(await seriousViolations(page), `tab ${tabId}`).toEqual([]);
     }
     await page.click("#hc");
@@ -69,11 +69,11 @@ test("tabs follow the ARIA tablist pattern with arrow keys, Home and End (mirror
   await expect(page.locator('.learn [data-tab="syntax"]')).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#syntax")).toBeVisible();
   await page.keyboard.press("End");
-  await expect(page.locator('.learn [data-tab="projects"]')).toBeFocused();
+  await expect(page.locator('.learn [data-tab="badges"]')).toBeFocused(); // F-030: the last tab in the row
   await page.keyboard.press("ArrowRight"); // wraps
   await expect(lessonTab).toBeFocused();
   await page.keyboard.press("ArrowLeft"); // wraps backwards
-  await expect(page.locator('.learn [data-tab="projects"]')).toBeFocused();
+  await expect(page.locator('.learn [data-tab="badges"]')).toBeFocused();
   await page.keyboard.press("Home");
   await expect(lessonTab).toBeFocused();
 
@@ -147,7 +147,7 @@ test("prefers-reduced-motion: no turtle animation, and code still runs", async (
   const t0 = Date.now();
   await runAndWait(page);
   const fast = Date.now() - t0;
-  await expect(page.locator("#out")).toContainText(await t(page, "success"));
+  await expect(page.locator("#err")).toHaveText(await t(page, "successErr"));
   expect(await page.evaluate(() => Sk.TurtleGraphics.animate)).toBe(false);
   expect(fast).toBeLessThan(5000);
 });

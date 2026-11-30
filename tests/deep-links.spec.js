@@ -1,5 +1,5 @@
 // Deep links: #lesson=<id>, #example=<slug|number>, #lang=en|ar (ROADMAP F-008, SPEC.md §3.1, §4.1).
-import { test, expect, openApp, t } from "./fixtures.js";
+import { test, expect, openApp, t, openLearnTab } from "./fixtures.js";
 
 const code = (page) => page.inputValue("#code");
 const example = (page, i) => page.evaluate((n) => examples[n].code, i);
@@ -69,12 +69,12 @@ test("Copy link to this lesson copies an id-only link (never code) in both langu
   await openApp(page);
   await page.fill("#code", "secret = 'my code'\n");
   await page.selectOption("#lessonSelect", "7");
-  await page.click('.learn .tab[data-tab="teacher"]');
+  await openLearnTab(page, "teacher");
   await expect(page.locator("#copyLessonLink")).toHaveText(await t(page, "copyLink"));
   await page.click("#copyLessonLink");
   await expect(page.locator("#toast")).toHaveText(await t(page, "linkCopied"));
   await page.selectOption("#langSelect", "ar");
-  await page.click('.learn .tab[data-tab="teacher"]');
+  await openLearnTab(page, "teacher");
   await page.click("#copyLessonLink");
   const copied = await page.evaluate(() => window.__copied);
   expect(copied).toEqual(["http://turtle.test/app.html#lesson=l8-colorful-lines", "http://turtle.test/app.html#lesson=l8-colorful-lines&lang=ar"]);
@@ -87,7 +87,7 @@ test("Copy link to this lesson copies an id-only link (never code) in both langu
 test("Copy link falls back and shows the link when copying is impossible", async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }); document.execCommand = () => false; });
   await openApp(page);
-  await page.click('.learn .tab[data-tab="teacher"]');
+  await openLearnTab(page, "teacher");
   await page.click("#copyLessonLink");
   await expect(page.locator("#toast")).toContainText(await t(page, "linkCopyFailed"));
   await expect(page.locator("#toast")).toContainText("#lesson=l1-your-first-line");

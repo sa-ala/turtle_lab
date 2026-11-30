@@ -1,5 +1,5 @@
 // Lesson-first layout (ROADMAP F-019 PR A): lesson card, one button per action, new-output notice.
-import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded, openLearnTab } from "./fixtures.js";
 
 const inViewport = (page, sel) => page.locator(sel).evaluate((e) => {
   const r = e.getBoundingClientRect();
@@ -41,7 +41,7 @@ test("AC3: Run, Stop, Clear and Reset lesson code each exist once; Ctrl+Enter st
   }
   await page.focus("#code");
   await page.keyboard.press("Control+Enter");
-  await page.waitForFunction(() => activeRun === null && E.out.textContent.includes(T("success")));
+  await page.waitForFunction(() => activeRun === null && E.err.textContent === T("successErr"));
   await expectRunSucceeded(page);
 });
 
@@ -126,7 +126,7 @@ test("AC6: Reset progress is not in the sidebar and still works from Teacher & P
   await expect(page.locator(".side #resetProgress")).toHaveCount(0);
   await page.click("#lessonCardDone");
   await expect(page.locator("#progressText")).toHaveText(await page.evaluate(() => T("progress")(1, lessons.length)));
-  await page.click('.learn .tab[data-tab="teacher"]');
+  await openLearnTab(page, "teacher");
   page.once("dialog", (d) => d.accept());
   await page.click("#resetTeacher");
   await expect(page.locator("#progressText")).toHaveText(await page.evaluate(() => T("progress")(0, lessons.length)));
