@@ -10,7 +10,7 @@ approved roadmap or a guarantee of browser compatibility.
 | Attribute | Baseline |
 | --- | --- |
 | Review date | 2026-11-30 |
-| Source revision | `3aa7498` plus F-030 (fewer equal choices) |
+| Source revision | `09ec27f` plus GAP-40 and GAP-41 (lesson change) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -199,7 +199,7 @@ coordinates off, lesson card open, only Level 1 expanded in the sidebar, zero co
 Selecting a lesson in either navigation surface sets `current`, saves its id,
 loads that lesson's own draft (or its starter if it has none; F-007), updates metadata and all
 lesson-specific learning panels, refreshes progress/badges, and marks the
-active lesson button. It does not run or clear the existing drawing/results.
+active lesson button. It does not run the code. Since GAP-41 it starts the lesson clean: the drawing is cleared (the start arrow returns), Output and Errors show their placeholders, the status banner returns to its idle state, Back to code hides and Robo's open tip closes (`lessonFresh()`). A language switch or completing the lesson keeps them.
 
 Lesson content shows goal, concept explanation, expected result, steps, hint,
 and suggested changes. Challenges shows the lesson's challenge, creative
@@ -207,7 +207,7 @@ suggestion, badge tip, and completion button.
 
 Clicking **Mark challenge done** (lesson card or Challenges tab, F-030; it reads ✓ Done! once complete and does nothing more) adds the lesson to a `Set`, persists it,
 refreshes lesson checkmarks/progress/badges, preserves the draft, and shows a
-completion toast. It does not advance to the next lesson by itself: once the lesson is done, the lesson card's **Next** button (F-027) and Robo's **Next lesson →** open the following lesson (its draft or starter, after stopping a run), focus the code editor and announce the new title; after the last lesson they lead to the Gallery. Completing from the card moves focus to Next.
+completion toast. It does not advance to the next lesson by itself: once the lesson is done, the lesson card's **Next** button (F-027) opens the following lesson (its draft or starter, after stopping a run), focus the code editor and announce the new title; after the last lesson they lead to the Gallery. Completing from the card moves focus to Next.
 
 The robot buddy (F-024) reacts to these moments (`buddyEvent` → `buddyTip`). Events
 wait while a run, `input()`, a listening program, a dialog, the tour, a drag or the
@@ -217,7 +217,7 @@ robot menu is active, and only the latest is shown:
 | --- | --- | --- |
 | First successful run | once (`seen: first-run`) | none: speaks from the dock, off the drawing (F-028) |
 | First friendly error | once (`seen: first-error`) | beside the editor at the red error line's height (the drawing side), or stays home when there is no room beside it; neither the robot nor the bubble covers the code or the error banner (GAP-34) |
-| Lesson completed | every time: "You did it! ⭐", or for a new badge "New badge: … You unlocked a new look for me: …"; a primary **Next lesson →** button (F-027, except after the last lesson) and, for a badge, a secondary **Try it on** that opens Customize (15 s with a button) | the Badges tab (badge only) |
+| Lesson completed | every time: "You did it! ⭐", or for a new badge "New badge: … You unlocked a new look for me: …"; for a badge, a **Try it on** button that opens Customize (15 s). Robo never offers Next: the lesson card owns moving on (GAP-40) | the Badges tab (badge only) |
 | First lesson of a new level (from Level 2, after start-up) | once per level (`seen: level-N`) | the lesson card |
 | Idle nudge | after 3 min without typing, clicking or running, at most once per 5 min; one of four tips | none |
 
@@ -1258,6 +1258,8 @@ filing or implementing a fix.
 | GAP-36 | **Fixed.** In Arabic the line numbers sat on the right of the left-to-right code board, and in both languages they were flush left against the board's edge with a wide gap before the code (DESIGN.md: the code board, its rail and output stay LTR) | `.editwrap .rail` stays on the left in both directions, right-aligned with 12 px before the code; the textarea and highlight padding are the LTR values in Arabic. `tests/fixes.spec.js` |
 | GAP-37 | **Fixed.** The collapsed sidebar at 861-1180 px was a bare ▶ (the Run symbol) named only by the arrow, and in Arabic the open sidebar's ◀ pointed away from its edge | Collapsed shows 📚 named "Show lessons"; open shows ◀ (▶ in Arabic) named "Hide lessons" (`aria-label` and `title`). `tests/fixes.spec.js` |
 | GAP-38 | **Fixed.** In the Arabic missing-colon message the quoted `:` was reordered around its backticks by the bidi algorithm | The fragment is wrapped in LRI/PDI (U+2066/U+2069). `tests/fixes.spec.js` |
+| GAP-40 | **Fixed.** Robo's congratulation offered its own **Next lesson →** (F-027). It stayed up after the learner used the card's Next, and pressing it then skipped a lesson (2 to 3) | Robo's tip has no Next; the card owns moving on, and a lesson change closes Robo's tip. `tests/next-lesson.spec.js` |
+| GAP-41 | **Fixed.** A new lesson opened with the previous lesson's drawing on the paper (no start arrow) and its Output and Errors; F-027's Next made lesson changes frequent, so the leftover read as a broken starter | A lesson change (dropdown, sidebar, Next, Gallery chip, deep link) clears the drawing, Output, Errors and status (`lessonFresh()`); a language switch keeps them. `tests/fixes.spec.js` |
 | GAP-39 | **Fixed.** Design-token drift found by the detector: card titles (`.box h3`) at the browser's 18.7 px, larger than panel headings; off-palette colours (start arrow `#10b981`, Step blue `#2775d1`, earned badge `#06d6a0`, new-output dot `#e11d48`, status text `#23435e`, warn text `#3b2a00`); near-duplicate sizes (.9, .92, .95, 1.15rem) and 10 px field radii; a lone last word on phones | Fixed where each value is declared: Turtle Green, Lab Violet and Navy Ink for the colours; 1rem titles and status, a 1.05rem dialog heading, a .86rem footer; the 14 px field radius for the name and answer fields. An appended rule sets `.box h3` to 1rem and `text-wrap: pretty` on paragraphs and list items. The disabled Stop greys stay (documented in DESIGN.md). `tests/fixes.spec.js` |
 | GAP-35 | **Fixed.** `.primary` buttons (Run, dialog confirms, I did it!, New project, Robo's Save, Next and Try it on) had white text on the green gradient: 3.1:1 to 1.9:1, and 1.6:1 on the high-contrast neon green. axe skips text on gradients, so it was not reported | `.primary` text is Navy Ink `#14213d` (5.2:1 to 8.3:1), black in high contrast (12.8:1); the gradient is unchanged. `tests/fixes.spec.js` checks every primary button against each gradient color in both themes |
 
@@ -1296,7 +1298,7 @@ for the limitations above.
 | Responsive layout | Widths around 640/860/1040/1180 boundaries, collapsed/expanded sidebar, narrow screens, long code/content, orientation changes, print-only sheet |
 | Accessibility | Keyboard/focus traversal, Tab escape behavior, ARIA state correctness, screen-reader labels/status, zoom announcement, contrast, reduced motion, print readability |
 | Fewer choices (F-030) | One success message per run (nudge or banner), Output only from the program, the Challenges tab's Mark challenge done and no "I did it!", the zoom reset label and disabled state in both languages, five visible tabs, More menu by mouse and keyboard with the opened tab selected and focused, Esc and print (covered by `tests/fewer-choices.spec.js`) |
-| Next lesson (F-027) | Next hidden until done, label from the next lesson in both languages, opens it with focus on the code and an announcement, shown after reload and relabeled on a language switch, Gallery after the last lesson, Robo's Next lesson first and Try it on second, axe (covered by `tests/next-lesson.spec.js`, `tests/a11y.spec.js`) |
+| Next lesson (F-027) | Next hidden until done, label from the next lesson in both languages, opens it with focus on the code and an announcement, shown after reload and relabeled on a language switch, Gallery after the last lesson, Robo's tip without a Next (only Try it on for a badge) and closed by the card's Next (GAP-40), axe (covered by `tests/next-lesson.spec.js`, `tests/a11y.spec.js`) |
 | Robo stays clear (F-028) | Every tour step at 1280 and 1024 px in both languages clear of the drawing, code and toolbars, bubble off the step's target; first-run tip from the dock with its bubble off the drawing toolbar at 1440, 1024 and 800 px (covered by `tests/buddy.spec.js`, GAP-34 in `tests/fixes.spec.js`) |
 | Step status (F-029) | Paused banner and hint while paused in both languages, still paused after Next step, running after Continue; Variables under the code without pushing it down; high contrast; axe while paused (covered by `tests/step-debugger.spec.js`, `tests/a11y.spec.js`) |
 | Phone and tablet flow (F-026) | Lesson picker, All lessons and Run on the first screen at 390 and 800 px in both languages; a stored collapsed sidebar on a phone; the jump to the drawing and Back to code (both languages), hidden on edit; no jump after an error, in Step mode, while `input()` waits, when the stage is in view or above 860 px; instant jump with reduced motion; code beside drawing at 1024 px by default, the expanded choice stored and respected, nothing changed at 1280 px; axe at 390 and 1024 px (covered by `tests/responsive.spec.js`, `tests/a11y.spec.js`) |

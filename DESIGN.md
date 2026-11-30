@@ -245,7 +245,7 @@ Soft everywhere, with a clear hierarchy of corners: the bigger the surface, the 
 Soft and tactile: chunky labels on fully rounded pills.
 - **Shape:** full pill (999px), minimum height 40 px (34 to 36 px for small and toolbar buttons).
 - **Default:** Tray White with Navy Ink label, 650 weight, Button lift shadow.
-- **Run (primary):** gradient from Turtle Green to Mint Glow (135°), Navy Ink label (black in high contrast), the loudest control on screen. Only one per view. Dialog confirm buttons, the lesson card's Next and Robo's Next / Try it on share this primary style.
+- **Run (primary):** gradient from Turtle Green to Mint Glow (135°), Navy Ink label (black in high contrast), the loudest control on screen. Only one per view. Dialog confirm buttons, the lesson card's Next and Robo's Try it on share this primary style.
 - **Stop:** Deep Berry with white text while a run is active; neutral grey (#e5e7eb, #4b5563 text) when disabled, never faded red.
 - **File actions (Reset lesson code, Load Example, More ⋯):** transparent with a Hairline Blue border and no shadow, smaller (0.82rem). Quieter than run controls by design.
 - **Mark challenge done:** the one name and style for finishing a lesson, in the lesson card and the Challenges tab. Challenge Cream pill with a 2 px Challenge Amber border and Challenge Amber Ink label; it should look like ticking off a task, not like Run.
