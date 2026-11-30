@@ -1,5 +1,5 @@
 // Regression tests for the F-006 quick-fix bundle (one block per gap, SPEC.md §13).
-import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded, menuClick } from "./fixtures.js";
 
 test("GAP-09: step explanation for print() lines is the output explanation", async ({ page }) => {
   await openApp(page);
@@ -37,7 +37,7 @@ for (const [name, setup, expected] of [
   test(`GAP-12: copy reports the real result — ${name}`, async ({ page }) => {
     await page.addInitScript(setup);
     await openApp(page);
-    await page.click("#copyBtn");
+    await menuClick(page, "#copyBtn");
     await expect(page.locator("#toast")).toHaveText(await t(page, expected));
   });
 }
@@ -55,7 +55,7 @@ for (const [name, failWhich, expected, downloads] of [["one layer fails", "first
       CanvasRenderingContext2D.prototype.drawImage = function (src, ...rest) { if (src && src.__bad) throw new Error("layer failed"); return real.call(this, src, ...rest); };
     }, failWhich);
     const download = page.waitForEvent("download", { timeout: 3000 }).then(() => true, () => false);
-    await page.click("#pngBtn");
+    await menuClick(page, "#pngBtn");
     await expect(page.locator("#toast")).toHaveText(await t(page, expected));
     expect(await download).toBe(downloads);
   });

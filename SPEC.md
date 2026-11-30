@@ -10,7 +10,7 @@ approved roadmap or a guarantee of browser compatibility.
 | Attribute | Baseline |
 | --- | --- |
 | Review date | 2026-11-30 |
-| Source revision | `51c4abf` plus GAP-35 (readable text on primary buttons) |
+| Source revision | `50d66ce` plus F-025 (slim header, More and Tools menus) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -143,16 +143,16 @@ they do not execute Python.
 
 | Area | Controls/content | Main DOM identifiers |
 | --- | --- | --- |
-| Header | Scrolls with the page (not sticky). Logo and title link to `index.html`. High contrast, English/Arabic selector (F-019 removed the duplicate Run, Stop, Clear and Reset lesson code buttons) | `homeLink`, `hc`, `langSelect` |
+| Header | One slim row, at most 72 px from 860 px up (F-025): 40 px logo, title and subtitle on one line (the subtitle is hidden below 560 px). Scrolls with the page (not sticky). Logo and title link to `index.html`. High contrast, English/Arabic selector (F-019 removed the duplicate Run, Stop, Clear and Reset lesson code buttons) | `homeLink`, `hc`, `langSelect` |
 | Footer | Turtle Lab home link (`index.html`), GitHub repository link; localized, hidden when printing | `footerNav`, `footerHome`, `footerRepo` |
 | Course sidebar | Course heading, collapse/expand, completed count, stars, progress bar, lesson selector, lesson buttons grouped under collapsible level headings showing done/total (F-019; only the current lesson's level opens by default, open state is not stored). Reset progress lives only under Teacher & Parent | `toggleLessons`, `progressText`, `starText`, `fill`, `lessonSelect`, `lessonList`, `levelBtn-N`, `levelItems-N` |
 | Editor header | Lesson number/title, level, concept (the Ctrl/⌘+Enter reminder moved to the Run button in F-020) | `lessonTitle`, `lessonLevel`, `lessonConcept` |
 | Lesson card (F-019, F-020) | "This lesson": goal, challenge, "☐ Mark challenge done" (amber; completes like the Challenges tab button; reads "✓ Done!" with `aria-pressed=true` once complete), a "Nice run! Did you finish the challenge?" nudge after a successful run until the lesson changes or is completed, a "More about this lesson" text link (opens the Lesson tab), and a ▾/▸ chevron toggle remembered in `tl.lessonCard.v1` | `lessonCard`, `lessonCardGoal`, `lessonCardChallenge`, `lessonCardNudge`, `lessonCardDone`, `lessonCardMore`, `lessonCardToggle`, `lessonCardBody` |
-| Editor actions (F-020 header bar) | Run group: Run (tooltip and `aria-keyshortcuts` for Ctrl/⌘+Enter), Stop, the Run Mode selector (visually hidden label, 🐢 icon), the Step speed selector in Step mode only, and a "Ctrl+Enter to run" hint in Normal mode. File group, quieter (no shadow): Reset lesson code, Copy code, Export .py, example selector | `runBtn`, `stopTop`, `runMode`, `runModeLabel`, `stepSpeedControl`, `stepSpeed`, `runHint`, `resetBtn`, `copyBtn`, `pyBtn`, `examples` |
+| Editor actions (F-020 header bar) | Run group: Run (tooltip and `aria-keyshortcuts` for Ctrl/⌘+Enter), Stop, the Run Mode selector (visually hidden label, 🐢 icon), the Step speed selector in Step mode only, and a "Ctrl+Enter to run" hint in Normal mode. File group, quieter (no shadow): Reset lesson code, example selector, and a **More ⋯** menu with Copy code and Export .py (F-025) | `runBtn`, `stopTop`, `runMode`, `runModeLabel`, `stepSpeedControl`, `stepSpeed`, `runHint`, `resetBtn`, `examples`, `moreBtn`, `moreMenu`, `copyBtn`, `pyBtn` |
 | Execution controls | Explanation/status banner (hidden for the Normal-mode idle hint, F-020); the step bar (`debugbar`) appears only while a Step-mode run is active, with Pause / Next step / Continue (F-010); Variables panel while paused; screen-reader step announcements | `debugInfo`, `runMode`, `stepSpeedControl`, `stepSpeed`, `stepControls`, `pauseBtn`, `nextBtn`, `continueBtn`, `varsPanel`, `varsList`, `stepState` |
 | Editor | Plain textarea, line-number gutter, current/error-line overlays, autosave status, cursor location | `code`, `rail`, `codeHighlights`, `highlightInner`, `saveStatus`, `cursor` |
 | Results below editor | Output and Errors tabs with separate content panels; while a program waits in `input()`, an answer row (label, text field, Enter button) under the output (F-023) | `output`, `errors`, `out`, `err`, `inputRow`, `inputLabel`, `inputField`, `inputSubmit`; `[data-run-tab]` |
-| Drawing | Stage, Skulpt target, coordinate helper, Pointer toggle and coordinates chip (F-022), collapsible Turtle state panel below the stage (F-022), zoom controls, Clear, Save PNG; green start arrow at the center pointing east, hidden once a run draws (F-019); "New output ↓" chip (F-019) shown when `print()` output lands while `#out` is off screen, with a dot on the Output tab | `stage`, `target`, `coordOverlay`, `coordToggle`, `pointerToggle`, `pointerCoords`, `turtlePanel`, `turtleTitle`, `turtleList`, `turtleNone`, `zoomOut`, `zoomIn`, `zoomReset`, `zoomLabel`, `clearBtn`, `pngBtn`, `newOutput` |
+| Drawing | Stage, Skulpt target, coordinates chip (F-022), collapsible Turtle state panel below the stage (F-022). Header: title and start hint on the first row; zoom controls, Clear and a **Tools ⋯** menu on one row below (F-025). Tools holds XY (coordinate helper) and Pointer as checkable items, and Save PNG; while XY or Pointer is on, Tools shows a dot and its name says how many are on; green start arrow at the center pointing east, hidden once a run draws (F-019); "New output ↓" chip (F-019) shown when `print()` output lands while `#out` is off screen, with a dot on the Output tab | `stage`, `target`, `coordOverlay`, `toolsBtn`, `toolsMenu`, `coordToggle`, `pointerToggle`, `pointerCoords`, `turtlePanel`, `turtleTitle`, `turtleList`, `turtleNone`, `zoomOut`, `zoomIn`, `zoomReset`, `zoomLabel`, `clearBtn`, `pngBtn`, `newOutput` |
 | Learning area | Lesson, Syntax Help, Challenges, Gallery (F-021), Teacher & Parent, Badges, My Projects (F-012) | `[data-tab]`; `lesson`, `syntax`, `challenge`, `gallery`, `teacher`, `badges`, `projects`; `galleryTip` |
 | Print-only area | Syntax Cheat Sheet title and all reference commands/explanations | `printDocs` |
 | Notifications | Transient status messages | `toast` |
@@ -841,7 +841,7 @@ handler, or fit-to-drawing calculation is implemented.
 
 ### 8.3 Coordinate helper
 
-The XY button toggles the `coord-on` stage class and `aria-pressed`, updates
+The XY item in the Tools menu (F-025) toggles the `coord-on` stage class and `aria-checked`, updates
 the button checkmark, saves its state, and shows a localized toast.
 When enabled, it replaces the CSS grid with a device-pixel-ratio-aware overlay:
 
@@ -855,7 +855,7 @@ and window resize. It uses target/stage dimensions and does not alter Python
 code.
 
 **Pointer coordinates (F-022).** The "🖱️ Pointer" toggle (`#pointerToggle`,
-`aria-pressed`, saved in `tl.pointer.v1`, off by default) adds
+in the Tools menu, `aria-checked`, saved in `tl.pointer.v1`, off by default) adds
 `#stage.pointer-on` (crosshair cursor, `touch-action: none`). While on,
 `pointermove`/`pointerdown` over the stage show `#pointerCoords`, an
 `aria-hidden` LTR chip reading `(x, y)` in whole turtle units, positioned
@@ -1004,7 +1004,7 @@ gutter moves to the right with matching textarea/highlight padding.
 Existing support includes semantic buttons/selects/textarea, a labeled code
 editor, a screen-reader-only app language label, run-mode/speed labels,
 landing skip navigation, visible navigation focus states, collapsible sidebar
-`aria-expanded`, XY `aria-pressed`, hidden decorative/highlight canvases, and
+`aria-expanded`, the More and Tools menus (F-025: `role="menu"`, arrow keys, Esc returns focus) with XY and Pointer as `menuitemcheckbox`, hidden decorative/highlight canvases, and
 the live zoom label.
 
 High contrast toggles a persisted `body.hc` theme for the app; it is not
@@ -1087,7 +1087,7 @@ before changing dimensions; early values are not always effective.
 | <= 860px | One-column flow; sidebar list max-height 260px; drawing/learning area in column 1; debug controls stack |
 
 The shell uses full available width and 10-18px clamped padding. The header
-is static at every width. Above 1180px the sidebar stretches over the editor,
+is one slim row (F-025) and static at every width. Above 1180px the sidebar stretches over the editor,
 drawing and learning-area rows and its lesson list (`contain: size`) scrolls
 inside it; at 861-1180px its height is `calc(100dvh - 128px)` capped at 860px.
 The collapsed desktop sidebar is sticky at 16px. The editor viewport is fixed at 402px, with
@@ -1291,6 +1291,7 @@ for the limitations above.
 | Localization | LTR code/output in RTL layout, right gutter, translated lesson panels and controls, preserved draft, independent landing/app preferences, known untranslated strings |
 | Responsive layout | Widths around 640/860/1040/1180 boundaries, collapsed/expanded sidebar, narrow screens, long code/content, orientation changes, print-only sheet |
 | Accessibility | Keyboard/focus traversal, Tab escape behavior, ARIA state correctness, screen-reader labels/status, zoom announcement, contrast, reduced motion, print readability |
+| Calmer first screen (F-025) | Header at most 72 px and one-row drawing controls at 1280 and 1440 px in both languages; Copy, Export, XY, Pointer and Save PNG from the More and Tools menus; XY/Pointer `aria-checked`, persistence and the Tools indicator in both languages; menu keyboard, Esc focus return, one menu at a time with the robot menu, closed by a click outside, Tab, a run or a language switch; menus inside the viewport at 390, 800 and 1280 px; print; axe with each menu open (covered by `tests/toolbars.spec.js`, `tests/a11y.spec.js`) |
 | Robot buddy (F-024) | Dock side per language, menu by mouse and keyboard, Customize preview/Save/Cancel, plain-text names and default per language, badge unlocks and reset behavior, malformed `tl.buddy.v1`, drag with click threshold and persistence, clamping on resize, keyboard move, Return to corner, Hide and the Teacher switch, print, axe with menu/dialog/bubble in both languages; welcome tour steps, hops beside each target, name field, Back/Next/Skip/✕/Esc, persistence, Replay, deep link, Arabic at 800 px, no drag during the tour, axe on tour steps; first-run and first-error tips beside their targets and only once, no tip during a Step run, completion and badge messages with Try it on, level welcome once, menu placement while away, Quiet mode, idle nudge timing with a fake clock (covered by `tests/buddy.spec.js`) |
 | Persistence resilience | Malformed JSON, non-array progress, duplicate/invalid indexes, fractional selection, invalid mode/speed/zoom, empty draft, storage denial/quota, multiple tabs |
 

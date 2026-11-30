@@ -1,6 +1,6 @@
 // Accessibility pass (ROADMAP F-013, SPEC.md §10.3; GAP-22).
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, openApp, runAndWait, t, selectLesson } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, menuClick } from "./fixtures.js";
 
 async function seriousViolations(page) {
   const r = await new AxeBuilder({ page }).analyze();
@@ -156,7 +156,7 @@ for (const lang of ["en", "ar"]) {
   test(`axe: Pointer chip and Turtle panel (${lang}, normal and high contrast) - F-022`, async ({ page }) => {
     await openApp(page);
     if (lang === "ar") await page.selectOption("#langSelect", "ar");
-    await page.click("#pointerToggle");
+    await menuClick(page, "#pointerToggle");
     await page.click("#turtleTitle");
     await page.fill("#code", "import turtle\nt = turtle.Turtle()\nt.color('red', 'yellow')\nt.forward(50)\n");
     await runAndWait(page);
@@ -196,5 +196,22 @@ for (const lang of ["en", "ar"]) {
     await page.click("#hc");
     expect(await seriousViolations(page), "high contrast").toEqual([]);
     await page.click("#stopTop");
+  });
+}
+
+// F-025 AC7: the More and Tools menus, open, in both languages and high contrast.
+for (const lang of ["en", "ar"]) {
+  test(`axe: More and Tools menus open (${lang}, normal and high contrast) - F-025`, async ({ page }) => {
+    test.slow(); // four axe passes
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    for (const hc of [false, true]) {
+      if (hc) await page.click("#hc");
+      await page.click("#moreBtn");
+      expect(await seriousViolations(page), `More menu${hc ? ", high contrast" : ""}`).toEqual([]);
+      if (!hc) await menuClick(page, "#coordToggle"); // so the Tools menu shows a checked item
+      await page.click("#toolsBtn");
+      expect(await seriousViolations(page), `Tools menu${hc ? ", high contrast" : ""}`).toEqual([]);
+      await page.keyboard.press("Escape");
+    }
   });
 }

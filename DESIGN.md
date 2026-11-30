@@ -247,7 +247,7 @@ Soft and tactile: chunky labels on fully rounded pills.
 - **Default:** Tray White with Navy Ink label, 650 weight, Button lift shadow.
 - **Run (primary):** gradient from Turtle Green to Mint Glow (135°), Navy Ink label (black in high contrast), the loudest control on screen. Only one per view. Dialog confirm buttons, "I did it!" and Robo's Next / Try it on share this primary style.
 - **Stop:** Deep Berry with white text while a run is active; neutral grey (#e5e7eb, #4b5563 text) when disabled, never faded red.
-- **File actions (Reset lesson code, Copy code, Export .py, Load Example):** transparent with a Hairline Blue border and no shadow, smaller (0.82rem). Quieter than run controls by design.
+- **File actions (Reset lesson code, Load Example, More ⋯):** transparent with a Hairline Blue border and no shadow, smaller (0.82rem). Quieter than run controls by design.
 - **Mark challenge done:** Challenge Cream pill with a 2 px Challenge Amber border and Challenge Amber Ink label; it should look like ticking off a task, not like Run.
 - **Link button:** no background, Link Green, underlined with a 3 px offset, with a direction-aware arrow (→ / ←).
 - **Hover / Focus / Disabled:** 1 px lift on hover; focus uses a 3 px outline (Sunflower or Lab Violet, depending on the control); disabled is 45% opacity, desaturated, no shadow.
@@ -266,6 +266,8 @@ Soft and tactile: chunky labels on fully rounded pills.
 - **Code board:** Code Night textarea with a Code Rail line-number gutter (Gutter Slate numbers); 16 px / 1.55 monospace; no visible border or outline; Step mode highlights the current line in place.
 
 ### Navigation
+- **Header:** one slim row (at most 72 px): a 40 px logo tile, the wordmark at clamp(1.3rem, 1.7vw, 1.6rem) with the subtitle beside it in Slate Muted, High contrast and language on the end side.
+- **Menus (More ⋯, Tools ⋯):** a quiet pill button opens a Tray White panel (Hairline border, 14 px corners, Tray float shadow) below it, aligned to its end side and kept inside the viewport. Items are full-width rows (10 px corners) with a Pill Wash hover and a Lab Violet focus ring; checkable items show ✓ and a mint highlight. While a Tools item is on, the button carries a Turtle Green dot. High contrast: black panel, 2 px white border.
 - **Tabs:** transparent, Slate Muted, top corners rounded; the active tab becomes a Tray White tab with Hairline borders on three sides and Deep Turtle Green text, joining the panel below. A small red dot marks a tab with new output.
 - **Lesson list:** collapsible level headings (overline style, ▸ turning 90°, mirrored in RTL) with a "0/3 done" count; lesson rows with a circular number badge; the active row gets a mint-to-cream gradient and Deep Turtle Green text.
 - **Progress:** a 12 px pill track (#e9eefb) filled with a Turtle Green → Sunflower gradient, plus a star counter.

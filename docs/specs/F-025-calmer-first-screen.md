@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Approved |
+| Status | Done |
 | Priority | P2 |
 | Size | M (1 PR) |
 | Depends on | F-019 / F-020 (lesson-first layout, editor header bar), F-022 (canvas helpers) |
@@ -56,7 +56,7 @@ One row: the logo (40 px) and "Turtle Lab" (about 1.5 rem) linked to `index.html
 | Key | en | ar |
 | --- | --- | --- |
 | `moreMenu` | More ⋯ | المزيد ⋯ |
-| `moreMenuName` | More file actions | إجراءات أخرى للملف |
+| `moreMenuName` | More file actions | المزيد من إجراءات الملف |
 | `toolsMenu` | Tools ⋯ | أدوات ⋯ |
 | `toolsMenuName` | Drawing tools | أدوات الرسم |
 | `toolsMenuOn` | `(n) => Drawing tools, ${n} on` | `(n) => أدوات الرسم، ${n} مفعّلة` |
@@ -95,6 +95,10 @@ Menu items reuse their existing labels (Copy code, Export .py, XY, Pointer, Save
 
 ## Decisions (maintainer, 2026-11-30)
 Taken from the critique follow-up: a slim one-row header; Copy code and Export .py into More ⋯ (Reset lesson code and Load Example stay visible); XY, Pointer and Save PNG into Tools ⋯ (the zoom group and Clear stay visible); spec first, then one implementation PR. This revises F-019 / F-020's "all file actions visible" choice for Copy and Export only.
+
+## Implementation notes
+- The Arabic accessible name of More is "المزيد من إجراءات الملف" (not "إجراءات أخرى للملف"), so it contains the visible label "المزيد" (WCAG 2.5.3, label in name).
+- The drawing header puts the title and the start hint on the first row and the controls on a second row: title, hint and every control do not fit on one row in the 1280 px column.
 
 ## Open questions
 None.

@@ -63,6 +63,13 @@ export async function openApp(page, path = "/app.html") {
   await page.waitForFunction(() => typeof pyState !== "undefined" && pyState === "ready" && document.querySelectorAll("#lessonSelect option").length > 0);
 }
 
+// F-025: Copy code and Export .py live in the More menu; XY, Pointer and Save PNG in the Tools menu. Open the right menu, then click the item.
+const MENU_OF = { "#copyBtn": "#moreBtn", "#pyBtn": "#moreBtn", "#coordToggle": "#toolsBtn", "#pointerToggle": "#toolsBtn", "#pngBtn": "#toolsBtn" };
+export async function menuClick(page, sel) {
+  if (!(await page.locator(sel).isVisible())) await page.click(MENU_OF[sel]);
+  await page.click(sel);
+}
+
 // Run the editor code through the app's own run() (what both Run buttons call) and wait for it to settle.
 export const runAndWait = (page) => page.evaluate(() => run());
 
