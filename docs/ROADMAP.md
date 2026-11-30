@@ -398,7 +398,7 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 
 ## F-027 Next lesson after finishing one
 
-**Status: Done.** Tests in `tests/next-lesson.spec.js`. Full spec: [docs/specs/F-027-next-lesson.md](specs/F-027-next-lesson.md). From the second design critique of `app.html` (2026-11-30, 27/40): finishing a lesson led nowhere. Once a lesson is done, the lesson card and Robo's congratulation offer the next lesson (the Gallery after the last one).
+**Status: Done.** Tests in `tests/next-lesson.spec.js`. Full spec: [docs/specs/F-027-next-lesson.md](specs/F-027-next-lesson.md). From the second design critique of `app.html` (2026-11-30, 27/40): finishing a lesson led nowhere. Once a lesson is done, the lesson card offers the next lesson (the Gallery after the last one). Robo's own Next was removed in GAP-40.
 
 ## F-028 Robo stays off the drawing, the code and the toolbars
 

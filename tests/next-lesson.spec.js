@@ -1,4 +1,4 @@
-// F-027: after a lesson is done, Next opens the following lesson from the lesson card and from Robo's congratulation.
+// F-027: after a lesson is done, Next in the lesson card opens the following lesson (GAP-40: Robo no longer offers its own Next).
 // docs/specs/F-027-next-lesson.md, SPEC.md §4.5.
 import { test, expect, openApp, t, selectLesson } from "./fixtures.js";
 
@@ -43,30 +43,35 @@ test("AC4: after the last lesson, Next opens the Gallery", async ({ page }) => {
   await expect(page.locator("#lessonSelect")).toHaveValue(String(last));
 });
 
+// GAP-40: Robo's congratulation used to offer its own Next lesson, which stayed up after the card's Next and then skipped a lesson.
+// The card owns moving on; Robo celebrates (and offers Try it on for a new badge), and a lesson change closes its tip.
 test.describe("Robo's congratulation", () => {
   test.use({ buddy: { toured: true } });
 
-  test("AC5: offers Next lesson first and keeps Try it on as the secondary action", async ({ page }) => {
+  test("GAP-40: offers only Try it on for a new badge, never a Next lesson", async ({ page }) => {
     await openApp(page);
     await page.click("#lessonCardDone"); // lesson 1 earns a badge
     const buttons = page.locator("#buddyActions button");
-    await expect(buttons).toHaveCount(2);
-    await expect(buttons.nth(0)).toHaveAttribute("data-tip", "next");
-    await expect(buttons.nth(0)).toHaveText(await t(page, "tipNext"));
+    await expect(buttons).toHaveCount(1);
+    await expect(buttons.nth(0)).toHaveAttribute("data-tip", "customize");
     await expect(buttons.nth(0)).toHaveClass(/\bprimary\b/);
-    await expect(buttons.nth(1)).toHaveAttribute("data-tip", "customize");
-    await expect(buttons.nth(1)).not.toHaveClass(/\bprimary\b/);
-    await buttons.nth(0).click();
+    await expect(page.locator('[data-tip="next"]')).toHaveCount(0);
+  });
+
+  test("GAP-40: the card's Next closes Robo's tip, so nothing can move the learner on a second time", async ({ page }) => {
+    await openApp(page);
+    await page.click("#lessonCardDone");
+    await expect(page.locator("#buddyBubble")).toBeVisible();
+    await page.click("#lessonCardNext");
     await expect(page.locator("#lessonSelect")).toHaveValue("1");
     await expect(page.locator("#buddyBubble")).toBeHidden();
   });
 
-  test("AC5: without a badge, the tip still offers Next lesson", async ({ page }) => {
+  test("GAP-40: without a badge, the tip has no buttons", async ({ page }) => {
     await openApp(page);
     await selectLesson(page, 1);
     await page.click("#lessonCardDone");
     await expect(page.locator("#buddyText")).toHaveText(await t(page, "tipDone"));
-    await expect(page.locator('#buddyActions [data-tip="next"]')).toBeVisible();
-    await expect(page.locator('#buddyActions [data-tip="customize"]')).toHaveCount(0);
+    await expect(page.locator("#buddyActions button")).toHaveCount(0);
   });
 });

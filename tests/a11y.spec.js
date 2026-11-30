@@ -234,7 +234,7 @@ for (const lang of ["en", "ar"]) {
   });
 }
 
-// F-027 / F-029: a finished lesson with Next shown and Robo's Next lesson tip, and a paused Step run, in both languages.
+// F-027 / F-029: a finished lesson with Next shown and Robo's badge tip, and a paused Step run, in both languages.
 for (const lang of ["en", "ar"]) {
   test.describe(`critique 2 states (${lang})`, () => {
     test.use({ buddy: { toured: true } });
@@ -243,7 +243,7 @@ for (const lang of ["en", "ar"]) {
       await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
       await page.click("#lessonCardDone");
       await expect(page.locator("#lessonCardNext")).toBeVisible();
-      await expect(page.locator('#buddyActions [data-tip="next"]')).toBeVisible();
+      await expect(page.locator('#buddyActions [data-tip="customize"]')).toBeVisible();
       expect(await seriousViolations(page), "lesson done").toEqual([]);
       await page.fill("#code", "import turtle\nt = turtle.Turtle()\nsize = 50\nfor i in range(4):\n    t.forward(size)\n    t.right(90)\n");
       await page.selectOption("#runMode", "step");

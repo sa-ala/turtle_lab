@@ -276,3 +276,39 @@ test("GAP-39: card titles, the status text and the start arrow use the design to
   expect(v.arrow).toBe("rgb(29, 167, 128)");
   expect(v.wrap).toContain("pretty");
 });
+
+// GAP-41: a new lesson opened with the previous lesson's drawing on the paper (no start arrow) and its Output and Errors.
+test.describe("GAP-41: a lesson change starts with a blank sheet and empty results", () => {
+  const CODE = "import turtle\nt = turtle.Turtle()\nt.forward(80)\nprint('hello')\nturtle.done()\n";
+  const changes = [
+    ["the card's Next", async (page) => { await page.click("#lessonCardDone"); await page.click("#lessonCardNext"); }],
+    ["the lesson dropdown", (page) => selectLesson(page, 1)],
+    ["the sidebar", (page) => page.click('#lessonList .lesson[data-i="1"]')],
+    ["a deep link", (page) => page.evaluate(() => { location.hash = "lesson=l2-turn-the-turtle"; })],
+  ];
+  for (const [how, go] of changes) {
+    test(`via ${how}`, async ({ page }) => {
+      await openApp(page);
+      await page.fill("#code", CODE);
+      await runAndWait(page);
+      await expect(page.locator("#out")).toHaveText("hello");
+      expect(await page.locator("#target").evaluate((el) => el.childElementCount)).toBeGreaterThan(0);
+      await go(page);
+      await expect(page.locator("#lessonSelect")).toHaveValue("1");
+      expect(await page.locator("#target").evaluate((el) => el.childElementCount)).toBe(0);
+      await expect(page.locator(".center")).toBeVisible(); // the start arrow is back
+      await expect(page.locator("#out")).toHaveText(await t(page, "outputPlaceholder"));
+      await expect(page.locator("#err")).toHaveText(await t(page, "noErrors"));
+      await expect(page.locator("#debugInfo")).toBeHidden(); // Normal mode idle
+    });
+  }
+
+  test("a language switch keeps the drawing and output", async ({ page }) => {
+    await openApp(page);
+    await page.fill("#code", CODE);
+    await runAndWait(page);
+    await page.selectOption("#langSelect", "ar");
+    expect(await page.locator("#target").evaluate((el) => el.childElementCount)).toBeGreaterThan(0);
+    await expect(page.locator("#out")).toHaveText("hello");
+  });
+});

@@ -14,7 +14,7 @@ The second design critique of `app.html` (2026-11-30, 27/40) found that finishin
 
 ## Goals
 - One obvious next step whenever the current lesson is done.
-- The same step from Robo's congratulation.
+- ~~The same step from Robo's congratulation.~~ Removed by GAP-40 (see Implementation notes).
 
 ## Non-goals
 - No automatic advance (the learner may want to keep playing with the finished lesson).
@@ -57,6 +57,9 @@ The second design critique of `app.html` (2026-11-30, 27/40) found that finishin
 - [x] AGENTS.md §3 test list.
 - [x] DESIGN.md Components.
 - [x] docs/ROADMAP.md.
+
+## Implementation notes
+- **GAP-40 (third critique, 2026-11-30):** Robo's Next lesson (UX 5, AC5, `tipNext`) was removed. Its bubble stayed up after the card's Next, and pressing it skipped a lesson. The card is the one way forward; Robo celebrates and offers Try it on for a new badge, and a lesson change closes its tip.
 
 ## Decisions (maintainer, 2026-11-30)
 From the second critique: fix the three P1 items, Next lesson first; run all of them in one go.
