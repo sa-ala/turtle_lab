@@ -249,6 +249,7 @@ Soft and tactile: chunky labels on fully rounded pills.
 - **Stop:** Deep Berry with white text while a run is active; neutral grey (#e5e7eb, #4b5563 text) when disabled, never faded red.
 - **File actions (Reset lesson code, Load Example, More ⋯):** transparent with a Hairline Blue border and no shadow, smaller (0.82rem). Quieter than run controls by design.
 - **Mark challenge done:** Challenge Cream pill with a 2 px Challenge Amber border and Challenge Amber Ink label; it should look like ticking off a task, not like Run.
+- **Next lesson:** once a lesson is done, a small primary pill "Next: ‹title› →" follows "✓ Done!" in the lesson card; it is the one way forward, so it uses the Run green, not amber.
 - **Link button:** no background, Link Green, underlined with a 3 px offset, with a direction-aware arrow (→ / ←).
 - **Hover / Focus / Disabled:** 1 px lift on hover; focus uses a 3 px outline (Sunflower or Lab Violet, depending on the control); disabled is 45% opacity, desaturated, no shadow.
 
@@ -263,7 +264,8 @@ Soft and tactile: chunky labels on fully rounded pills.
 
 ### Inputs / Fields
 - **Style:** Tray White with a Hairline Blue border, 14 px corners, 10 px padding, inheriting the body font. Header selects (language) become pills with Button lift.
-- **Code board:** Code Night textarea with a Code Rail line-number gutter (Gutter Slate numbers); 16 px / 1.55 monospace; no visible border or outline; Step mode highlights the current line in place.
+- **Code board:** Code Night textarea with a Code Rail line-number gutter (Gutter Slate numbers, right-aligned, on the left in both languages); 16 px / 1.55 monospace; no visible border or outline; Step mode highlights the current line in place with a Turtle Green to Lab Violet wash.
+- **Step status:** the banner above the code is Lab Violet while stepping and Challenge Amber (cream, amber border, amber ink) while paused, so a paused run never looks like a running one. Variables open under the code, never above it.
 
 ### Navigation
 - **Header:** one slim row (at most 72 px): a 40 px logo tile, the wordmark at clamp(1.3rem, 1.7vw, 1.6rem) with the subtitle beside it in Slate Muted, High contrast and language on the end side.
@@ -276,7 +278,7 @@ Soft and tactile: chunky labels on fully rounded pills.
 The canvas is graph paper: white, a 100 px grid in translucent Turtle Green and a 10 px grid in translucent Lab Violet, both centered on the turtle's origin, framed by a 3 px #dce6f7 border, 20 px corners and the Paper edge shadow, sitting on a pale sky gradient. A green arrow points east at the center until the first run draws. Zoom, XY, Pointer, Clear and Save PNG sit above it as small pill controls.
 
 ### Robo (signature)
-Robo is an SVG robot (Robo Teal body, Navy Ink outlines) docked bottom-right (bottom-left in RTL), with a speech bubble, a menu and a Customize dialog. It bobs briefly on a timer, never continuously; hops use a springy `cubic-bezier(.34, 1.3, .64, 1)` over 0.6 s, which is turned off under reduced motion. Its focus and move states use Lab Violet outlines. In high contrast its outlines become white.
+Robo is an SVG robot (Robo Teal body, Navy Ink outlines) docked bottom-right (bottom-left in RTL), with a speech bubble, a menu and a Customize dialog. It bobs briefly on a timer, never continuously; hops use a springy `cubic-bezier(.34, 1.3, .64, 1)` over 0.6 s, which is turned off under reduced motion. Its focus and move states use Lab Violet outlines. In high contrast its outlines become white. Robo never stands on the drawing, the code or either toolbar: when there is no clear spot beside, below or above what it talks about, it speaks from its dock, and its bubble takes the spot that covers least of them.
 
 ## Do's and Don'ts
 

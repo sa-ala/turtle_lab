@@ -233,3 +233,27 @@ for (const lang of ["en", "ar"]) {
     expect(await seriousViolations(page), "1024 px").toEqual([]);
   });
 }
+
+// F-027 / F-029: a finished lesson with Next shown and Robo's Next lesson tip, and a paused Step run, in both languages.
+for (const lang of ["en", "ar"]) {
+  test.describe(`critique 2 states (${lang})`, () => {
+    test.use({ buddy: { toured: true } });
+    test(`axe: Next lesson and paused Step mode (${lang}) - F-027, F-029`, async ({ page }) => {
+      test.slow();
+      await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+      await page.click("#lessonCardDone");
+      await expect(page.locator("#lessonCardNext")).toBeVisible();
+      await expect(page.locator('#buddyActions [data-tip="next"]')).toBeVisible();
+      expect(await seriousViolations(page), "lesson done").toEqual([]);
+      await page.fill("#code", "import turtle\nt = turtle.Turtle()\nsize = 50\nfor i in range(4):\n    t.forward(size)\n    t.right(90)\n");
+      await page.selectOption("#runMode", "step");
+      await page.selectOption("#stepSpeed", "900");
+      await page.evaluate(() => { window.__done = run(); });
+      await expect(page.locator("#pauseBtn")).toBeEnabled();
+      await page.click("#pauseBtn");
+      await expect(page.locator("#debugInfo")).toHaveClass(/\bpaused\b/);
+      expect(await seriousViolations(page), "step paused").toEqual([]);
+      await page.click("#stopTop");
+    });
+  });
+}

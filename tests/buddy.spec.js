@@ -474,11 +474,11 @@ const markDone = (page) => page.click("#lessonCardDone");
 test.describe("tips (not quiet)", () => {
   test.use({ buddy: { toured: true } });
 
-  test("AC7: the first successful run gets a tip beside the drawing, once", async ({ page }) => {
+  test("AC7: the first successful run gets a tip from the dock, once", async ({ page }) => {
     await openApp(page);
     await runAndWait(page);
     await expect(tourText(page)).toHaveText(await t(page, "tipFirstRun"));
-    expect(await gap(page, "#stage")).toBeLessThan(20);
+    expect(await page.evaluate(() => buddyAt), "F-028: speaks from the dock, off the drawing").toBeNull();
     await expect(page.locator("#buddyLive")).toHaveText(await t(page, "tipFirstRun"));
     expect((await stored(page)).seen).toContain("first-run");
     await page.click("#buddyBubbleClose");
@@ -497,7 +497,10 @@ test.describe("tips (not quiet)", () => {
     await runAndWait(page);
     await expect(tourText(page)).toHaveText(await t(page, "tipFirstError"));
     await expect(page.locator(".codeLineHL.error")).toHaveCount(1);
-    expect(await gap(page, ".codeLineHL.error")).toBeLessThan(20);
+    // beside the editor (F-028: never on it), at the red line's height
+    expect(await gap(page, ".editwrap")).toBeLessThan(20);
+    const [r, line] = await Promise.all([page.evaluate(() => buddyAt), page.locator(".codeLineHL.error").boundingBox()]);
+    expect(r.top < line.y + line.height && r.bottom > line.y).toBe(true);
     await page.click("#buddyBubbleClose");
     await runAndWait(page);
     await page.waitForTimeout(600);
@@ -589,4 +592,56 @@ test.describe("tips (not quiet)", () => {
     await page.clock.fastForward("02:00");
     await expect(bubble(page)).toBeVisible();
   });
+});
+
+// ---------- F-028: Robo stays off the drawing, the code and the toolbars ----------
+// The no-go areas lose 12 px on each side: the robot may stand on their padding, never on what they hold.
+const NO_GO = ["#stage", ".editwrap", ".editor .actions", ".canvas .head"];
+const robotCovers = (page) => page.evaluate((sels) => {
+  const r = buddyAt;
+  if (!r) return [];
+  return sels.filter((s) => {
+    const el = document.querySelector(s);
+    if (!el || !el.getClientRects().length) return false;
+    const a = el.getBoundingClientRect(), k = 12;
+    return r.left < a.right - k && r.right > a.left + k && r.top < a.bottom - k && r.bottom > a.top + k;
+  });
+}, NO_GO);
+
+test.describe("F-028: Robo never stands on the drawing, the code or the toolbars", () => {
+  test.use({ buddy: null });
+  for (const lang of ["en", "ar"]) {
+    for (const [w, h] of [[1280, 900], [1024, 768]]) {
+      test(`AC1/AC3: every tour step lands clear and the bubble does not cover the step's target (${lang}, ${w} px)`, async ({ page }) => {
+        await page.setViewportSize({ width: w, height: h });
+        await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+        for (let i = 1; i < 8; i++) {
+          await next(page).click();
+          await expect(page.locator(".tourCount")).toHaveText(await page.evaluate((n) => T("tourStep")(n, 8), i + 1));
+          expect(await robotCovers(page), `step ${i + 1}`).toEqual([]);
+          if (TARGETS[i] && TARGETS[i] !== ".editwrap" && TARGETS[i] !== "#stage") {
+            const [bb, tb] = await Promise.all([page.locator("#buddyBubble").boundingBox(), page.locator(TARGETS[i]).first().boundingBox()]);
+            const over = bb.x < tb.x + tb.width && bb.x + bb.width > tb.x && bb.y < tb.y + tb.height && bb.y + bb.height > tb.y;
+            expect(over, `step ${i + 1} bubble covers ${TARGETS[i]}`).toBe(false);
+          }
+        }
+      });
+    }
+  }
+});
+
+test.describe("F-028: tips after a run", () => {
+  test.use({ buddy: { toured: true } });
+  for (const [lang, w, h] of [["en", 1440, 900], ["en", 1024, 768], ["ar", 800, 1000]]) {
+    test(`AC2: the first-run tip speaks from the dock and its bubble stays off the drawing toolbar (${lang}, ${w} px)`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+      await runAndWait(page);
+      await expect(tourText(page)).toHaveText(await t(page, "tipFirstRun"));
+      expect(await page.evaluate(() => buddyAt)).toBeNull();
+      const [bb, head] = await Promise.all([page.locator("#buddyBubble").boundingBox(), page.locator(".canvas .head").boundingBox()]);
+      const over = bb.x < head.x + head.width && bb.x + bb.width > head.x && bb.y < head.y + head.height && bb.y + bb.height > head.y;
+      expect(over, "bubble covers the zoom and Tools row").toBe(false);
+    });
+  }
 });

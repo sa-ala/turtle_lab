@@ -153,3 +153,46 @@ test("AC3: Normal mode is unchanged: no step controls, no instrumentation", asyn
   await expectRunSucceeded(page);
   expect(await page.evaluate(() => ({ saw: window.__sawControls, steps: activeStepCount }))).toEqual({ saw: false, steps: 0 });
 });
+
+// F-029: the visible status says Paused while paused, and the Variables panel opens under the code instead of above it.
+for (const lang of ["en", "ar"]) {
+  test(`F-029 AC1/AC2: the status reads Paused while paused and Running after Continue (${lang})`, async ({ page }) => {
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    await startStep(page);
+    await expect(page.locator("#debugInfo")).toHaveClass(/\brunning\b/);
+    await pauseAndSettle(page);
+    const line = Number(await currentLine(page));
+    await expect(page.locator("#debugInfo")).toHaveClass(/\bpaused\b/);
+    await expect(page.locator("#debugInfo")).not.toHaveClass(/\brunning\b/);
+    const paused = await page.evaluate((n) => T("pausedLine")(n, ""), line);
+    await expect(page.locator("#debugInfo")).toContainText(paused.replace(/:\s*$/, ""));
+    await expect(page.locator("#debugInfo")).toContainText(await t(page, "pausedHint"));
+    await page.click("#nextBtn");
+    await page.waitForFunction(() => activeStepResolve !== null);
+    await expect(page.locator("#debugInfo")).toHaveClass(/\bpaused\b/); // still paused at the next line
+    await page.click("#continueBtn");
+    await expect(page.locator("#debugInfo")).toHaveClass(/\brunning\b/);
+    await page.click("#stopTop");
+  });
+}
+
+test("F-029 AC3: the Variables panel opens under the code and does not push it down", async ({ page }) => {
+  await openApp(page);
+  await startStep(page, { code: VARS_CODE });
+  const before = (await page.locator(".editwrap").boundingBox()).y;
+  await pauseAndSettle(page);
+  await expect(page.locator("#varsPanel")).toBeVisible();
+  // only the status text may wrap to one more line; the Variables panel no longer pushes the code down
+  expect(Math.abs((await page.locator(".editwrap").boundingBox()).y - before)).toBeLessThan((await page.locator("#varsPanel").boundingBox()).height);
+  expect((await page.locator("#varsPanel").boundingBox()).y).toBeGreaterThan((await page.locator(".editwrap").boundingBox()).y);
+  await page.click("#stopTop");
+});
+
+test("F-029: high contrast keeps the paused status readable", async ({ page }) => {
+  await openApp(page);
+  await page.click("#hc");
+  await startStep(page);
+  await pauseAndSettle(page);
+  expect(await page.locator("#debugInfo").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(255, 255, 255)");
+  await page.click("#stopTop");
+});

@@ -37,6 +37,9 @@ Forward-looking specs for agents and contributors. `SPEC.md` describes what exis
 | F-024 | Robot Buddy: animated, customizable guide and welcome tour | P2 | L epic | F-013, F-014, F-019, F-020 | — | Done |
 | F-025 | Calmer first screen: slim header, More and Tools menus | P2 | M | F-019, F-020, F-022 | — | Done |
 | F-026 | Phone and tablet flow: code, Run and drawing close together | P2 | M | F-019, F-025 | 26, 30 | Done |
+| F-027 | Next lesson after finishing one | P2 | S | F-019, F-020, F-024 | — | Done |
+| F-028 | Robo stays off the drawing, the code and the toolbars | P2 | S | F-024 | 34 | Done |
+| F-029 | Step mode says Paused when paused | P2 | S | F-010, F-020 | — | Done |
 
 Suggested order: F-003, F-004, F-006 (independent quick wins) → F-001 → F-002 → F-005 → then P2 by maintainer preference.
 
@@ -391,3 +394,15 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 **Status: Done.** Tests in `tests/responsive.spec.js`. Approved by the maintainer on 2026-11-30. Full spec: [docs/specs/F-026-phone-tablet-flow.md](specs/F-026-phone-tablet-flow.md). From the 2026-11-30 design critique of `app.html`: on a 390 px phone Run is at 967 px and the drawing at 1,963 px; on a 1024 px tablet the drawing sits under the editor. Decided: below 860 px the sidebar becomes a lesson picker with progress and an All lessons button, the code area is shorter, and after a Normal-mode run that draws the page jumps to the drawing with a Back to code button; between 861 and 1180 px the sidebar starts collapsed so code and drawing sit side by side. One implementation PR.
 
 **Acceptance criteria.** Run on the first screen at 390 and 800 px in both languages; the drawing in view after a successful drawing run on phones, never after an error, an input() wait or in Step mode, instant with reduced motion; code beside drawing at 1024 px when the learner never chose a sidebar state, and a stored choice respected; nothing changes above 1180 px; a11y and localization tests stay green.
+
+## F-027 Next lesson after finishing one
+
+**Status: Done.** Tests in `tests/next-lesson.spec.js`. Full spec: [docs/specs/F-027-next-lesson.md](specs/F-027-next-lesson.md). From the second design critique of `app.html` (2026-11-30, 27/40): finishing a lesson led nowhere. Once a lesson is done, the lesson card and Robo's congratulation offer the next lesson (the Gallery after the last one).
+
+## F-028 Robo stays off the drawing, the code and the toolbars
+
+**Status: Done.** Tests in `tests/buddy.spec.js`. Full spec: [docs/specs/F-028-robo-stays-clear.md](specs/F-028-robo-stays-clear.md). From the same critique: Robo hopped onto the drawing after a run and stood on Stop during the tour. Hops and bubbles now avoid the drawing, the code and both toolbars, and the first-run tip speaks from the dock.
+
+## F-029 Step mode says Paused when paused
+
+**Status: Done.** Tests in `tests/step-debugger.spec.js`. Full spec: [docs/specs/F-029-step-status.md](specs/F-029-step-status.md). From the same critique: while paused the visible status still said "Running line N", and the Variables panel pushed the code down. The banner now says "Paused before line N" in amber, and Variables open under the code.
