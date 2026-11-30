@@ -9,8 +9,8 @@ approved roadmap or a guarantee of browser compatibility.
 
 | Attribute | Baseline |
 | --- | --- |
-| Review date | 2026-11-24 |
-| Source revision | `18f14df` plus F-024 PR 3 (robot buddy event tips, idle nudges, Quiet mode) |
+| Review date | 2026-11-30 |
+| Source revision | `9f9e296` plus GAP-34 (robot buddy first-error tip placement and stale tip buttons) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -216,7 +216,7 @@ robot menu is active, and only the latest is shown:
 | Event | Shown | Robot hops to |
 | --- | --- | --- |
 | First successful run | once (`seen: first-run`) | the drawing |
-| First friendly error | once (`seen: first-error`) | the red error line |
+| First friendly error | once (`seen: first-error`) | beside the editor at the red error line's height (the drawing side), or stays home when there is no room beside it; neither the robot nor the bubble covers the code or the error banner (GAP-34) |
 | Lesson completed | every time: "You did it! ⭐", or for a new badge "New badge: … You unlocked a new look for me: …" with a **Try it on** button that opens Customize (15 s) | the Badges tab (badge only) |
 | First lesson of a new level (from Level 2, after start-up) | once per level (`seen: level-N`) | the lesson card |
 | Idle nudge | after 3 min without typing, clicking or running, at most once per 5 min; one of four tips | none |
@@ -1254,6 +1254,7 @@ filing or implementing a fix.
 | GAP-31 | **Fixed.** In high contrast, sidebar lesson numbers were light on a light circle | `body.hc .num` is white on black; the toast gets a white border; `tests/fixes.spec.js` |
 | GAP-32 | **Open.** In a heavily loaded parallel test run, a Step-mode run with a 1 ms step delay (test-only; the UI's fastest is 200 ms) sometimes stalls inside a turtle call and never finishes, with no error (lessons 43 and 46). It never happens when the test runs alone | Not reproduced by learners. `tests/curriculum.spec.js` retries those tests twice; investigate Skulpt turtle animation suspensions in Step mode before removing the retry |
 | GAP-33 | **Fixed.** In Arabic (RTL) the sidebar lesson number circles touched the title, because `.num` used `margin-right` | `.num` uses `margin-inline-end`; `tests/fixes.spec.js` in both languages |
+| GAP-34 | **Fixed.** On the first error the robot buddy's tip covered the error banner and the first code lines, and the robot sat on the gutter beside the red line. A tip without buttons also kept the previous tip's button (for example **Try it on** inside the error tip), because `.buddyActions` had no `[hidden]` rule. The tip said the message was *under* the code; it is above | The error tip names areas to keep clear (`#debugInfo`, `.editwrap`): the robot hops beside the editor at the error line's height or stays home, and the bubble takes the spot that covers the least of them and not the robot (`buddyAvoid`, `buddyCover`, `buddyTargetRect`). `.buddyActions[hidden]` is hidden and `buddySay` clears old buttons. Copy says "above" / "فوق". `tests/fixes.spec.js` at 1440 px in both languages, 1280 px and 800 px |
 
 ## 14. Test-planning reference
 
