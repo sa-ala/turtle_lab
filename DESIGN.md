@@ -249,6 +249,8 @@ Soft and tactile: chunky labels on fully rounded pills.
 - **Stop:** Deep Berry with white text while a run is active; neutral grey (#e5e7eb, #4b5563 text) when disabled, never faded red.
 - **File actions (Reset lesson code, Load Example, More ⋯):** transparent with a Hairline Blue border and no shadow, smaller (0.82rem). Quieter than run controls by design.
 - **Mark challenge done:** the one name and style for finishing a lesson, in the lesson card and the Challenges tab. Challenge Cream pill with a 2 px Challenge Amber border and Challenge Amber Ink label; it should look like ticking off a task, not like Run.
+- **Completion moment:** the lesson card celebrates, not a toast: a Deep Turtle Green win line ("Great job! Lesson complete. ⭐"), ✓ Done! pops once and seven small stars burst from it and fade (0.75 s exponential ease-out; nothing under reduced motion). Robo's Try it on is secondary, so Next is the only green action.
+- **Toast:** a Tray White chip with Navy Ink text and a Hairline Blue border at the bottom center (black with a white edge in high contrast), so it reads over the code board and the desk alike.
 - **Next lesson:** once a lesson is done, a small primary pill "Next: ‹title› →" follows "✓ Done!" in the lesson card; it is the one way forward, so it uses the Run green, not amber.
 - **Link button:** no background, Link Green, underlined with a 3 px offset, with a direction-aware arrow (→ / ←).
 - **Hover / Focus / Disabled:** 1 px lift on hover; focus uses a 3 px outline (Sunflower or Lab Violet, depending on the control); disabled is 45% opacity, desaturated, no shadow.
