@@ -10,7 +10,7 @@ approved roadmap or a guarantee of browser compatibility.
 | Attribute | Baseline |
 | --- | --- |
 | Review date | 2026-11-30 |
-| Source revision | `50d66ce` plus F-025 (slim header, More and Tools menus) |
+| Source revision | `abda501` plus F-026 (phone and tablet flow) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -145,7 +145,7 @@ they do not execute Python.
 | --- | --- | --- |
 | Header | One slim row, at most 72 px from 860 px up (F-025): 40 px logo, title and subtitle on one line (the subtitle is hidden below 560 px). Scrolls with the page (not sticky). Logo and title link to `index.html`. High contrast, English/Arabic selector (F-019 removed the duplicate Run, Stop, Clear and Reset lesson code buttons) | `homeLink`, `hc`, `langSelect` |
 | Footer | Turtle Lab home link (`index.html`), GitHub repository link; localized, hidden when printing | `footerNav`, `footerHome`, `footerRepo` |
-| Course sidebar | Course heading, collapse/expand, completed count, stars, progress bar, lesson selector, lesson buttons grouped under collapsible level headings showing done/total (F-019; only the current lesson's level opens by default, open state is not stored). Reset progress lives only under Teacher & Parent | `toggleLessons`, `progressText`, `starText`, `fill`, `lessonSelect`, `lessonList`, `levelBtn-N`, `levelItems-N` |
+| Course sidebar | Course heading, collapse/expand, completed count, stars, progress bar, lesson selector, lesson buttons grouped under collapsible level headings showing done/total (F-019; only the current lesson's level opens by default, open state is not stored). Reset progress lives only under Teacher & Parent. At 860 px and below (F-026) it is a lesson picker: heading, progress and the lesson select, with an **All lessons ▾** button (`aria-expanded`) that opens the level list in place (not stored); the collapse button is hidden there | `toggleLessons`, `allLessons`, `progressText`, `starText`, `fill`, `lessonSelect`, `lessonList`, `levelBtn-N`, `levelItems-N` |
 | Editor header | Lesson number/title, level, concept (the Ctrl/⌘+Enter reminder moved to the Run button in F-020) | `lessonTitle`, `lessonLevel`, `lessonConcept` |
 | Lesson card (F-019, F-020) | "This lesson": goal, challenge, "☐ Mark challenge done" (amber; completes like the Challenges tab button; reads "✓ Done!" with `aria-pressed=true` once complete), a "Nice run! Did you finish the challenge?" nudge after a successful run until the lesson changes or is completed, a "More about this lesson" text link (opens the Lesson tab), and a ▾/▸ chevron toggle remembered in `tl.lessonCard.v1` | `lessonCard`, `lessonCardGoal`, `lessonCardChallenge`, `lessonCardNudge`, `lessonCardDone`, `lessonCardMore`, `lessonCardToggle`, `lessonCardBody` |
 | Editor actions (F-020 header bar) | Run group: Run (tooltip and `aria-keyshortcuts` for Ctrl/⌘+Enter), Stop, the Run Mode selector (visually hidden label, 🐢 icon), the Step speed selector in Step mode only, and a "Ctrl+Enter to run" hint in Normal mode. File group, quieter (no shadow): Reset lesson code, example selector, and a **More ⋯** menu with Copy code and Export .py (F-025) | `runBtn`, `stopTop`, `runMode`, `runModeLabel`, `stepSpeedControl`, `stepSpeed`, `runHint`, `resetBtn`, `examples`, `moreBtn`, `moreMenu`, `copyBtn`, `pyBtn` |
@@ -292,6 +292,8 @@ and rejects any pending step suspension (so the stopped `run()` call always
 settles), resets button states, displays stopped guidance, switches to Errors,
 and schedules drawing-target clearing after 150 ms. That delayed clear is
 skipped if a newer run has started in the meantime (F-005).
+
+On phones (860 px and below, F-026), a Normal-mode run that finishes without error, or starts listening for keys and clicks, and has drawn something scrolls the drawing card into view unless at least half of the stage is already visible (smooth, or instant with `prefers-reduced-motion`). An **↑ Back to code** button (`backToCode`) then appears in the drawing header; it scrolls back to the code and focuses the editor, and hides when the code is edited or the next run starts. There is no jump after an error, while `input()` waits, or in Step mode.
 
 Switching lesson (dropdown or sidebar), loading an example, Reset lesson code, Syntax
 Help Try it, and changing language call `stopIfRunning()` first, so an active
@@ -918,7 +920,7 @@ browser-dependent.
 | `tl.progress.v2` | Legacy (pre-F-002) JSON array of indexes | Read only to migrate: if `tl.progress.v3` is absent, valid indexes are mapped through `V2_LESSON_IDS` and written to v3. Never written or deleted |
 | `tl.hc.v1` | `true` / `false` strings | Off unless exactly `true` |
 | `tl.lang.v1` | `en` / `ar` | `en`; unknown language falls back to English |
-| `tl.side.v1` | `1` collapsed / `0` expanded | Expanded unless exactly `1` |
+| `tl.side.v1` | `1` collapsed / `0` expanded | Expanded unless exactly `1`; when absent, collapsed at 861-1180 px (F-026, not stored). Ignored at 860 px and below, where the sidebar is a lesson picker |
 | `tl.runMode.v1` | `normal` / `step` | `normal`; any other value falls back to `normal` |
 | `tl.stepSpeed.v1` | `900`, `500`, or `200` | `500`; any other value falls back to `500` |
 | `tl.zoom.v1` | Numeric scale string | `1`; nonfinite/out-of-range values reset to 1, then rounded/clamped |
@@ -1082,15 +1084,15 @@ before changing dimensions; early values are not always effective.
 | --- | --- |
 | Above 1180px | Sidebar `minmax(230px,18rem)`, editor `minmax(360px,1fr)`, drawing `minmax(380px,1fr)`; learning area under editor/drawing; the sidebar spans both rows and ends level with the learning area |
 | Above 1180px, collapsed | Sidebar track 68px; editor/drawing retained |
-| 861-1180px | Sidebar `minmax(220px,280px)` plus one main column; drawing below editor in column 2; learning area spans both |
-| 861-1180px, collapsed | Sidebar track 68px plus main column |
-| <= 860px | One-column flow; sidebar list max-height 260px; drawing/learning area in column 1; debug controls stack |
+| 861-1180px | Sidebar `minmax(220px,280px)` plus one main column; drawing below editor in column 2; learning area spans both. Only when the learner expanded the sidebar (`tl.side.v1` = `0`) |
+| 861-1180px, collapsed (the default when `tl.side.v1` is absent, F-026) | Sidebar track 68px, editor and drawing side by side (`68px minmax(0,1fr) minmax(0,1fr)`); learning area under both |
+| <= 860px | One-column flow; the sidebar is a lesson picker and its level list (max-height 260px) opens with All lessons (F-026); the code area is 280px; drawing/learning area in column 1; debug controls stack |
 
 The shell uses full available width and 10-18px clamped padding. The header
 is one slim row (F-025) and static at every width. Above 1180px the sidebar stretches over the editor,
 drawing and learning-area rows and its lesson list (`contain: size`) scrolls
 inside it; at 861-1180px its height is `calc(100dvh - 128px)` capped at 860px.
-The collapsed desktop sidebar is sticky at 16px. The editor viewport is fixed at 402px, with
+The collapsed desktop sidebar is sticky at 16px. The editor viewport is fixed at 402px (280px at 860px and below, F-026), with
 16px monospace text, 24.8px line height, 15px top padding, and a 56px gutter
 allowance shared by text/gutter/highlights.
 
@@ -1291,6 +1293,7 @@ for the limitations above.
 | Localization | LTR code/output in RTL layout, right gutter, translated lesson panels and controls, preserved draft, independent landing/app preferences, known untranslated strings |
 | Responsive layout | Widths around 640/860/1040/1180 boundaries, collapsed/expanded sidebar, narrow screens, long code/content, orientation changes, print-only sheet |
 | Accessibility | Keyboard/focus traversal, Tab escape behavior, ARIA state correctness, screen-reader labels/status, zoom announcement, contrast, reduced motion, print readability |
+| Phone and tablet flow (F-026) | Lesson picker, All lessons and Run on the first screen at 390 and 800 px in both languages; a stored collapsed sidebar on a phone; the jump to the drawing and Back to code (both languages), hidden on edit; no jump after an error, in Step mode, while `input()` waits, when the stage is in view or above 860 px; instant jump with reduced motion; code beside drawing at 1024 px by default, the expanded choice stored and respected, nothing changed at 1280 px; axe at 390 and 1024 px (covered by `tests/responsive.spec.js`, `tests/a11y.spec.js`) |
 | Calmer first screen (F-025) | Header at most 72 px and one-row drawing controls at 1280 and 1440 px in both languages; Copy, Export, XY, Pointer and Save PNG from the More and Tools menus; XY/Pointer `aria-checked`, persistence and the Tools indicator in both languages; menu keyboard, Esc focus return, one menu at a time with the robot menu, closed by a click outside, Tab, a run or a language switch; menus inside the viewport at 390, 800 and 1280 px; print; axe with each menu open (covered by `tests/toolbars.spec.js`, `tests/a11y.spec.js`) |
 | Robot buddy (F-024) | Dock side per language, menu by mouse and keyboard, Customize preview/Save/Cancel, plain-text names and default per language, badge unlocks and reset behavior, malformed `tl.buddy.v1`, drag with click threshold and persistence, clamping on resize, keyboard move, Return to corner, Hide and the Teacher switch, print, axe with menu/dialog/bubble in both languages; welcome tour steps, hops beside each target, name field, Back/Next/Skip/✕/Esc, persistence, Replay, deep link, Arabic at 800 px, no drag during the tour, axe on tour steps; first-run and first-error tips beside their targets and only once, no tip during a Step run, completion and badge messages with Try it on, level welcome once, menu placement while away, Quiet mode, idle nudge timing with a fake clock (covered by `tests/buddy.spec.js`) |
 | Persistence resilience | Malformed JSON, non-array progress, duplicate/invalid indexes, fractional selection, invalid mode/speed/zoom, empty draft, storage denial/quota, multiple tabs |

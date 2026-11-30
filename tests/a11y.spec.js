@@ -215,3 +215,21 @@ for (const lang of ["en", "ar"]) {
     }
   });
 }
+
+// F-026 AC8: phone picker with the lesson list open and Back to code shown (390 px), and the tablet layout (1024 px).
+for (const lang of ["en", "ar"]) {
+  test(`axe: phone and tablet layouts (${lang}) - F-026`, async ({ page }) => {
+    test.slow(); // three axe passes plus a run
+    const url = lang === "ar" ? "/app.html#lang=ar" : "/app.html";
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openApp(page, url);
+    await page.click("#allLessons");
+    expect(await seriousViolations(page), "390 px, lesson list open").toEqual([]);
+    await runAndWait(page);
+    await expect(page.locator("#backToCode")).toBeVisible();
+    expect(await seriousViolations(page), "390 px, Back to code").toEqual([]);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await openApp(page, url);
+    expect(await seriousViolations(page), "1024 px").toEqual([]);
+  });
+}

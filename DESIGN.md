@@ -213,8 +213,8 @@ A cheerful, functional palette: one fresh green for doing, sunny amber for chall
 A full-width workbench (padding clamp(10px, 1.4vw, 18px)) with a header tray on top and a three-column grid below: lesson sidebar (minmax(230px, 18rem)), code tray (1fr) and drawing tray (1fr), with gaps of clamp(10px, 1.2vw, 16px). The Learning Area (tabs: Syntax Help, Examples, Gallery, Badges, Teacher & Parent) spans the code and drawing columns underneath. The sidebar has a fixed height and its lesson list scrolls inside; it can collapse to a 68 px rail.
 
 - **Above 1180 px:** three columns as above.
-- **860 to 1180 px:** sidebar plus one content column; the drawing tray drops under the code tray.
-- **Below 860 px:** a single column; the lesson list caps at 260 px and the stage at 430 px tall.
+- **861 to 1180 px:** the sidebar starts as a 68 px rail so the code and drawing trays sit side by side; if the learner expands it, the drawing tray drops under the code tray.
+- **860 px and below:** a single column. The sidebar is a compact lesson picker (select, progress, an All lessons button that opens the 260 px list); the code board is 280 px and the stage 430 px tall. After a run that draws, the page glides to the drawing tray, which shows a small ↑ Back to code pill (instant under reduced motion).
 - **RTL:** the grid mirrors (lessons on the right). The code board, rail and output stay LTR.
 
 Spacing is a tight 4 to 16 px rhythm (4, 6, 8, 10, 12, 14, 16). Panel heads use 14 × 16 px padding, toolbars 10 × 14 px, card content 14 to 16 px. The stage is clamp(420px, 58dvh, 640px) tall, and the lesson card sits above the fold at 1280 and 1440 px in both languages.

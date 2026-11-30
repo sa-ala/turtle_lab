@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Approved |
+| Status | Done |
 | Priority | P2 |
 | Size | M (1 PR) |
 | Depends on | F-019 (lesson-first layout), F-025 (calmer first screen) |
@@ -89,6 +89,11 @@ Everything mirrors in Arabic (the rail on the right; the drawing on the left of 
 
 ## Decisions (maintainer, 2026-11-30)
 From the critique follow-up: reflow plus an automatic jump to the drawing on phones (not a Code / Drawing switch); the phone sidebar becomes a lesson picker with progress and an All lessons button; tablets (861–1180 px) put code beside the drawing by starting with the sidebar collapsed; spec first, then one implementation PR.
+
+## Implementation notes
+- Measured at 390×844 in English: Run at 745 px (from 967) and the stage at 1,619 px (from 1,963); after a run the drawing card is scrolled into view. At 1024×768 the stage starts at 222 px, beside the editor.
+- The first-error tip (GAP-34) now also tries spots just above and below the areas it avoids, and weighs covering the error message ten times more than covering code. With the shorter code area at 800 px, every spot next to the robot touched the error banner.
+- Tests that need a specific sidebar state at narrow widths (GAP-26 collapsed at 420 px, GAP-30 expanded at 900 px) now seed `tl.side.v1`.
 
 ## Open questions
 None.
