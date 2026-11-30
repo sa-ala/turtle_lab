@@ -77,6 +77,7 @@ npm test
 - lesson-first layout: lesson card visible above the fold at 1440 and 1280 px in both languages, card "I did it!", one button per action, the New output notice, the card toggle, collapsible levels, Reset progress under Teacher & Parent, the start arrow, the F-020 card (Mark challenge done, run nudge, idle banner) and editor header bar (Run Mode in the Run group, step bar only during Step runs) (`tests/layout.spec.js`)
 - Gallery (F-021): every piece opens and runs, cards in both languages, overwrite dialog, lesson chips, Step tip and Stop, stop-then-run, `#gallery=` links, thumbnails (`tests/gallery.spec.js`)
 - phone and tablet flow (F-026): lesson picker and All lessons, Run on the first screen at 390/800 px, the jump to the drawing after a run with Back to code (and when it must not jump), reduced motion, code beside drawing at 1024 px with the stored sidebar choice respected (`tests/responsive.spec.js`)
+- next lesson (F-027): Next in the lesson card once the lesson is done, focus and announcement, reload and language switch, the Gallery after the last lesson, Robo's Next lesson (`tests/next-lesson.spec.js`)
 - calmer first screen (F-025): slim header, one-row drawing controls, Copy / Export in the More menu and XY / Pointer / Save PNG in the Tools menu by mouse and keyboard, Esc focus return, one menu at a time, viewport fit at 390/800/1280 px, print (`tests/toolbars.spec.js`). Tests reach moved controls with `menuClick()` from `tests/fixtures.js`
 - robot buddy (F-024): dock side per language, menu by mouse and keyboard, Customize dialog, plain-text names, badge unlocks and reset, malformed `tl.buddy.v1`, drag and keyboard move, Return to corner, Hide, Teacher switch, print, the welcome tour (steps, hops, Skip/Esc, Replay, deep link, Arabic at 800 px), event tips, Quiet mode, idle nudges with a fake clock, axe (`tests/buddy.spec.js`). `tests/fixtures.js` seeds `tl.buddy.v1` as toured and quiet (the `buddy` option) so the robot never talks over other tests
 - canvas helpers (F-022): Pointer coordinates at three zoom levels, chip kept inside the stage, LTR in Arabic, persistence, and the Turtle panel after runs, at every step, with several or no turtles, never stale (`tests/canvas-helpers.spec.js`)
@@ -97,7 +98,7 @@ Still **manual**: run these in a clean browser profile when your change touches 
 
 ## 4. How the code is laid out (and how to edit it safely)
 
-**`app.html`** (~1,350 lines, ~150 KB): CSS lines 8–1248 (later blocks override earlier ones), markup ~1250–1260, one inline `<script>` from ~1261. **`index.html`**: CSS, semantic sections with `.en` / `.ar` blocks, and a short script (`setLanguageView`).
+**`app.html`** (~3,200 lines, ~353 KB): CSS lines ~10–2879 (later blocks override earlier ones), markup ~2881–2892, one inline `<script>` from ~2893. **`index.html`**: CSS, semantic sections with `.en` / `.ar` blocks, and a short script (`setLanguageView`).
 
 The script is written in a **dense style: roughly one function or constant per line**, minified-looking but hand-maintained. Line numbers drift; **locate code by symbol** (`grep -n "function run(" app.html`), not by line number. `SPEC.md §12.1` maps every area to its symbols.
 

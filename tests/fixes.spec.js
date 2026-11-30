@@ -228,3 +228,51 @@ test("GAP-35: primary buttons keep 4.5:1 against every gradient color, in both t
     await page.click("#hc");
   }
 });
+
+// GAP-36: in Arabic the line numbers moved to the right of the left-to-right code, and in both languages they sat flush left with no gap before the code.
+for (const lang of ["en", "ar"]) {
+  test(`GAP-36: line numbers sit on the left of the code, right-aligned (${lang})`, async ({ page }) => {
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    const [wrap, rail, first] = await Promise.all([page.locator(".editwrap").boundingBox(), page.locator("#rail").boundingBox(), page.locator("#rail .railLine").first().boundingBox()]);
+    expect(Math.abs(rail.x - wrap.x)).toBeLessThan(1);
+    const st = await page.evaluate(() => { const r = getComputedStyle($("rail")), c = getComputedStyle($("code")); return { align: r.textAlign, padL: c.paddingLeft, padR: c.paddingRight, dir: c.direction }; });
+    expect(st).toEqual({ align: "right", padL: "56px", padR: "16px", dir: "ltr" });
+    expect(first.x + first.width).toBeLessThanOrEqual(wrap.x + 56 - 12); // a gap before the code
+  });
+}
+
+// GAP-37: the collapsed sidebar was a bare ▶ (the Run symbol), named only by the arrow; in Arabic the open sidebar's arrow pointed away from its edge.
+test("GAP-37: the sidebar toggle has a name, a book when collapsed, and an arrow toward the sidebar's edge", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openApp(page);
+  const tg = page.locator("#toggleLessons");
+  await expect(tg).toHaveText("📚");
+  await expect(tg).toHaveAttribute("aria-label", await t(page, "showLessonsName"));
+  await tg.click();
+  await expect(tg).toHaveText("◀");
+  await expect(tg).toHaveAttribute("aria-label", await t(page, "hideLessonsName"));
+  await page.selectOption("#langSelect", "ar");
+  await expect(tg).toHaveText("▶");
+  await expect(tg).toHaveAttribute("aria-label", await t(page, "hideLessonsName"));
+});
+
+// GAP-38: the Arabic syntax message put the quoted colon on the wrong side of its backticks.
+test("GAP-38: the colon in the Arabic syntax message is isolated as left-to-right text", async ({ page }) => {
+  await openApp(page, "/app.html#lang=ar");
+  await page.fill("#code", "import turtle\nt = turtle.Turtle()\nfor i in range(4)\n    t.forward(50)\n");
+  await runAndWait(page);
+  await expect(page.locator("#debugInfo")).toContainText("\u2066`:`\u2069");
+});
+
+// GAP-39: card titles rendered larger than panel headings, and several colours and sizes were off the DESIGN.md scale.
+test("GAP-39: card titles, the status text and the start arrow use the design tokens", async ({ page }) => {
+  await openApp(page);
+  const v = await page.evaluate(() => {
+    const cs = (q, p) => getComputedStyle(document.querySelector(q))[p];
+    return { box: cs("#lesson .box h3", "fontSize"), head: cs(".editor .head h2", "fontSize"), info: cs("#debugInfo", "fontSize"), arrow: cs(".center", "borderLeftColor"), wrap: cs("#lesson .box p", "textWrap") };
+  });
+  expect(parseFloat(v.box)).toBeLessThanOrEqual(parseFloat(v.head));
+  expect(v.info).toBe("16px");
+  expect(v.arrow).toBe("rgb(29, 167, 128)");
+  expect(v.wrap).toContain("pretty");
+});
