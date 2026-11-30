@@ -35,7 +35,7 @@ Forward-looking specs for agents and contributors. `SPEC.md` describes what exis
 | F-022 | Canvas helper tools: pointer coordinates and turtle state | P2 | M | F-010, F-013 | 15 | Done |
 | F-023 | Interactive programs: `input()`, keys, clicks, timers, games level | P2 | L epic | F-005, F-010, F-017, F-018, F-021 | 04, 05, 08 | Done |
 | F-024 | Robot Buddy: animated, customizable guide and welcome tour | P2 | L epic | F-013, F-014, F-019, F-020 | — | Done |
-| F-025 | Calmer first screen: slim header, More and Tools menus | P2 | M | F-019, F-020, F-022 | — | Approved |
+| F-025 | Calmer first screen: slim header, More and Tools menus | P2 | M | F-019, F-020, F-022 | — | Done |
 
 Suggested order: F-003, F-004, F-006 (independent quick wins) → F-001 → F-002 → F-005 → then P2 by maintainer preference.
 
@@ -379,6 +379,6 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 
 ## F-025 Calmer first screen
 
-**Status: Approved** (maintainer, 2026-11-30). Full spec: [docs/specs/F-025-calmer-first-screen.md](specs/F-025-calmer-first-screen.md). From the 2026-11-30 design critique of `app.html`: about 38 controls above the fold, a drawing toolbar that wraps, and a 140 px header. Decided: a slim one-row header; Copy code and Export .py move into a More ⋯ menu (Reset lesson code and Load Example stay visible); XY, Pointer and Save PNG move into a Tools ⋯ menu (zoom and Clear stay visible). One implementation PR.
+**Status: Done.** Tests in `tests/toolbars.spec.js`. Approved by the maintainer on 2026-11-30. Full spec: [docs/specs/F-025-calmer-first-screen.md](specs/F-025-calmer-first-screen.md). From the 2026-11-30 design critique of `app.html`: about 38 controls above the fold, a drawing toolbar that wraps, and a 140 px header. Decided: a slim one-row header; Copy code and Export .py move into a More ⋯ menu (Reset lesson code and Load Example stay visible); XY, Pointer and Save PNG move into a Tools ⋯ menu (zoom and Clear stay visible). One implementation PR.
 
 **Acceptance criteria.** Header at most 72 px at 1280 and 1440 px in both languages; the drawing header fits on one row; every moved action works by mouse and keyboard with its existing persistence; accessible menus (Esc returns focus, one open at a time, inside the viewport at 390/800/1280 px); a11y and localization tests stay green; the lesson card and Run stay above the fold.

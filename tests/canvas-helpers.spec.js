@@ -1,5 +1,5 @@
 // Canvas helper tools: pointer coordinates and turtle state panel (ROADMAP F-022, SPEC.md §7.3, §8.3).
-import { test, expect, openApp, runAndWait, t, expectRunSucceeded } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, expectRunSucceeded, menuClick } from "./fixtures.js";
 
 // Screen point for turtle coordinates (x, y), from the target's center and the current zoom.
 const screenPoint = (page, x, y) => page.evaluate(([x, y]) => {
@@ -30,11 +30,11 @@ const panel = (page) => page.evaluate(() => {
 
 test("AC1: Pointer shows turtle coordinates at 100%, 50% and 200% zoom", async ({ page }) => {
   await openApp(page);
-  await expect(page.locator("#pointerToggle")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#pointerToggle")).toHaveAttribute("aria-checked", "false");
   await page.mouse.move(...Object.values(await screenPoint(page, 0, 0)));
   await expect(page.locator("#pointerCoords")).toBeHidden(); // off by default
-  await page.click("#pointerToggle");
-  await expect(page.locator("#pointerToggle")).toHaveAttribute("aria-pressed", "true");
+  await menuClick(page, "#pointerToggle");
+  await expect(page.locator("#pointerToggle")).toHaveAttribute("aria-checked", "true");
   await runAndWait(page); // with Skulpt's canvases in place, as after any run
   for (const [zoom, pts] of [[1, [[0, 0], [100, 0], [-60, 80]]], [0.5, [[100, 0], [-200, -150]]], [2, [[50, 0], [-40, 60]]]]) {
     await page.evaluate((z) => { drawZoom = z; applyZoom(false); }, zoom);
@@ -49,7 +49,7 @@ test("AC1: Pointer shows turtle coordinates at 100%, 50% and 200% zoom", async (
 
 test("AC2: the chip stays inside the stage at every corner and hides on leave", async ({ page }) => {
   await openApp(page);
-  await page.click("#pointerToggle");
+  await menuClick(page, "#pointerToggle");
   const s = await page.locator("#stage").boundingBox();
   await page.evaluate(() => buddyHide(true)); // F-024: the robot buddy's dock covers the stage's bottom-right corner at this width
   for (const [x, y] of [[s.x + 14, s.y + 14], [s.x + s.width - 14, s.y + 14], [s.x + 14, s.y + s.height - 14], [s.x + s.width - 14, s.y + s.height - 14]]) { // inside the 20 px rounded corners
@@ -63,7 +63,7 @@ test("AC2: the chip stays inside the stage at every corner and hides on leave", 
   }
   await page.mouse.move(s.x - 40, s.y - 40);
   await expect(page.locator("#pointerCoords")).toBeHidden();
-  await page.click("#pointerToggle");
+  await menuClick(page, "#pointerToggle");
   await page.mouse.move(s.x + s.width / 2, s.y + s.height / 2);
   await expect(page.locator("#pointerCoords")).toBeHidden();
 });
@@ -73,14 +73,14 @@ test("AC3/AC4: Arabic labels, LTR chip, and the toggle persists across reload", 
   await page.selectOption("#langSelect", "ar");
   await expect(page.locator("#pointerToggle")).toHaveText(await t(page, "pointerToggle"));
   await expect(page.locator("#pointerToggle")).toHaveAttribute("title", await t(page, "pointerHelper"));
-  await page.click("#pointerToggle");
+  await menuClick(page, "#pointerToggle");
   await expect(page.locator("#toast")).toContainText(await t(page, "pointerOn"));
   const [x, y] = await hover(page, 100, 50);
   expect(Math.abs(x - 100)).toBeLessThanOrEqual(1);
   expect(Math.abs(y - 50)).toBeLessThanOrEqual(1);
   expect(await page.locator("#pointerCoords").evaluate((el) => getComputedStyle(el).direction)).toBe("ltr");
   await openApp(page); // same context, so storage is kept
-  await expect(page.locator("#pointerToggle")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#pointerToggle")).toHaveAttribute("aria-checked", "true");
   await expect(page.locator("#pointerToggle")).toHaveText((await t(page, "pointerToggle")) + " ✓");
 });
 

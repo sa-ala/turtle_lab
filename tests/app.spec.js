@@ -22,7 +22,7 @@ test("first load uses clean defaults (§4.1, §14 first app load)", async ({ pag
   await expect(page.locator("#stepSpeed")).toHaveValue("500");
   await expect(page.locator("#stepSpeedControl")).toBeHidden();
   await expect(page.locator("#zoomLabel")).toHaveText("100%");
-  await expect(page.locator("#coordToggle")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#coordToggle")).toHaveAttribute("aria-checked", "false");
 
   // Progress and badges
   await expect(page.locator("#progressText")).toHaveText(`0 of ${lessons.length} lessons complete`);

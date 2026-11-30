@@ -1,5 +1,5 @@
 // Safe storage layer (ROADMAP F-004, SPEC.md §9).
-import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded, menuClick } from "./fixtures.js";
 
 const reopen = async (page) => {
   await page.reload();
@@ -91,8 +91,8 @@ test("malformed values for every key fall back to defaults without errors (AC2)"
   await expect(page.locator("#runMode")).toHaveValue("normal");
   await expect(page.locator("#stepSpeed")).toHaveValue("500");
   await expect(page.locator("#zoomLabel")).toHaveText("100%");
-  await expect(page.locator("#coordToggle")).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator("#pointerToggle")).toHaveAttribute("aria-pressed", "false"); // F-022
+  await expect(page.locator("#coordToggle")).toHaveAttribute("aria-checked", "false");
+  await expect(page.locator("#pointerToggle")).toHaveAttribute("aria-checked", "false"); // F-022
   await expect(page.locator("#lessonCardBody")).toBeVisible(); // F-019: malformed card state means open
   await runAndWait(page);
   await expectRunSucceeded(page);
@@ -141,7 +141,7 @@ test("valid preferences, progress and draft still persist across reload", async 
   await page.selectOption("#stepSpeed", "900");
   await page.click("#zoomIn");
   await page.click("#zoomIn");
-  await page.click("#coordToggle");
+  await menuClick(page, "#coordToggle");
   await page.click("#hc");
   await page.click("#toggleLessons");
   await page.click('.learn .tab[data-tab="challenge"]');
@@ -154,7 +154,7 @@ test("valid preferences, progress and draft still persist across reload", async 
   await expect(page.locator("#runMode")).toHaveValue("step");
   await expect(page.locator("#stepSpeed")).toHaveValue("900");
   await expect(page.locator("#zoomLabel")).toHaveText("120%");
-  await expect(page.locator("#coordToggle")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#coordToggle")).toHaveAttribute("aria-checked", "true");
   await expect(page.locator("body")).toHaveClass(/\bhc\b/);
   await expect(page.locator("body")).toHaveClass(/\blessons-collapsed\b/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
