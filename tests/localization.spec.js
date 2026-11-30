@@ -1,5 +1,5 @@
 // Localization completeness and language sync (ROADMAP F-014, SPEC.md §10; GAP-16, GAP-19).
-import { test, expect, openApp, runAndWait, t, selectLesson } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, openLearnTab } from "./fixtures.js";
 
 // Visible text with Latin words but no Arabic at all. Mixed text (Arabic sentences naming Python code such as
 // "حلقات while") is fine by design (D5). Allowed: "XY" (coordinate axes) and the "English" language option.
@@ -23,7 +23,7 @@ test("with Arabic selected, no English-only UI text remains (all tabs, running, 
   await openApp(page);
   await page.selectOption("#langSelect", "ar");
   const found = new Set(await englishOnly(page));
-  for (const tab of ["syntax", "challenge", "gallery", "teacher", "badges", "projects"]) { await page.click(`.learn .tab[data-tab="${tab}"]`); (await englishOnly(page)).forEach((x) => found.add(x)); }
+  for (const tab of ["syntax", "challenge", "gallery", "teacher", "badges", "projects"]) { await openLearnTab(page, tab); (await englishOnly(page)).forEach((x) => found.add(x)); }
   await page.click('.runTabs .tab[data-run-tab="errors"]'); (await englishOnly(page)).forEach((x) => found.add(x));
   await page.evaluate(() => { run(); });
   await expect(page.locator("#err")).toHaveText(await t(page, "runningStatus"));

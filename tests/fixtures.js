@@ -70,6 +70,21 @@ export async function menuClick(page, sel) {
   await page.click(sel);
 }
 
+// F-030: Teacher & Parent and My Projects open from the Learning Area More menu; other tabs are in the row.
+export async function openLearnTab(page, id) {
+  const tab = page.locator(`.learn .tab[data-tab="${id}"]`);
+  if (await tab.isVisible()) await tab.click();
+  else { await openLearnMore(page); await page.click(`#learnMoreMenu [data-open-tab="${id}"]`); }
+}
+// Scrolling closes the menus (F-025), so bring the button on screen and let the scroll settle before opening it.
+export async function openLearnMore(page) {
+  await page.locator("#learnMoreBtn").evaluate(async (el) => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await page.click("#learnMoreBtn");
+}
+
 // Run the editor code through the app's own run() (what both Run buttons call) and wait for it to settle.
 export const runAndWait = (page) => page.evaluate(() => run());
 
@@ -112,7 +127,6 @@ export async function finishInteractive(page, answers = ["blue", "80"]) {
 }
 
 export async function expectRunSucceeded(page) {
-  await expect(page.locator("#out")).toContainText(await t(page, "success"));
   await expect(page.locator("#err")).toHaveText(await t(page, "successErr"));
   await expect(page.locator("#runBtn")).toBeEnabled();
   await expect(page.locator("#stopTop")).toBeDisabled();

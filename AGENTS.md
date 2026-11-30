@@ -63,7 +63,7 @@ npm test
 - lessons 13 and 14 fail with a red line on the right line, and the corrected code runs
 - Step mode highlighting order, Stop, and Run again
 - Arabic RTL with LTR code, and code/language preserved across reload
-- "I did it!" progress, stars and badges, and their persistence
+- Mark challenge done progress, stars and badges, and their persistence
 - storage blocked or full, malformed stored values, and an empty draft (`tests/storage.spec.js`)
 - per-lesson drafts, `tl.code.v1` migration, and the Replace / Keep my code dialog (`tests/drafts.spec.js`)
 - deep links `#lesson=`, `#example=`, `#lang=`, Copy link to this lesson, and the landing Try This link (`tests/deep-links.spec.js`)
@@ -74,9 +74,10 @@ npm test
 - localization: no English-only UI text in Arabic mode (except "XY" and the "English" option), Arabic syntax help and example names, bilingual search, re-translation on switch, first-visit language sync, and landing labels per view (`tests/localization.spec.js`)
 - accessibility: axe-core (no serious or critical issues) on the landing page and app in both languages and main states, plus ARIA tabs, progressbar, announcements, labels and reduced motion (`tests/a11y.spec.js`). New UI must keep this file green
 - run lifecycle: one run at a time, Stop then Run keeps the new drawing, Step-mode Stop settles the run, and lesson, example, reset, language or Try it changes stop a run first (`tests/run-lifecycle.spec.js`)
-- lesson-first layout: lesson card visible above the fold at 1440 and 1280 px in both languages, card "I did it!", one button per action, the New output notice, the card toggle, collapsible levels, Reset progress under Teacher & Parent, the start arrow, the F-020 card (Mark challenge done, run nudge, idle banner) and editor header bar (Run Mode in the Run group, step bar only during Step runs) (`tests/layout.spec.js`)
+- lesson-first layout: lesson card visible above the fold at 1440 and 1280 px in both languages, card Mark challenge done, one button per action, the New output notice, the card toggle, collapsible levels, Reset progress under Teacher & Parent, the start arrow, the F-020 card (Mark challenge done, run nudge, idle banner) and editor header bar (Run Mode in the Run group, step bar only during Step runs) (`tests/layout.spec.js`)
 - Gallery (F-021): every piece opens and runs, cards in both languages, overwrite dialog, lesson chips, Step tip and Stop, stop-then-run, `#gallery=` links, thumbnails (`tests/gallery.spec.js`)
 - phone and tablet flow (F-026): lesson picker and All lessons, Run on the first screen at 390/800 px, the jump to the drawing after a run with Back to code (and when it must not jump), reduced motion, code beside drawing at 1024 px with the stored sidebar choice respected (`tests/responsive.spec.js`)
+- fewer choices (F-030): one success message per run, Output only from the program, one name for finishing a lesson, the zoom reset, five tabs with Teacher & Parent and My Projects in the Learning Area More menu (`tests/fewer-choices.spec.js`). Tests open those two tabs with `openLearnTab()` from `tests/fixtures.js`
 - next lesson (F-027): Next in the lesson card once the lesson is done, focus and announcement, reload and language switch, the Gallery after the last lesson, Robo's Next lesson (`tests/next-lesson.spec.js`)
 - calmer first screen (F-025): slim header, one-row drawing controls, Copy / Export in the More menu and XY / Pointer / Save PNG in the Tools menu by mouse and keyboard, Esc focus return, one menu at a time, viewport fit at 390/800/1280 px, print (`tests/toolbars.spec.js`). Tests reach moved controls with `menuClick()` from `tests/fixtures.js`
 - robot buddy (F-024): dock side per language, menu by mouse and keyboard, Customize dialog, plain-text names, badge unlocks and reset, malformed `tl.buddy.v1`, drag and keyboard move, Return to corner, Hide, Teacher switch, print, the welcome tour (steps, hops, Skip/Esc, Replay, deep link, Arabic at 800 px), event tips, Quiet mode, idle nudges with a fake clock, axe (`tests/buddy.spec.js`). `tests/fixtures.js` seeds `tl.buddy.v1` as toured and quiet (the `buddy` option) so the robot never talks over other tests
@@ -91,7 +92,7 @@ Known bugs are pinned with `test.fail()` and a `GAP-xx` reference (none at the m
 
 Still **manual**: run these in a clean browser profile when your change touches them, and report the results in your PR:
 
-1. Zoom in/out/reset, toggle XY coordinates and Save PNG (Tools menu), Export .py and Copy code (More menu).
+1. Zoom in/out and ↺ Zoom, toggle XY coordinates and Save PNG (Tools menu), Export .py and Copy code (More menu).
 2. Resize to < 860 px width → single-column layout still usable.
 3. High contrast on, in both languages, for any UI you touched.
 4. Printing (Teacher & Parent → Print syntax sheet).

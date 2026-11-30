@@ -10,7 +10,7 @@ approved roadmap or a guarantee of browser compatibility.
 | Attribute | Baseline |
 | --- | --- |
 | Review date | 2026-11-30 |
-| Source revision | `6ad7d64` plus F-027, F-028, F-029 and GAP-36 to GAP-39 (second design critique) |
+| Source revision | `3aa7498` plus F-030 (fewer equal choices) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -65,7 +65,7 @@ roles, teacher accounts, permissions, classroom rosters, or separate dashboards.
 | --- | --- |
 | BR-01 | Learning activities run client-side without installing Python or using an application backend. |
 | BR-02 | All 51 lessons are freely selectable; no prerequisite lock or enforced sequence exists. |
-| BR-03 | Completion is self-reported using **I did it!** in Challenges. Running code, meeting a drawing goal, or passing a test is not required. |
+| BR-03 | Completion is self-reported using **Mark challenge done** in the lesson card or the Challenges tab (F-030). Running code, meeting a drawing goal, or passing a test is not required. |
 | BR-04 | Each distinct completed lesson contributes one star. Repeating completion does not add another star. |
 | BR-05 | Completion and preferences belong to the browser storage context, not a user account. |
 | BR-06 | Each lesson keeps its own saved draft (F-007), and learners can keep any number of named projects in My Projects (F-012). |
@@ -153,7 +153,7 @@ they do not execute Python.
 | Editor | Plain textarea, line-number gutter, current/error-line overlays, autosave status, cursor location | `code`, `rail`, `codeHighlights`, `highlightInner`, `saveStatus`, `cursor` |
 | Results below editor | Output and Errors tabs with separate content panels; while a program waits in `input()`, an answer row (label, text field, Enter button) under the output (F-023) | `output`, `errors`, `out`, `err`, `inputRow`, `inputLabel`, `inputField`, `inputSubmit`; `[data-run-tab]` |
 | Drawing | Stage, Skulpt target, coordinates chip (F-022), collapsible Turtle state panel below the stage (F-022). Header: title and start hint on the first row; zoom controls, Clear and a **Tools ⋯** menu on one row below (F-025). Tools holds XY (coordinate helper) and Pointer as checkable items, and Save PNG; while XY or Pointer is on, Tools shows a dot and its name says how many are on; green start arrow at the center pointing east, hidden once a run draws (F-019); "New output ↓" chip (F-019) shown when `print()` output lands while `#out` is off screen, with a dot on the Output tab | `stage`, `target`, `coordOverlay`, `toolsBtn`, `toolsMenu`, `coordToggle`, `pointerToggle`, `pointerCoords`, `turtlePanel`, `turtleTitle`, `turtleList`, `turtleNone`, `zoomOut`, `zoomIn`, `zoomReset`, `zoomLabel`, `clearBtn`, `pngBtn`, `newOutput` |
-| Learning area | Lesson, Syntax Help, Challenges, Gallery (F-021), Teacher & Parent, Badges, My Projects (F-012) | `[data-tab]`; `lesson`, `syntax`, `challenge`, `gallery`, `teacher`, `badges`, `projects`; `galleryTip` |
+| Learning area | Lesson, Syntax Help, Challenges, Gallery (F-021) and Badges in the tab row; Teacher & Parent and My Projects (F-012) open from a **More ⋯** menu in the header and show in the row only while open (F-030) | `[data-tab]`; `learnMoreBtn`, `learnMoreMenu`, `openTeacher`, `openProjects`; `lesson`, `syntax`, `challenge`, `gallery`, `teacher`, `badges`, `projects`; `galleryTip` |
 | Print-only area | Syntax Cheat Sheet title and all reference commands/explanations | `printDocs` |
 | Notifications | Transient status messages | `toast` |
 | Robot buddy (F-024) | Animated SVG robot (default name Robo / روبو) in a fixed dock at the bottom-right (bottom-left in RTL), or wherever the learner dragged it. Clicking it opens a menu: Customize… (dialog with live preview, name, body color, antenna, eyes, accessory; 7 parts unlock with badges, see §6), Replay tour, Quiet mode (`menuitemcheckbox`), Move robot (arrow keys), Return to corner (only after a move), Hide robot (leaves a 🤖 tab that brings it back). A speech bubble (`buddySay`) confirms a saved look, shows the move help, runs the welcome tour (§4.1) and gives event tips (§4.2); `#buddyLive` announces it. When the robot talks about a control it hops next to it (`buddyHop`), or into the top corner of a big one, and returns to its home when the bubble closes; it never hops while a program runs, waits for `input()` or listens, or while a dialog is open (`buddyBusy`). Teacher & Parent has a "Show the robot buddy" checkbox that removes the robot and the tab. Hidden when printing | `buddyDock`, `buddy`, `buddyMenu`, `buddyCustomize`, `buddyReplay`, `buddyQuiet`, `buddyMove`, `buddyCorner`, `buddyHide`, `buddyTab`, `buddyBubble`, `buddyText`, `buddyActions`, `buddyTourName`, `buddyBubbleClose`, `buddyLive`, `buddyDialog`, `buddyForm`, `buddyPreview`, `buddyPreviewName`, `buddyNameInput`, `buddyPick-<kind>`, `buddyLockedHint`, `buddySave`, `buddyCancel`, `buddyTeacherOn` |
@@ -205,7 +205,7 @@ Lesson content shows goal, concept explanation, expected result, steps, hint,
 and suggested changes. Challenges shows the lesson's challenge, creative
 suggestion, badge tip, and completion button.
 
-Clicking **I did it!** adds the selected index to a `Set`, persists it,
+Clicking **Mark challenge done** (lesson card or Challenges tab, F-030; it reads ✓ Done! once complete and does nothing more) adds the lesson to a `Set`, persists it,
 refreshes lesson checkmarks/progress/badges, preserves the draft, and shows a
 completion toast. It does not advance to the next lesson by itself: once the lesson is done, the lesson card's **Next** button (F-027) and Robo's **Next lesson →** open the following lesson (its draft or starter, after stopping a run), focus the code editor and announce the new title; after the last lesson they lead to the Gallery. Completing from the card moves focus to Next.
 
@@ -281,9 +281,7 @@ like the example selector (GAP-11, fixed by F-006).
 
 Both Run buttons and Ctrl+Enter / Command+Enter invoke `run()`, which returns
 immediately while another run is active (`activeRun`), so only one run exists at
-a time (F-005). A successful
-run appends a localized encouragement message to print output, or uses that
-message as output if nothing was printed. Errors are shown in the Errors tab,
+a time (F-005). Output holds only the program's own output (F-030); after a successful run that printed nothing it reads "This run printed nothing. Text from print() shows up here." (`noPrint`). One success message is shown: the lesson card's "Nice run!" nudge while the lesson is not done and the card is open, otherwise the green banner (`success`). Errors are shown in the Errors tab,
 with a friendly explanation and expandable technical details.
 
 Stop is a cooperative stop request, not worker/process termination. It
@@ -298,7 +296,7 @@ On phones (860 px and below, F-026), a Normal-mode run that finishes without err
 Switching lesson (dropdown or sidebar), loading an example, Reset lesson code, Syntax
 Help Try it, and changing language call `stopIfRunning()` first, so an active
 run is stopped before the code, lesson or language changes. Editing the code,
-Clear, and "I did it!" do not stop a run.
+Clear, and Mark challenge done do not stop a run.
 
 ### 4.5 Reset progress and classroom use
 
@@ -1251,7 +1249,7 @@ filing or implementing a fix.
 | GAP-24 | **Fixed by F-003.** Skulpt is vendored in `assets/libs/` with an SRI-checked CDN fallback, a loading state and a Retry control | Dependency failure is detected on Run; classroom/offline reliability needs explicit scope |
 | GAP-27 | **Fixed.** No `:disabled` style existed, so disabled buttons looked enabled (Stop stayed bright red while idle) | Disabled buttons and selects are dimmed with a not-allowed cursor; `tests/fixes.spec.js` |
 | GAP-28 | **Fixed.** With a known error line, the status banner said only "Almost there! Check line N."; the guidance was in the Errors tab, often below the fold | `errorLine(n, m)` now includes the friendly message in both languages; `tests/fixes.spec.js` |
-| GAP-29 | **Fixed.** The zoom reset button showed "100%" next to the zoom label, so the percentage appeared twice | The button reads Reset / إعادة (`zoomResetShort`); `tests/fixes.spec.js` |
+| GAP-29 | **Fixed.** The zoom reset button showed "100%" next to the zoom label, so the percentage appeared twice | The button reads a word (`zoomResetShort`; since F-030 "↺ Zoom" / "↺ التكبير", so it is not a second "Reset", and disabled at 100%); `tests/fixes.spec.js` |
 | GAP-30 | **Fixed.** Long lesson titles widened the sidebar grid, so the lesson select and Reset progress overflowed the sidebar | `.controls` uses `minmax(0, 1fr)`; `tests/fixes.spec.js` at 1440 and 900 px |
 | GAP-31 | **Fixed.** In high contrast, sidebar lesson numbers were light on a light circle | `body.hc .num` is white on black; the toast gets a white border; `tests/fixes.spec.js` |
 | GAP-32 | **Open.** In a heavily loaded parallel test run, a Step-mode run with a 1 ms step delay (test-only; the UI's fastest is 200 ms) sometimes stalls inside a turtle call and never finishes, with no error (lessons 43 and 46). It never happens when the test runs alone | Not reproduced by learners. `tests/curriculum.spec.js` retries those tests twice; investigate Skulpt turtle animation suspensions in Step mode before removing the retry |
@@ -1297,6 +1295,7 @@ for the limitations above.
 | Localization | LTR code/output in RTL layout, right gutter, translated lesson panels and controls, preserved draft, independent landing/app preferences, known untranslated strings |
 | Responsive layout | Widths around 640/860/1040/1180 boundaries, collapsed/expanded sidebar, narrow screens, long code/content, orientation changes, print-only sheet |
 | Accessibility | Keyboard/focus traversal, Tab escape behavior, ARIA state correctness, screen-reader labels/status, zoom announcement, contrast, reduced motion, print readability |
+| Fewer choices (F-030) | One success message per run (nudge or banner), Output only from the program, the Challenges tab's Mark challenge done and no "I did it!", the zoom reset label and disabled state in both languages, five visible tabs, More menu by mouse and keyboard with the opened tab selected and focused, Esc and print (covered by `tests/fewer-choices.spec.js`) |
 | Next lesson (F-027) | Next hidden until done, label from the next lesson in both languages, opens it with focus on the code and an announcement, shown after reload and relabeled on a language switch, Gallery after the last lesson, Robo's Next lesson first and Try it on second, axe (covered by `tests/next-lesson.spec.js`, `tests/a11y.spec.js`) |
 | Robo stays clear (F-028) | Every tour step at 1280 and 1024 px in both languages clear of the drawing, code and toolbars, bubble off the step's target; first-run tip from the dock with its bubble off the drawing toolbar at 1440, 1024 and 800 px (covered by `tests/buddy.spec.js`, GAP-34 in `tests/fixes.spec.js`) |
 | Step status (F-029) | Paused banner and hint while paused in both languages, still paused after Next step, running after Continue; Variables under the code without pushing it down; high contrast; axe while paused (covered by `tests/step-debugger.spec.js`, `tests/a11y.spec.js`) |

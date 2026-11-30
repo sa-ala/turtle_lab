@@ -1,7 +1,7 @@
 // Robot buddy: dock, menu, Customize dialog, badge unlocks, dragging and keyboard move, Hide, Teacher switch (PR 1), welcome tour (PR 2),
 // event tips, idle nudges and Quiet mode (PR 3). ROADMAP F-024, SPEC.md §3.3, §4.1, §6, §9.
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, openApp, t, runAndWait, selectLesson } from "./fixtures.js";
+import { test, expect, openApp, t, runAndWait, selectLesson, openLearnTab } from "./fixtures.js";
 
 const KEY = "tl.buddy.v1";
 const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
@@ -152,7 +152,7 @@ test("AC4: badges unlock parts; a progress reset keeps the stored choice but dra
   expect(await drawn(page, "accessory:crown")).toBe(true);
 
   page.once("dialog", (d) => d.accept());
-  await page.click('.learn .tab[data-tab="teacher"]');
+  await openLearnTab(page, "teacher");
   await page.click("#resetTeacher");
   await expect(page.locator("#starText")).toHaveText("0 ⭐");
   expect(await drawn(page, "accessory:crown")).toBe(false);
@@ -274,7 +274,7 @@ test("AC8: Hide robot and the Teacher & Parent switch persist", async ({ page })
   await expect(page.locator("#buddy")).toBeFocused();
   expect((await stored(page)).hidden).toBe(false);
 
-  await page.click('.learn .tab[data-tab="teacher"]');
+  await openLearnTab(page, "teacher");
   const sw = page.locator("#buddyTeacherOn");
   await expect(sw).toBeChecked();
   await sw.uncheck();
@@ -283,7 +283,7 @@ test("AC8: Hide robot and the Teacher & Parent switch persist", async ({ page })
   await expect(page.locator("#toast")).toHaveText(await t(page, "buddyOffToast"));
   await reopen(page);
   await expect(page.locator("#buddyDock")).toBeHidden();
-  await page.click('.learn .tab[data-tab="teacher"]');
+  await openLearnTab(page, "teacher");
   await expect(sw).not.toBeChecked();
   await sw.check();
   await expect(page.locator("#buddyDock")).toBeVisible();

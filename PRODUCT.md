@@ -31,7 +31,7 @@ A free, private, no-install Python Turtle playground that is fully bilingual Eng
 
 - Two static pages: `index.html` (landing, English/Arabic/both views) and `app.html` (the coding app).
 - App surfaces: lesson card and lesson list (51 lessons in levels), code editor with Normal and Step run modes (step debugger, Variables panel), drawing canvas with zoom, coordinate helper and Turtle panel, Examples, Syntax Help, Gallery of 10 curated pieces, My Projects, Teacher & Parent menu, and Robo the robot buddy (tour, tips, Quiet mode, customization).
-- Progress is self-reported ("I did it!"), earning stars and badges, stored in the browser only.
+- Progress is self-reported ("Mark challenge done"), earning stars and badges, stored in the browser only.
 - Used on laptops, desktops, tablets and Chromebooks in modern browsers; layouts must work below 860 px.
 - Published at https://sa-ala.github.io/turtle_lab; `offline/` copy runs by double-click with no internet.
 
