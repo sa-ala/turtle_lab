@@ -54,7 +54,7 @@ test.describe("Robo's congratulation", () => {
     const buttons = page.locator("#buddyActions button");
     await expect(buttons).toHaveCount(1);
     await expect(buttons.nth(0)).toHaveAttribute("data-tip", "customize");
-    await expect(buttons.nth(0)).toHaveClass(/\bprimary\b/);
+    await expect(buttons.nth(0)).not.toHaveClass(/\bprimary\b/); // F-031: secondary; the card's Next is the one green action
     await expect(page.locator('[data-tip="next"]')).toHaveCount(0);
   });
 

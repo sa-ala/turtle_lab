@@ -10,7 +10,7 @@ approved roadmap or a guarantee of browser compatibility.
 | Attribute | Baseline |
 | --- | --- |
 | Review date | 2026-11-30 |
-| Source revision | `c130551` plus GAP-42 to GAP-46 (final polish) |
+| Source revision | `c991325` plus F-031 (completion moment) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -206,8 +206,7 @@ and suggested changes. Challenges shows the lesson's challenge, creative
 suggestion, badge tip, and completion button.
 
 Clicking **Mark challenge done** (lesson card or Challenges tab, F-030; it reads ✓ Done! once complete and does nothing more) adds the lesson to a `Set`, persists it,
-refreshes lesson checkmarks/progress/badges, preserves the draft, and shows a
-completion toast. It does not advance to the next lesson by itself: once the lesson is done, the lesson card's **Next** button (F-027) opens the following lesson (its draft or starter, after stopping a run), focus the code editor and announce the new title; after the last lesson they lead to the Gallery. Completing from the card moves focus to Next.
+refreshes lesson checkmarks/progress/badges, preserves the draft, and celebrates in the lesson card (F-031): a win line "Great job! Lesson complete. ⭐" (`#lessonCardWin`, a polite status region, cleared on a lesson change) and a short star burst from ✓ Done! (none with reduced motion). The global toast is not used for completion. It does not advance to the next lesson by itself: once the lesson is done, the lesson card's **Next** button (F-027) opens the following lesson (its draft or starter, after stopping a run), focus the code editor and announce the new title; after the last lesson they lead to the Gallery. Completing from the card moves focus to Next.
 
 The robot buddy (F-024) reacts to these moments (`buddyEvent` → `buddyTip`). Events
 wait while a run, `input()`, a listening program, a dialog, the tour, a drag or the
@@ -217,7 +216,7 @@ robot menu is active, and only the latest is shown:
 | --- | --- | --- |
 | First successful run | once (`seen: first-run`) | none: speaks from the dock, off the drawing (F-028) |
 | First friendly error | once (`seen: first-error`) | beside the editor at the red error line's height (the drawing side), or stays home when there is no room beside it; neither the robot nor the bubble covers the code or the error banner (GAP-34) |
-| Lesson completed | every time: "You did it! ⭐", or for a new badge "New badge: … You unlocked a new look for me: …"; for a badge, a **Try it on** button that opens Customize (15 s). Robo never offers Next: the lesson card owns moving on (GAP-40) | the Badges tab (badge only) |
+| Lesson completed | every time: "You did it! ⭐", or for a new badge "New badge: … You unlocked a new look for me: …"; for a badge, a secondary **Try it on** button that opens Customize (15 s; F-031: the card's Next stays the one green action). Robo never offers Next: the lesson card owns moving on (GAP-40) | the Badges tab (badge only) |
 | First lesson of a new level (from Level 2, after start-up) | once per level (`seen: level-N`) | the lesson card |
 | Idle nudge | after 3 min without typing, clicking or running, at most once per 5 min; one of four tips | none |
 
@@ -1302,6 +1301,7 @@ for the limitations above.
 | Localization | LTR code/output in RTL layout, right gutter, translated lesson panels and controls, preserved draft, independent landing/app preferences, known untranslated strings |
 | Responsive layout | Widths around 640/860/1040/1180 boundaries, collapsed/expanded sidebar, narrow screens, long code/content, orientation changes, print-only sheet |
 | Accessibility | Keyboard/focus traversal, Tab escape behavior, ARIA state correctness, screen-reader labels/status, zoom announcement, contrast, reduced motion, print readability |
+| Completion moment (F-031) | Win line in both languages as a status region and not in the toast, cleared on lesson change and not shown again on return, filled from the Challenges tab too; star burst removed after it plays, none and no pop with reduced motion; Robo's Try it on secondary with only Run and Next primary; toast colors in light and high contrast (covered by `tests/completion.spec.js`) |
 | Fewer choices (F-030) | One success message per run (nudge or banner), Output only from the program, the Challenges tab's Mark challenge done and no "I did it!", the zoom reset label and disabled state in both languages, five visible tabs, More menu by mouse and keyboard with the opened tab selected and focused, Esc and print (covered by `tests/fewer-choices.spec.js`) |
 | Next lesson (F-027) | Next hidden until done, label from the next lesson in both languages, opens it with focus on the code and an announcement, shown after reload and relabeled on a language switch, Gallery after the last lesson, Robo's tip without a Next (only Try it on for a badge) and closed by the card's Next (GAP-40), axe (covered by `tests/next-lesson.spec.js`, `tests/a11y.spec.js`) |
 | Robo stays clear (F-028) | Every tour step at 1280 and 1024 px in both languages clear of the drawing, code and toolbars, bubble off the step's target; first-run tip from the dock with its bubble off the drawing toolbar at 1440, 1024 and 800 px (covered by `tests/buddy.spec.js`, GAP-34 in `tests/fixes.spec.js`) |
