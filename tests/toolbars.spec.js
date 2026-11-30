@@ -123,7 +123,11 @@ for (const lang of ["en", "ar"]) {
       await page.setViewportSize({ width: w, height: h });
       await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
       for (const [btn, menu] of [["#moreBtn", "#moreMenu"], ["#toolsBtn", "#toolsMenu"]]) {
-        await page.locator(btn).scrollIntoViewIfNeeded();
+        // Center the button away from the fixed robot dock and settle the scroll before opening.
+        await page.locator(btn).evaluate(async (el) => {
+          el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
         await page.click(btn);
         expect(inside(await page.locator(menu).boundingBox(), w, h), `${menu} inside ${w} px`).toBe(true);
         // not clipped by its card: every item is what the page shows at its own center
