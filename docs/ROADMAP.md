@@ -43,7 +43,7 @@ Forward-looking specs for agents and contributors. `SPEC.md` describes what exis
 | F-030 | Fewer equal choices: one success message, one completion name, Teacher & Parent and My Projects in a More menu | P2 | S | F-012, F-025, F-027 | 29 | Done |
 | F-031 | The completion moment: the lesson card celebrates, one green action, light toasts | P2 | S | F-020, F-027 | — | Done |
 | F-032 | Robo stays clear of what it helps with: card no-go, passing tips, tucking at rest | P2 | S | F-024, F-028 | — | Done |
-| F-033 | Girih workbench: a new layout and look (indigo frame and rail, side panels, rosettes, code beside a full-height drawing, self-hosted fonts) | P1 | L | F-019 to F-032 | — | In progress (PR 1 of 3) |
+| F-033 | Girih workbench: a new layout and look (indigo frame and rail, side panels, rosettes, code beside a full-height drawing, self-hosted fonts) | P1 | L | F-019 to F-032 | — | In progress (PR 2 of 3) |
 
 Suggested order: F-003, F-004, F-006 (independent quick wins) → F-001 → F-002 → F-005 → then P2 by maintainer preference.
 
@@ -395,7 +395,7 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 
 ## F-026 Phone and tablet flow
 
-**Status: Done.** Tests in `tests/responsive.spec.js`. Approved by the maintainer on 2026-11-30. Full spec: [docs/specs/F-026-phone-tablet-flow.md](specs/F-026-phone-tablet-flow.md). From the 2026-11-30 design critique of `app.html`: on a 390 px phone Run is at 967 px and the drawing at 1,963 px; on a 1024 px tablet the drawing sits under the editor. Decided: below 860 px the sidebar becomes a lesson picker with progress and an All lessons button, the code area is shorter, and after a Normal-mode run that draws the page jumps to the drawing with a Back to code button; between 861 and 1180 px the sidebar starts collapsed so code and drawing sit side by side. One implementation PR.
+**Status: Done.** Tests in `tests/responsive.spec.js`. Approved by the maintainer on 2026-11-30. F-033 PR 2 later removed its jump to the drawing and Back to code: the drawing now sits under the code on phones. Full spec: [docs/specs/F-026-phone-tablet-flow.md](specs/F-026-phone-tablet-flow.md). From the 2026-11-30 design critique of `app.html`: on a 390 px phone Run is at 967 px and the drawing at 1,963 px; on a 1024 px tablet the drawing sits under the editor. Decided: below 860 px the sidebar becomes a lesson picker with progress and an All lessons button, the code area is shorter, and after a Normal-mode run that draws the page jumps to the drawing with a Back to code button; between 861 and 1180 px the sidebar starts collapsed so code and drawing sit side by side. One implementation PR.
 
 **Acceptance criteria.** Run on the first screen at 390 and 800 px in both languages; the drawing in view after a successful drawing run on phones, never after an error, an input() wait or in Step mode, instant with reduced motion; code beside drawing at 1024 px when the learner never chose a sidebar state, and a stored choice respected; nothing changes above 1180 px; a11y and localization tests stay green.
 
@@ -425,4 +425,4 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 
 ## F-033 Girih workbench
 
-**Status: In progress (PR 1 of 3: frame, side panels, lesson bar, desktop and tablet workbench).** Tests in `tests/workbench.spec.js`. Full spec: [docs/specs/F-033-girih-workbench.md](specs/F-033-girih-workbench.md). The maintainer asked for a new layout and a new look in one move, keeping Robo, the dark code board and the graph-paper drawing. Direction A (Girih workbench) was designed in Claude Design, reviewed in eight rounds of comments and approved on 2026-12-01. PR 2 brings the phone layout (drawing under the code, a bottom bar, no jump to the drawing); PR 3 aligns the error, Step and completion states with the boards and rewrites DESIGN.md from the build.
+**Status: In progress (PR 1 of 3: frame, side panels, lesson bar, desktop and tablet workbench, merged; PR 2 of 3: phones, with the drawing under the code and a three-item bottom bar).** Tests in `tests/workbench.spec.js`. Full spec: [docs/specs/F-033-girih-workbench.md](specs/F-033-girih-workbench.md). The maintainer asked for a new layout and a new look in one move, keeping Robo, the dark code board and the graph-paper drawing. Direction A (Girih workbench) was designed in Claude Design, reviewed in eight rounds of comments and approved on 2026-12-01. PR 2 brings the phone layout (drawing under the code, a bottom bar, no jump to the drawing); PR 3 aligns the error, Step and completion states with the boards and rewrites DESIGN.md from the build.

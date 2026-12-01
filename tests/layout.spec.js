@@ -48,10 +48,10 @@ test("AC3: Run, Stop, Clear and Reset lesson code each exist once; Ctrl+Enter st
 });
 
 test("AC4: print() output off screen shows a New output chip that scrolls to it", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 500 }); // F-033: on wide screens Output is always on screen
+  await page.setViewportSize({ width: 390, height: 844 }); // F-033: on wide screens Output is always on screen; on phones it is under the drawing
   await openApp(page);
   await selectLesson(page, 3); // Comments and Print Messages
-  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.evaluate(() => scrollTo(0, 0));
   await page.evaluate(() => run());
   await expect(page.locator("#newOutput")).toBeVisible();
   await expect(page.locator("#newOutput")).toHaveText(await t(page, "newOutput"));
