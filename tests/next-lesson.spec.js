@@ -39,7 +39,8 @@ test("AC4: after the last lesson, Next opens the Gallery", async ({ page }) => {
   await expect(page.locator("#lessonCardNext")).toHaveText(await t(page, "cardGallery"));
   await page.click("#lessonCardNext");
   await expect(page.locator('.learn .tab[data-tab="gallery"]')).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator('.learn .tab[data-tab="gallery"]')).toBeFocused();
+  await expect(page.locator("#sidePanel")).toBeVisible(); // F-033: the Gallery panel, focus on its heading
+  await expect(page.locator("#panelTitle")).toBeFocused();
   await expect(page.locator("#lessonSelect")).toHaveValue(String(last));
 });
 

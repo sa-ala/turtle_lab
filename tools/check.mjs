@@ -3,7 +3,7 @@
 //   node tools/check.mjs
 // Exits 1 if any invariant in AGENTS.md section 6 is broken.
 import { readFileSync, existsSync } from "node:fs";
-import { offlineHtml, sha256, sri384, LIBS, OUT_DIR, LIB_DIR, OUT_LIB_DIR, GALLERY_DIR, OUT_GALLERY_DIR, galleryFiles } from "./build-offline.mjs";
+import { offlineHtml, sha256, sri384, LIBS, OUT_DIR, LIB_DIR, OUT_LIB_DIR, GALLERY_DIR, OUT_GALLERY_DIR, galleryFiles, FONTS, FONT_DIR, OUT_FONT_DIR } from "./build-offline.mjs";
 import { validateGallery } from "./content.mjs";
 
 const app = readFileSync("app.html", "utf8");
@@ -137,6 +137,10 @@ try {
   else if (readFileSync(`${OUT_DIR}/app.html`, "utf8").replace(/\r\n/g, "\n") !== want) fail(`${OUT_DIR}/app.html is stale; run node tools/build-offline.mjs`);
   for (const { file, sha256: h } of LIBS) for (const dir of [LIB_DIR, OUT_LIB_DIR])
     if (!existsSync(`${dir}/${file}`) || sha256(readFileSync(`${dir}/${file}`)) !== h) fail(`${dir}/${file} missing or modified; run node tools/build-offline.mjs`);
+  for (const { file, sha256: h } of FONTS) for (const dir of [FONT_DIR, OUT_FONT_DIR]) {
+    const p = `${dir}/${file}`;
+    if (!existsSync(p) || (h ? sha256(readFileSync(p)) !== h : !readFileSync(p).equals(readFileSync(`${FONT_DIR}/${file}`)))) fail(`${p} missing or modified; run node tools/build-offline.mjs`);
+  }
   const thumbs = galleryFiles(GALLERY_DIR), copies = galleryFiles(OUT_GALLERY_DIR);
   if (thumbs.join() !== copies.join() || thumbs.some((f) => !readFileSync(`${GALLERY_DIR}/${f}`).equals(readFileSync(`${OUT_GALLERY_DIR}/${f}`)))) fail(`${OUT_GALLERY_DIR}/ differs from ${GALLERY_DIR}/; run node tools/build-offline.mjs`);
 } catch (e) { fail(`offline bundle: ${e.message}`); }

@@ -1,9 +1,9 @@
 // Localization completeness and language sync (ROADMAP F-014, SPEC.md §10; GAP-16, GAP-19).
-import { test, expect, openApp, runAndWait, t, selectLesson, openLearnTab } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, openLearnTab, pickExample } from "./fixtures.js";
 
 // Visible text with Latin words but no Arabic at all. Mixed text (Arabic sentences naming Python code such as
 // "حلقات while") is fine by design (D5). Allowed: "XY" (coordinate axes) and the "English" language option.
-const ALLOWED = new Set(["📍 XY", "option: English"]);
+const ALLOWED = new Set(["XY", "option: English"]);
 const englishOnly = (page) => page.evaluate(() => {
   const out = new Set(), skip = (el) => el.closest("pre, code, textarea, #out, .codeHighlights, #rail, #varsList, script, style");
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
@@ -24,6 +24,7 @@ test("with Arabic selected, no English-only UI text remains (all tabs, running, 
   await page.selectOption("#langSelect", "ar");
   const found = new Set(await englishOnly(page));
   for (const tab of ["syntax", "challenge", "gallery", "teacher", "badges", "projects"]) { await openLearnTab(page, tab); (await englishOnly(page)).forEach((x) => found.add(x)); }
+  await page.click("#panelClose");
   await page.click('.runTabs .tab[data-run-tab="errors"]'); (await englishOnly(page)).forEach((x) => found.add(x));
   await page.evaluate(() => { run(); });
   await expect(page.locator("#err")).toHaveText(await t(page, "runningStatus"));
@@ -37,7 +38,7 @@ test("with Arabic selected, no English-only UI text remains (all tabs, running, 
 test("Syntax Help shows Arabic categories and explanations with Python unchanged; search matches both languages", async ({ page }) => {
   await openApp(page);
   await page.selectOption("#langSelect", "ar");
-  await page.click('.learn .tab[data-tab="syntax"]');
+  await openLearnTab(page, "syntax");
   const first = page.locator("#docGrid .doc").first();
   const [ar, en] = await page.evaluate(() => [DOCS_AR[0], docs[0]]);
   await expect(first.locator(".cat")).toHaveText(ar.category);
@@ -58,7 +59,7 @@ test("example names, the example-loaded toast and the print sheet are localized"
   await page.selectOption("#langSelect", "ar");
   const names = await page.evaluate(() => EXAMPLE_NAMES_AR);
   await expect(page.locator('#examples option[value="7"]')).toHaveText(names[7]);
-  await page.selectOption("#examples", "7");
+  await pickExample(page, "7");
   await expect(page.locator("#toast")).toHaveText(await page.evaluate((n) => T("exampleLoaded")(n), names[7]));
   await expect(page.locator("#printTitle")).toHaveText(await t(page, "printTitle"));
   await expect(page.locator("#printDocs .doc .cat").first()).toHaveText(await page.evaluate(() => DOCS_AR[0].category));

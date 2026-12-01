@@ -1,6 +1,6 @@
 // F-026: phone and tablet flow. Phones get a lesson picker, a shorter code area and a jump to the drawing after a run;
-// tablets put code beside the drawing. docs/specs/F-026-phone-tablet-flow.md, SPEC.md §11.2.
-import { test, expect, openApp, runAndWait, t, selectLesson } from "./fixtures.js";
+// tablets put code beside the drawing. F-033: the rail is a bar along the bottom on phones; its Lessons button opens the lesson list. docs/specs/F-026-phone-tablet-flow.md, SPEC.md §11.2.
+import { test, expect, openApp, runAndWait, t, selectLesson, setRunMode, clickLesson } from "./fixtures.js";
 
 const BROKEN = "import turtle\nt = turtle.Turtle()\nfor i in range(4)\n    t.forward(50)\n";
 const stageSeen = (page) => page.evaluate(() => { const r = document.getElementById("stage").getBoundingClientRect(); return (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height; });
@@ -9,34 +9,33 @@ const settle = (page) => page.waitForFunction(() => { const y = scrollY; return 
 
 for (const lang of ["en", "ar"]) {
   for (const [w, h] of [[390, 844], [800, 1000]]) {
-    test(`AC1/AC2: lesson picker and Run on the first screen (${lang}, ${w} px)`, async ({ page }) => {
+    test(`AC1/AC2: lesson picker and Run on the first screen; Lessons in the bottom bar opens the list (${lang}, ${w} px)`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
       await expect(page.locator("#lessonList")).toBeHidden();
-      for (const id of ["#lessonSelect", "#progressText", "#allLessons"]) await expect(page.locator(id)).toBeVisible();
-      await expect(page.locator("#toggleLessons")).toBeHidden();
+      await expect(page.locator("#lessonSelect")).toBeVisible();
       expect((await page.locator("#runBtn").boundingBox()).y + 20).toBeLessThanOrEqual(h);
-      const all = page.locator("#allLessons");
-      await expect(all).toHaveAttribute("aria-expanded", "false");
-      await expect(all).toHaveText(await t(page, "allLessons"));
-      await all.click();
+      const rail = await page.locator("#navRail").boundingBox();
+      expect(rail.y + rail.height).toBeGreaterThan(h - 2); // a bar along the bottom
+      expect(rail.width).toBeGreaterThan(w - 2);
+      await page.click("#navLessons");
+      await page.click('.learn .tab[data-tab="allLessonsPanel"]');
       await expect(page.locator("#lessonList")).toBeVisible();
-      await expect(all).toHaveAttribute("aria-expanded", "true");
-      await expect(all).toHaveText(await t(page, "hideLessonList"));
-      await page.click('#lessonList .lesson[data-i="1"]');
+      await expect(page.locator("#progressText")).toBeVisible();
+      await page.locator('#lessonList .lesson[data-i="1"]').click();
       await expect(page.locator("#lessonSelect")).toHaveValue("1");
+      await expect(page.locator("#lessonList")).toBeHidden(); // choosing a lesson closes the panel
       await selectLesson(page, 2);
-      await all.click();
-      await expect(page.locator("#lessonList")).toBeHidden();
     });
   }
 }
 
-test("AC1: a stored collapsed sidebar does not hide the picker on a phone", async ({ page }) => {
+test("AC1: a stored sidebar choice (tl.side.v1) is ignored since F-033 and left in place", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("tl.side.v1", "1"));
   await page.setViewportSize({ width: 390, height: 844 });
   await openApp(page);
-  for (const id of ["#lessonSelect", "#progressText", "#allLessons"]) await expect(page.locator(id)).toBeVisible();
+  await expect(page.locator("#lessonSelect")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("tl.side.v1"))).toBe("1");
 });
 
 for (const lang of ["en", "ar"]) {
@@ -78,7 +77,7 @@ test("AC4: no jump after an error, in Step mode, when the stage is already in vi
   await expect(page.locator("#backToCode")).toBeHidden();
 
   await page.fill("#code", "import turtle\nt = turtle.Turtle()\nt.forward(100)\n");
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", "200");
   const before = await scrollTop(page);
   await runAndWait(page);
@@ -86,7 +85,7 @@ test("AC4: no jump after an error, in Step mode, when the stage is already in vi
   expect(await scrollTop(page)).toBe(before);
   await expect(page.locator("#backToCode")).toBeHidden();
 
-  await page.selectOption("#runMode", "normal");
+  await setRunMode(page, "normal");
   await page.locator(".canvas").evaluate((el) => el.scrollIntoView({ block: "start" }));
   const there = await scrollTop(page);
   await runAndWait(page);
@@ -110,7 +109,7 @@ test("AC4: no jump while a program waits for input()", async ({ page }) => {
   await expect(page.locator("#inputRow")).toBeVisible();
   await page.waitForTimeout(300);
   await expect(page.locator("#backToCode")).toBeHidden();
-  expect(await stageSeen(page)).toBeLessThan(0.5); // still at the code and the answer row
+  await expect(page.locator("#inputRow")).toBeInViewport(); // still at the code and the answer row
   await page.fill("#inputField", "Sam");
   await page.click("#inputSubmit");
   await running;
@@ -126,30 +125,13 @@ test("AC5: with reduced motion the jump is instant", async ({ page }) => {
 });
 
 for (const lang of ["en", "ar"]) {
-  test(`AC6: at 1024 px code sits beside the drawing until the learner expands the sidebar (${lang})`, async ({ page }) => {
+  test(`AC6: at 1024 px code sits beside the drawing, whatever was stored (${lang})`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("tl.side.v1", "0"));
     await page.setViewportSize({ width: 1024, height: 768 });
     await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
-    await expect(page.locator("body")).toHaveClass(/\blessons-collapsed\b/);
     const [ed, cv, stage] = await Promise.all([".editor", ".canvas", "#stage"].map((s) => page.locator(s).boundingBox()));
     expect(Math.abs(ed.y - cv.y), "drawing level with the editor").toBeLessThan(2);
     expect(lang === "ar" ? cv.x + cv.width <= ed.x + 1 : cv.x >= ed.x + ed.width - 1).toBe(true);
-    expect(stage.y).toBeLessThan(768);
-    expect(await page.evaluate(() => localStorage.getItem("tl.side.v1"))).toBeNull(); // the default is not stored
-    await page.click("#toggleLessons");
-    expect(await page.evaluate(() => localStorage.getItem("tl.side.v1"))).toBe("0");
-    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
-    await expect(page.locator("body")).not.toHaveClass(/\blessons-collapsed\b/);
-    expect((await page.locator(".canvas").boundingBox()).y).toBeGreaterThan((await page.locator(".editor").boundingBox()).y + 100); // stacked, as before
+    expect(stage.y + stage.height).toBeLessThanOrEqual(768);
   });
 }
-
-test("AC6: a stored choice wins at 1024 px; nothing changes at 1280 px", async ({ page }) => {
-  await page.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("tl.side.v1", "0"); sessionStorage.setItem("seeded", "1"); } });
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await openApp(page);
-  await expect(page.locator("body")).not.toHaveClass(/\blessons-collapsed\b/);
-  await page.evaluate(() => localStorage.removeItem("tl.side.v1"));
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await openApp(page);
-  await expect(page.locator("body")).not.toHaveClass(/\blessons-collapsed\b/);
-});

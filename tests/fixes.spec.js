@@ -1,5 +1,5 @@
 // Regression tests for the F-006 quick-fix bundle (one block per gap, SPEC.md §13).
-import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded, menuClick } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded, menuClick, setRunMode, openLearnTab, clickLesson } from "./fixtures.js";
 
 test("GAP-09: step explanation for print() lines is the output explanation", async ({ page }) => {
   await openApp(page);
@@ -23,7 +23,7 @@ test("GAP-11: Syntax Help Try it clears the red error line and status", async ({
   await selectLesson(page, 12);
   await runAndWait(page);
   await expect(page.locator("#rail .railLine.error")).toHaveCount(1);
-  await page.click('.learn .tab[data-tab="syntax"]');
+  await openLearnTab(page, "syntax");
   await page.locator("#docGrid .try").first().click();
   await expect(page.locator("#rail .railLine.error")).toHaveCount(0);
   await expect(page.locator("#debugInfo")).toHaveText(await t(page, "debugNormal"));
@@ -96,8 +96,8 @@ for (const [lang, collapsed] of [["en", false], ["ar", false], ["en", true]]) {
 test("GAP-27: disabled buttons look disabled (Stop while idle)", async ({ page }) => {
   await openApp(page);
   await expect(page.locator("#stopTop")).toBeDisabled();
-  // F-020: a disabled Stop is neutral grey instead of faded red; other disabled controls are dimmed
-  expect(await page.locator("#stopTop").evaluate((b) => getComputedStyle(b).backgroundColor)).toBe("rgb(229, 231, 235)");
+  // F-020: a disabled Stop is neutral instead of faded red (F-033: the pale indigo ground); other disabled controls are dimmed
+  expect(await page.locator("#stopTop").evaluate((b) => getComputedStyle(b).backgroundColor)).toBe("rgb(244, 245, 251)");
   await page.evaluate(() => { document.getElementById("copyBtn").disabled = true; });
   expect(Number(await page.locator("#copyBtn").evaluate((b) => getComputedStyle(b).opacity))).toBeLessThan(0.6);
   expect(Number(await page.locator("#runBtn").evaluate((b) => getComputedStyle(b).opacity))).toBe(1);
@@ -123,18 +123,15 @@ for (const lang of ["en", "ar"]) {
 }
 
 for (const width of [1440, 900]) {
-  test(`GAP-30: the lesson select stays inside the sidebar at ${width}px`, async ({ page }) => {
+  test(`GAP-30: the lesson select stays inside the lesson bar at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.addInitScript(() => localStorage.setItem("tl.side.v1", "0")); // F-026: at 900 px the sidebar starts collapsed unless the learner expanded it
     await openApp(page);
     await selectLesson(page, 46); // a long title
     const box = (sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right }; });
-    const side = await box(".side");
-    for (const sel of ["#lessonSelect"]) { // Reset progress left the sidebar in F-019
-      const b = await box(sel);
-      expect(b.r, sel).toBeLessThanOrEqual(side.r + 0.5);
-      expect(b.l, sel).toBeGreaterThanOrEqual(side.l - 0.5);
-    }
+    const bar = await box(".lbTitle"); // F-033: the course sidebar became the lesson bar's title picker
+    const b = await box("#lessonSelect");
+    expect(b.r).toBeLessThanOrEqual(bar.r + 0.5);
+    expect(b.l).toBeGreaterThanOrEqual(bar.l - 8.5); // the select reaches 8 px into its own padding
   });
 }
 
@@ -150,6 +147,7 @@ for (const lang of ["en", "ar"]) {
   test(`GAP-33: lesson numbers keep a gap before the title (${lang})`, async ({ page }) => {
     await openApp(page);
     if (lang === "ar") await page.selectOption("#langSelect", "ar");
+    await openLearnTab(page, "allLessonsPanel");
     const gap = await page.locator('#lessonList .lesson[data-i="0"]').evaluate((b) => {
       const n = b.children[0].getBoundingClientRect(), title = b.children[1].getBoundingClientRect();
       return document.documentElement.dir === "rtl" ? n.left - title.right : title.left - n.right;
@@ -241,19 +239,15 @@ for (const lang of ["en", "ar"]) {
   });
 }
 
-// GAP-37: the collapsed sidebar was a bare ▶ (the Run symbol), named only by the arrow; in Arabic the open sidebar's arrow pointed away from its edge.
-test("GAP-37: the sidebar toggle has a name, a book when collapsed, and an arrow toward the sidebar's edge", async ({ page }) => {
+// GAP-37: the collapsed sidebar toggle went with the sidebar (F-033); the rail's buttons keep names and tooltips at every width.
+test("GAP-37 / F-033: rail buttons are named, with tooltips, including the icon-only tablet rail", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
-  await openApp(page);
-  const tg = page.locator("#toggleLessons");
-  await expect(tg).toContainText("📚");
-  await expect(tg).toHaveAttribute("aria-label", await t(page, "showLessonsName"));
-  await tg.click();
-  await expect(tg).toHaveText("◀");
-  await expect(tg).toHaveAttribute("aria-label", await t(page, "hideLessonsName"));
-  await page.selectOption("#langSelect", "ar");
-  await expect(tg).toHaveText("▶");
-  await expect(tg).toHaveAttribute("aria-label", await t(page, "hideLessonsName"));
+  await openApp(page, "/app.html#lang=ar");
+  for (const [id, key] of [["#navLessons", "navLessons"], ["#navGallery", "navGallery"], ["#navProjects", "navProjects"], ["#navHelp", "navHelp"], ["#navBadges", "navBadges"]]) {
+    await expect(page.locator(id)).toHaveAccessibleName(await t(page, key));
+    await expect(page.locator(id)).toHaveAttribute("title", await t(page, key));
+  }
+  await expect(page.locator("#hc")).toHaveAccessibleName(await t(page, "contrast"));
 });
 
 // GAP-38: the Arabic syntax message put the quoted colon on the wrong side of its backticks.
@@ -269,11 +263,11 @@ test("GAP-39: card titles, the status text and the start arrow use the design to
   await openApp(page);
   const v = await page.evaluate(() => {
     const cs = (q, p) => getComputedStyle(document.querySelector(q))[p];
-    return { box: cs("#lesson .box h3", "fontSize"), head: cs(".editor .head h2", "fontSize"), info: cs("#debugInfo", "fontSize"), arrow: cs(".center", "borderLeftColor"), wrap: cs("#lesson .box p", "textWrap") };
+    return { box: cs("#lesson .box h3", "fontSize"), head: cs("#panelTitle", "fontSize"), info: cs("#debugInfo", "fontSize"), arrow: cs(".center", "borderLeftColor"), wrap: cs("#lesson .box p", "textWrap") };
   });
   expect(parseFloat(v.box)).toBeLessThanOrEqual(parseFloat(v.head));
-  expect(v.info).toBe("16px");
-  expect(v.arrow).toBe("rgb(29, 167, 128)");
+  expect(v.info).toBe("14px"); // F-033 tokens
+  expect(v.arrow).toBe("rgb(20, 184, 166)"); // the turquoise run colour
   expect(v.wrap).toContain("pretty");
 });
 
@@ -283,7 +277,7 @@ test.describe("GAP-41: a lesson change starts with a blank sheet and empty resul
   const changes = [
     ["the card's Next", async (page) => { await page.click("#lessonCardDone"); await page.click("#lessonCardNext"); }],
     ["the lesson dropdown", (page) => selectLesson(page, 1)],
-    ["the sidebar", (page) => page.click('#lessonList .lesson[data-i="1"]')],
+    ["the sidebar", (page) => clickLesson(page, 1)],
     ["a deep link", (page) => page.evaluate(() => { location.hash = "lesson=l2-turn-the-turtle"; })],
   ];
   for (const [how, go] of changes) {
@@ -331,10 +325,10 @@ test("GAP-43: the Errors panel is berry only when it holds an error", async ({ p
   const bg = () => page.locator("#err").evaluate((el) => getComputedStyle(el).backgroundColor);
   await runAndWait(page);
   await expect(page.locator("#err")).toHaveText(await t(page, "successErr"));
-  expect(await bg()).toBe("rgb(238, 244, 255)");
+  expect(await bg()).toBe("rgb(244, 245, 251)"); // F-033: the pale indigo ground
   await page.fill("#code", "import turtle\nt = turtle.Turtle()\nfor i in range(4)\n    t.forward(50)\n");
   await runAndWait(page);
-  expect(await bg()).toBe("rgb(255, 231, 238)");
+  expect(await bg()).toBe("rgb(253, 236, 239)"); // F-033: a pale pomegranate
 });
 
 // GAP-44: the paused banner said "Paused before line N … Python is reading this instruction"; it now says which line runs next.
@@ -342,7 +336,7 @@ test("GAP-43: the Errors panel is berry only when it holds an error", async ({ p
 test("GAP-44: the paused banner says which line runs next", async ({ page }) => {
   await openApp(page);
   await page.fill("#code", "import turtle\nt = turtle.Turtle()\nfor i in range(3):\n    t.forward(30)\n");
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", "900");
   await page.evaluate(() => { window.__r = run(); });
   await expect(page.locator("#pauseBtn")).toBeEnabled();
@@ -362,15 +356,15 @@ test.describe("GAP-44: touch screens", () => {
   });
 });
 
-// GAP-45: the collapsed lesson rail was a bare 📚 with no visible word.
+// GAP-45: the collapsed lesson rail was a bare 📚 with no visible word. F-033: the rail shows a word under each icon above 1180 px.
 for (const lang of ["en", "ar"]) {
-  test(`GAP-45: the collapsed rail shows a visible Lessons label (${lang})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 768 });
+  test(`GAP-45 / F-033: the rail shows a visible label under each icon (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
-    const tg = page.locator("#toggleLessons");
-    await expect(tg.locator(".railLabel")).toHaveText(await t(page, "lessonsWord"));
-    await expect(tg.locator(".railLabel")).toBeVisible();
-    const [b, r] = await Promise.all([tg.boundingBox(), tg.locator(".railLabel").boundingBox()]);
+    const tg = page.locator("#navLessons");
+    await expect(tg.locator(".navLabel")).toHaveText(await t(page, "navLessons"));
+    await expect(tg.locator(".navLabel")).toBeVisible();
+    const [b, r] = await Promise.all([tg.boundingBox(), tg.locator(".navLabel").boundingBox()]);
     expect(r.x >= b.x && r.x + r.width <= b.x + b.width + 0.5, "label fits the button").toBe(true);
   });
 }
@@ -379,7 +373,7 @@ for (const lang of ["en", "ar"]) {
 test("GAP-46: gutter highlight and small text use the design tokens", async ({ page }) => {
   await openApp(page);
   const v = await page.evaluate(() => ({ sub: getComputedStyle(document.querySelector(".sub")).fontSize, vars: getComputedStyle($("varsList")).fontSize }));
-  expect(v).toEqual({ sub: "13.76px", vars: "13.76px" });
+  expect(v).toEqual({ sub: "13px", vars: "13px" }); // F-033 type scale
   const css = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).map((r) => r.cssText).join("\n"));
   expect(css).not.toContain("rgba(34, 197, 94, 0.16)");
 });

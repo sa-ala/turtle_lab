@@ -1,5 +1,5 @@
 // Key, click and timer programs: the "listening" run state (ROADMAP F-023 PR 2, SPEC.md §7.2, §7.6; GAP-04).
-import { test, expect, openApp, t, selectLesson, expectRunSucceeded } from "./fixtures.js";
+import { test, expect, openApp, t, selectLesson, expectRunSucceeded, setRunMode, pickExample } from "./fixtures.js";
 
 const KEYS = `import turtle
 t = turtle.Turtle()
@@ -104,7 +104,7 @@ test("AC6: choosing a lesson, an example or another language while listening sto
   await openApp(page);
   for (const change of [
     () => selectLesson(page, 2),
-    () => page.selectOption("#examples", "0").then(async () => { if (await page.locator("#replaceDialog").isVisible()) await page.click("#replaceOk"); }),
+    () => pickExample(page, "0").then(async () => { if (await page.locator("#replaceDialog").isVisible()) await page.click("#replaceOk"); }),
     () => page.selectOption("#langSelect", "ar"),
   ]) {
     await startListening(page, TIMER("tick", 200));
@@ -128,7 +128,7 @@ test("AC7: an error inside a handler is shown on its line and ends the run", asy
 
 test("Step mode: the main program is stepped, then handlers run at normal speed with a tip", async ({ page }) => {
   await openApp(page);
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", "200");
   await startListening(page, KEYS);
   await expect(page.locator("#debugInfo")).toContainText(await t(page, "stepHandlersTip"));

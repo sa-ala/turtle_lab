@@ -1,5 +1,5 @@
 // App behavior smoke tests. Section numbers refer to SPEC.md.
-import { test, expect, openApp, runAndWait, t, content, selectLesson, expectRunSucceeded } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, content, selectLesson, expectRunSucceeded, setRunMode, openLearnTab } from "./fixtures.js";
 
 test("first load uses clean defaults (§4.1, §14 first app load)", async ({ page }) => {
   await openApp(page);
@@ -90,7 +90,7 @@ for (const [index, key] of [[12, "friendlySyntax"], [13, "friendlyIndent"]]) {
 test("Step-by-step highlights lines in order, Stop re-enables Run, and Run works again (§7.3, §4.4)", async ({ page }) => {
   await openApp(page);
   await selectLesson(page, 11); // Lesson 12: square with a for loop
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await expect(page.locator("#stepSpeedControl")).toBeVisible();
   await page.selectOption("#stepSpeed", "200");
 
@@ -126,7 +126,7 @@ test("Step-by-step highlights lines in order, Stop re-enables Run, and Run works
   expect(await page.evaluate(() => window.__seen.length)).toBe(afterStop);
 
   // Run again immediately (Normal mode) and it succeeds.
-  await page.selectOption("#runMode", "normal");
+  await setRunMode(page, "normal");
   await runAndWait(page);
   await expectRunSucceeded(page);
 });
@@ -163,7 +163,7 @@ test("switching to Arabic is RTL, translates the lesson and preserves code (§10
 test("I did it! updates progress, stars and badges and survives reload (§4.2, §6)", async ({ page }) => {
   await openApp(page);
   const { lessons } = await content(page);
-  await page.click('.learn .tab[data-tab="challenge"]');
+  await openLearnTab(page, "challenge");
   await page.click("#done");
 
   const expectOneComplete = async () => {

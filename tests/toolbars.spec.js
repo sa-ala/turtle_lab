@@ -10,10 +10,10 @@ for (const lang of ["en", "ar"]) {
     test(`AC1-AC3: slim header, editor bar and one-row drawing controls (${lang}, ${w} px)`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
-      expect((await page.locator("header").boundingBox()).height).toBeLessThanOrEqual(72);
+      expect((await page.locator(".appBar").boundingBox()).height).toBeLessThanOrEqual(72);
       await expect(page.locator("#homeLink")).toHaveAttribute("href", "index.html");
-      for (const id of ["#runBtn", "#stopTop", "#runMode", "#resetBtn", "#examples", "#moreBtn"]) await expect(page.locator(id)).toBeVisible();
-      for (const id of ["#copyBtn", "#pyBtn", "#coordToggle", "#pointerToggle", "#pngBtn"]) await expect(page.locator(id)).toBeHidden();
+      for (const id of ["#runBtn", "#stopTop", "#modeSwitch", "#moreBtn"]) await expect(page.locator(id)).toBeVisible();
+      for (const id of ["#copyBtn", "#pyBtn", "#resetBtn", "#examples", "#coordToggle", "#pointerToggle", "#pngBtn"]) await expect(page.locator(id)).toBeHidden();
       const rows = new Set(await centers(page, ["#zoomOut", "#zoomIn", "#zoomReset", "#clearBtn", "#toolsBtn"]));
       expect(rows.size, "drawing controls on one row").toBe(1);
       await expect(page.locator("#lessonCard")).toBeInViewport();
@@ -48,7 +48,6 @@ test("AC3/AC4: XY and Pointer are checkable, persist, and light the Tools indica
   await expect(page.locator("#pointerToggle")).toHaveAttribute("aria-checked", "true");
   await page.selectOption("#langSelect", "ar");
   await expect(page.locator("#toolsBtn")).toHaveAttribute("aria-label", "أدوات الرسم، 2 مفعّلة");
-  await expect(page.locator("#moreBtn")).toHaveText(await t(page, "moreMenu"));
   await expect(page.locator("#moreBtn")).toHaveAttribute("aria-label", await t(page, "moreMenuName"));
   await menuClick(page, "#coordToggle");
   await menuClick(page, "#pointerToggle");
@@ -97,7 +96,7 @@ test("AC5: keyboard, focus return, one menu at a time, closed by a run or a lang
   await expect(page.locator("#moreMenu")).toBeHidden();
   await page.click("#moreBtn"); // and the other way round
   await expect(page.locator("#buddyMenu")).toBeHidden();
-  await page.click("#lessonTitle"); // a click outside closes it
+  await page.click("#drawTitle"); // a click outside closes it
   await expect(page.locator("#moreMenu")).toBeHidden();
 
   await page.click("#moreBtn");
@@ -112,8 +111,7 @@ test("AC5: Tab out of a menu closes it", async ({ page }) => {
   await openApp(page);
   await page.click("#moreBtn");
   await expect(page.locator("#copyBtn")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab"); // Copy code, Export .py, Reset lesson code (F-033)
   await expect(page.locator("#moreMenu")).toBeHidden();
 });
 

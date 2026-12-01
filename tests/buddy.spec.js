@@ -1,7 +1,7 @@
 // Robot buddy: dock, menu, Customize dialog, badge unlocks, dragging and keyboard move, Hide, Teacher switch (PR 1), welcome tour (PR 2),
 // event tips, idle nudges and Quiet mode (PR 3). ROADMAP F-024, SPEC.md §3.3, §4.1, §6, §9.
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, openApp, t, runAndWait, selectLesson, openLearnTab } from "./fixtures.js";
+import { test, expect, openApp, t, runAndWait, selectLesson, openLearnTab, setRunMode } from "./fixtures.js";
 
 const KEY = "tl.buddy.v1";
 const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
@@ -21,15 +21,16 @@ async function seriousViolations(page) {
   return r.violations.filter((v) => ["serious", "critical"].includes(v.impact)).map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 5).join(", ")}`);
 }
 
-test("AC1: the robot sits bottom-right in English and bottom-left in Arabic, named Robo / روبو", async ({ page }) => {
+test("AC1 (F-033): the robot sits at the bottom of the rail (left in English, right in Arabic), named Robo / روبو", async ({ page }) => {
   await openApp(page);
   const robot = page.locator("#buddy");
   await expect(robot).toBeVisible();
   await expect(robot).toHaveAttribute("aria-label", /Robo.*robot buddy/);
   await expect(robot).toHaveAttribute("aria-haspopup", "menu");
-  let box = await dockBox(page), vp = await viewport(page);
-  expect(vp.w - (box.x + box.width)).toBeLessThan(40);
-  expect(vp.h - (box.y + box.height)).toBeLessThan(40);
+  let box = await dockBox(page), vp = await viewport(page), hc = await page.locator("#hc").boundingBox();
+  expect(box.x).toBeLessThan(20);
+  expect(hc.y - (box.y + box.height)).toBeGreaterThanOrEqual(0); // above High contrast, at the bottom of the rail
+  expect(hc.y - (box.y + box.height)).toBeLessThan(20);
   expect(await drawn(page, "antenna:bulb")).toBe(true);
   expect(await drawn(page, "eyes:round")).toBe(true);
   expect(await drawn(page, "accessory:crown")).toBe(false);
@@ -37,7 +38,7 @@ test("AC1: the robot sits bottom-right in English and bottom-left in Arabic, nam
   await page.selectOption("#langSelect", "ar");
   await expect(robot).toHaveAttribute("aria-label", /روبو/);
   box = await dockBox(page);
-  expect(box.x).toBeLessThan(40);
+  expect(vp.w - (box.x + box.width)).toBeLessThan(20);
   // the robot is fixed: it does not change the page layout
   await expect(page.locator("#lessonCard")).toBeInViewport();
 });
@@ -239,15 +240,15 @@ test("AC8: Move robot with the arrow keys, then Return to corner", async ({ page
   await page.click("#buddyMove");
   await expect(page.locator("#buddy")).toBeFocused();
   await expect(page.locator("#buddyBubble")).toHaveText(new RegExp(await t(page, "buddyMoveHelp")));
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowRight"); // home is the rail at the left edge, so move into the page
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Shift+ArrowUp");
   await page.keyboard.press("Enter");
   await expect(page.locator("#buddyMenu")).toBeHidden(); // Enter finished moving, it did not open the menu
   await expect(page.locator("#buddyBubble")).toBeHidden();
   await expect(page.locator("#buddyLive")).toHaveText(await t(page, "buddyMoved"));
   const moved = await dockBox(page);
-  expect(Math.round(start.x - moved.x)).toBe(32);
+  expect(Math.round(moved.x - start.x)).toBe(32);
   expect(Math.round(start.y - moved.y)).toBe(64);
   expect((await stored(page)).pos).not.toBeNull();
 
@@ -315,7 +316,9 @@ for (const lang of ["en", "ar"]) {
 }
 
 // ---------- Welcome tour (F-024 PR 2) ----------
-const TARGETS = [null, "#lessonCard", ".editwrap", "#runBtn", "#stage", "#lessonCardDone", ".learn nav.tabs", null];
+// F-033: step 7 points at the rail. The drawing fills its pane, so step 5 may speak from the rail when no spot beside it is clear.
+const TARGETS = [null, "#lessonCard", ".editwrap", "#runBtn", "#stage", "#lessonCardDone", "#navRail", null];
+const HOP_OPTIONAL = new Set(["#stage"]);
 const tourText = (page) => page.locator("#buddyText");
 const next = (page) => page.locator('#buddyActions [data-tour="next"]');
 const inBubble = (page) => page.evaluate(() => document.getElementById("buddyBubble").contains(document.activeElement));
@@ -364,8 +367,9 @@ test.describe("first visit", () => {
       if (TARGETS[i]) {
         await expect(page.locator(TARGETS[i]).first()).toBeInViewport();
         // the robot lands next to (or inside) the control it talks about
-        const [r, b] = await Promise.all([page.evaluate(() => buddyAt), page.locator(TARGETS[i]).first().boundingBox()]);
-        expect(r, `step ${i + 1} hopped`).not.toBeNull();
+        const [r0, b] = await Promise.all([page.evaluate(() => buddyAt), page.locator(TARGETS[i]).first().boundingBox()]);
+        if (!r0 && HOP_OPTIONAL.has(TARGETS[i])) continue;
+        const r = r0 || (await page.evaluate(() => { const d = document.getElementById("buddyDock").getBoundingClientRect(); return { left: d.left, right: d.right, top: d.top, bottom: d.bottom }; }));
         const gapX = Math.max(0, b.x - r.right, r.left - (b.x + b.width)), gapY = Math.max(0, b.y - r.bottom, r.top - (b.y + b.height));
         expect(Math.max(gapX, gapY), `step ${i + 1} distance`).toBeLessThan(20);
       } else expect(await page.evaluate(() => buddyAt)).toBeNull();
@@ -509,7 +513,7 @@ test.describe("tips (not quiet)", () => {
 
   test("AC7: no tip while a Step-mode run is going; it waits until the run ends", async ({ page }) => {
     await openApp(page);
-    await page.selectOption("#runMode", "step");
+    await setRunMode(page, "step");
     await page.selectOption("#stepSpeed", "200");
     await page.evaluate(() => { window.__run = run(); });
     await expect(page.locator("#stopTop")).toBeEnabled();
@@ -543,7 +547,7 @@ test.describe("tips (not quiet)", () => {
     expect(await gap(page, "#lessonCard")).toBeLessThan(20);
     await page.click("#buddy"); // closes the tip and opens the menu next to the robot's home
     const [menu, vp] = await Promise.all([page.locator("#buddyMenu").boundingBox(), viewport(page)]);
-    expect(menu.y + menu.height).toBeGreaterThan(vp.h - 140);
+    expect(menu.y + menu.height).toBeGreaterThan(vp.h - 200); // F-033: home is at the bottom of the rail, above High contrast
     await page.keyboard.press("Escape");
     await selectLesson(page, 4); // same level
     await selectLesson(page, 0);

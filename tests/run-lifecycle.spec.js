@@ -1,12 +1,12 @@
 // Run lifecycle hardening (ROADMAP F-005, SPEC.md §4.4, §7.2, §7.3; GAP-04..07).
-import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded, setRunMode, pickExample, openLearnTab, clickLesson, menuClick } from "./fixtures.js";
 
 const SHORT = "import turtle\nt = turtle.Turtle()\nt.forward(30)\nturtle.done()\n";
 
 // Start a slow Step-mode run of lesson 12 without waiting for it; resolves once the first line is highlighted.
 async function startSlowStepRun(page) {
   await selectLesson(page, 11);
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", "900");
   await page.evaluate(() => { window.__runSettled = run().then(() => "settled", () => "rejected"); });
   await expect(page.locator("#rail .railLine.current")).toHaveCount(1);
@@ -62,11 +62,11 @@ test("AC3: Stop in Step mode settles the paused run; no timers or further highli
 // AC4 and the related actions from the F-005 scope: each stops the run first, does its job, and Run works immediately.
 const ACTIONS = [
   ["switching lesson (dropdown)", async (page) => { await page.selectOption("#lessonSelect", "2"); await expect(page.locator("#lessonSelect")).toHaveValue("2"); }],
-  ["switching lesson (sidebar list)", async (page) => { await page.click("#levelBtn-1"); await page.click('#lessonList .lesson[data-i="4"]'); await expect(page.locator("#lessonSelect")).toHaveValue("4"); }],
-  ["loading an example", async (page) => { await page.selectOption("#examples", "1"); await expect(page.locator("#code")).toHaveValue(await page.evaluate(() => examples[1].code)); }],
-  ["Reset Code", async (page) => { await page.click("#resetBtn"); await expect(page.locator("#code")).toHaveValue(await page.evaluate(() => lessons[11].starterCode)); }],
+  ["switching lesson (sidebar list)", async (page) => { await clickLesson(page, 4); await expect(page.locator("#lessonSelect")).toHaveValue("4"); }],
+  ["loading an example", async (page) => { await pickExample(page, "1"); await expect(page.locator("#code")).toHaveValue(await page.evaluate(() => examples[1].code)); }],
+  ["Reset Code", async (page) => { await menuClick(page, "#resetBtn"); await expect(page.locator("#code")).toHaveValue(await page.evaluate(() => lessons[11].starterCode)); }],
   ["changing language", async (page) => { await page.selectOption("#langSelect", "ar"); await expect(page.locator("html")).toHaveAttribute("dir", "rtl"); }],
-  ["Syntax Help Try it", async (page) => { await page.click('.learn .tab[data-tab="syntax"]'); await page.locator("#docGrid .try").first().click(); await expect(page.locator("#code")).toHaveValue(await page.evaluate(() => docs[0].example)); }],
+  ["Syntax Help Try it", async (page) => { await openLearnTab(page, "syntax"); await page.locator("#docGrid .try").first().click(); await expect(page.locator("#code")).toHaveValue(await page.evaluate(() => docs[0].example)); }],
 ];
 for (const [name, act] of ACTIONS) {
   test(`AC4: ${name} during a run stops it first, then Run works immediately`, async ({ page }) => {
@@ -77,7 +77,7 @@ for (const [name, act] of ACTIONS) {
     await runIsIdle(page);
     await page.waitForTimeout(1200);
     await expect(page.locator("#rail .railLine.current")).toHaveCount(0);
-    await page.selectOption("#runMode", "normal");
+    await setRunMode(page, "normal");
     await runAndWait(page);
     await expectRunSucceeded(page);
   });

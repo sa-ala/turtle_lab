@@ -1,5 +1,5 @@
 // Canvas helper tools: pointer coordinates and turtle state panel (ROADMAP F-022, SPEC.md §7.3, §8.3).
-import { test, expect, openApp, runAndWait, t, expectRunSucceeded, menuClick } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, expectRunSucceeded, menuClick, setRunMode } from "./fixtures.js";
 
 // Screen point for turtle coordinates (x, y), from the target's center and the current zoom.
 const screenPoint = (page, x, y) => page.evaluate(([x, y]) => {
@@ -106,7 +106,7 @@ test("AC5: after a run the Turtle panel shows position, heading, pen and colors"
 test("AC6: in Step mode the panel follows every step", async ({ page }) => {
   await openApp(page);
   await page.fill("#code", "import turtle\nt = turtle.Turtle()\n" + "t.forward(10)\n".repeat(8));
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", "900");
   await page.evaluate(() => { window.__runSettled = run(); });
   await expect(page.locator("#stepControls")).toBeVisible();
@@ -146,7 +146,7 @@ test("AC8: a new run or Stop never shows the previous run's turtle", async ({ pa
   await runAndWait(page);
   expect((await panel(page))[0][0]).toBe("old");
   await page.fill("#code", "import turtle\nz = turtle.Turtle()\n" + "z.forward(5)\n".repeat(20));
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", "900");
   await page.evaluate(() => { run(); });
   await expect(page.locator("#stepControls")).toBeVisible();

@@ -1,6 +1,6 @@
 // Accessibility pass (ROADMAP F-013, SPEC.md §10.3; GAP-22).
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, openApp, runAndWait, t, selectLesson, menuClick, openLearnTab } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, menuClick, openLearnTab, setRunMode } from "./fixtures.js";
 
 async function seriousViolations(page) {
   const r = await new AxeBuilder({ page }).analyze();
@@ -25,13 +25,15 @@ for (const lang of ["en", "ar"]) {
       await openLearnTab(page, tabId);
       expect(await seriousViolations(page), `tab ${tabId}`).toEqual([]);
     }
-    await page.click("#hc");
+    await page.click("#hc"); // the rail stays usable while a panel is open (F-033)
+    expect(await seriousViolations(page), "high contrast, panel open").toEqual([]);
+    await page.click("#panelClose");
     expect(await seriousViolations(page), "high contrast").toEqual([]);
     await selectLesson(page, 12);
     await runAndWait(page); // friendly error with details
     expect(await seriousViolations(page), "error shown").toEqual([]);
     await page.fill("#code", "print('mine')\n");
-    await page.click("#resetBtn");
+    await menuClick(page, "#resetBtn");
     await expect(page.locator("#replaceDialog")).toBeVisible();
     expect(await seriousViolations(page), "dialog open").toEqual([]);
     await page.click("#replaceCancel");
@@ -41,7 +43,7 @@ for (const lang of ["en", "ar"]) {
 test("axe: Step mode while paused (controls and Variables panel)", async ({ page }) => {
   await openApp(page);
   await selectLesson(page, 11);
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", "900");
   await page.evaluate(() => { run(); });
   await expect(page.locator("#stepControls")).toBeVisible();
@@ -55,33 +57,36 @@ test("tabs follow the ARIA tablist pattern with arrow keys, Home and End (mirror
   await openApp(page);
   const learn = page.locator(".learn [role=tablist]");
   await expect(learn).toHaveAttribute("aria-label", await t(page, "learningTabsLabel"));
-  await expect(page.locator(".learn [role=tab]")).toHaveCount(7);
+  await expect(page.locator(".learn [role=tab]")).toHaveCount(8);
+  await page.click("#navLessons"); // F-033: the Lessons panel shows This lesson, Challenges and All lessons
   const lessonTab = page.locator('.learn [data-tab="lesson"]');
   await expect(lessonTab).toHaveAttribute("aria-selected", "true");
   await expect(lessonTab).toHaveAttribute("tabindex", "0");
-  await expect(page.locator('.learn [data-tab="syntax"]')).toHaveAttribute("tabindex", "-1");
+  await expect(page.locator('.learn [data-tab="challenge"]')).toHaveAttribute("tabindex", "-1");
   await expect(page.locator("#lesson")).toHaveAttribute("role", "tabpanel");
   await expect(page.locator("#lesson")).toHaveAttribute("aria-labelledby", "tab-lesson");
 
   await lessonTab.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator('.learn [data-tab="syntax"]')).toBeFocused();
-  await expect(page.locator('.learn [data-tab="syntax"]')).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("#syntax")).toBeVisible();
+  await expect(page.locator('.learn [data-tab="challenge"]')).toBeFocused();
+  await expect(page.locator('.learn [data-tab="challenge"]')).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#challenge")).toBeVisible();
   await page.keyboard.press("End");
-  await expect(page.locator('.learn [data-tab="badges"]')).toBeFocused(); // F-030: the last tab in the row
+  await expect(page.locator('.learn [data-tab="allLessonsPanel"]')).toBeFocused(); // the last tab of the panel
   await page.keyboard.press("ArrowRight"); // wraps
   await expect(lessonTab).toBeFocused();
   await page.keyboard.press("ArrowLeft"); // wraps backwards
-  await expect(page.locator('.learn [data-tab="badges"]')).toBeFocused();
+  await expect(page.locator('.learn [data-tab="allLessonsPanel"]')).toBeFocused();
   await page.keyboard.press("Home");
   await expect(lessonTab).toBeFocused();
 
   // RTL: ArrowLeft moves forward.
   await page.selectOption("#langSelect", "ar");
+  if (!(await lessonTab.isVisible())) await page.click("#navLessons");
   await lessonTab.focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(page.locator('.learn [data-tab="syntax"]')).toBeFocused();
+  await expect(page.locator('.learn [data-tab="challenge"]')).toBeFocused();
+  await page.keyboard.press("Escape");
 
   // Result tabs too.
   await page.locator('.runTabs [data-run-tab="output"]').focus();
@@ -96,7 +101,7 @@ test("course progress is exposed as a progressbar", async ({ page }) => {
   await expect(bar).toHaveAttribute("aria-valuemin", "0");
   await expect(bar).toHaveAttribute("aria-valuemax", "51");
   await expect(bar).toHaveAttribute("aria-label", await t(page, "progressLabel"));
-  await page.click('.learn .tab[data-tab="challenge"]');
+  await openLearnTab(page, "challenge");
   await page.click("#done");
   await expect(bar).toHaveAttribute("aria-valuenow", "1");
   await expect(bar).toHaveAttribute("aria-valuetext", "1 of 51 lessons complete");
@@ -133,9 +138,9 @@ test("every control has a localized accessible name and is keyboard-focusable", 
     await expect(page.locator(".zoomControls")).toHaveAttribute("aria-label", await t(page, "zoomControlsLabel"));
     await expect(page.locator(".runTabs")).toHaveAttribute("aria-label", await t(page, "runResultsLabel"));
   }
-  // Every visible, enabled control can take keyboard focus (tabs use roving tabindex, so -1 is allowed there).
+  // Every visible, enabled control can take keyboard focus (tabs and the run-mode radios use roving tabindex, so -1 is allowed there).
   const unreachable = await page.evaluate(() => [...document.querySelectorAll("button, select, input, textarea, a[href]")]
-    .filter((el) => el.offsetParent !== null && !el.disabled && el.getAttribute("role") !== "tab" && el.tabIndex < 0)
+    .filter((el) => el.offsetParent !== null && !el.disabled && !["tab", "radio"].includes(el.getAttribute("role")) && el.tabIndex < 0)
     .map((el) => el.id || el.outerHTML.slice(0, 60)));
   expect(unreachable).toEqual([]);
 });
@@ -216,15 +221,16 @@ for (const lang of ["en", "ar"]) {
   });
 }
 
-// F-026 AC8: phone picker with the lesson list open and Back to code shown (390 px), and the tablet layout (1024 px).
+// F-026 AC8 / F-033: the phone with the Lessons panel open and Back to code shown (390 px), and the tablet layout (1024 px).
 for (const lang of ["en", "ar"]) {
   test(`axe: phone and tablet layouts (${lang}) - F-026`, async ({ page }) => {
     test.slow(); // three axe passes plus a run
     const url = lang === "ar" ? "/app.html#lang=ar" : "/app.html";
     await page.setViewportSize({ width: 390, height: 844 });
     await openApp(page, url);
-    await page.click("#allLessons");
+    await openLearnTab(page, "allLessonsPanel");
     expect(await seriousViolations(page), "390 px, lesson list open").toEqual([]);
+    await page.click("#panelClose");
     await runAndWait(page);
     await expect(page.locator("#backToCode")).toBeVisible();
     expect(await seriousViolations(page), "390 px, Back to code").toEqual([]);
@@ -246,7 +252,7 @@ for (const lang of ["en", "ar"]) {
       await expect(page.locator('#buddyActions [data-tip="customize"]')).toBeVisible();
       expect(await seriousViolations(page), "lesson done").toEqual([]);
       await page.fill("#code", "import turtle\nt = turtle.Turtle()\nsize = 50\nfor i in range(4):\n    t.forward(size)\n    t.right(90)\n");
-      await page.selectOption("#runMode", "step");
+      await setRunMode(page, "step");
       await page.selectOption("#stepSpeed", "900");
       await page.evaluate(() => { window.__done = run(); });
       await expect(page.locator("#pauseBtn")).toBeEnabled();

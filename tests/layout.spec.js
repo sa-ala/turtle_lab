@@ -1,5 +1,5 @@
 // Lesson-first layout (ROADMAP F-019 PR A): lesson card, one button per action, new-output notice.
-import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded, openLearnTab } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded, openLearnTab, setRunMode } from "./fixtures.js";
 
 const inViewport = (page, sel) => page.locator(sel).evaluate((e) => {
   const r = e.getBoundingClientRect();
@@ -34,10 +34,12 @@ test("AC2: the card's I did it! completes the lesson like the Challenges button,
 test("AC3: Run, Stop, Clear and Reset lesson code each exist once; Ctrl+Enter still runs", async ({ page }) => {
   await openApp(page);
   for (const id of ["runTop", "clearTop", "resetTop"]) await expect(page.locator("#" + id)).toHaveCount(0);
-  await expect(page.locator("header button")).toHaveCount(1); // high contrast only
+  await expect(page.locator(".appBar button")).toHaveCount(0); // F-033: the header holds the brand and the language select
+  await expect(page.locator("#navRail #hc")).toHaveCount(1); // High contrast is in the rail
   for (const key of ["run", "stop", "clear", "resetLesson"]) {
     const label = await t(page, key);
-    await expect(page.locator("button", { hasText: label }), key).toHaveCount(1);
+    const exact = new RegExp(`^\\s*${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`);
+    await expect(page.locator("button", { hasText: exact }), key).toHaveCount(1);
   }
   await page.focus("#code");
   await page.keyboard.press("Control+Enter");
@@ -45,17 +47,27 @@ test("AC3: Run, Stop, Clear and Reset lesson code each exist once; Ctrl+Enter st
   await expectRunSucceeded(page);
 });
 
-test("AC4: print() output below the fold shows a New output chip that scrolls to it", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test("AC4: print() output off screen shows a New output chip that scrolls to it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 }); // F-033: on wide screens Output is always on screen
   await openApp(page);
   await selectLesson(page, 3); // Comments and Print Messages
-  await runAndWait(page);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.evaluate(() => run());
   await expect(page.locator("#newOutput")).toBeVisible();
   await expect(page.locator("#newOutput")).toHaveText(await t(page, "newOutput"));
   await expect(page.locator("#tab-output")).toHaveClass(/\bhasNew\b/);
   await page.click("#newOutput");
   await expect(page.locator("#newOutput")).toBeHidden();
   expect(await inViewport(page, "#out")).toBe(true);
+});
+
+test("AC4: no notice at 1440 px, where Output is always on screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openApp(page);
+  await selectLesson(page, 3);
+  await runAndWait(page);
+  expect(await inViewport(page, "#out")).toBe(true);
+  await expect(page.locator("#newOutput")).toBeHidden();
 });
 
 test("AC4: no notice when nothing is printed", async ({ page }) => {
@@ -65,24 +77,11 @@ test("AC4: no notice when nothing is printed", async ({ page }) => {
   await expect(page.locator("#newOutput")).toBeHidden();
 });
 
-test("the lesson card can be hidden, and stays hidden after reload, in both languages", async ({ page }) => {
+test("More about this lesson opens This lesson in the Lessons panel (F-033)", async ({ page }) => {
   await openApp(page);
-  await page.click("#lessonCardToggle");
-  await expect(page.locator("#lessonCardBody")).toBeHidden();
-  await expect(page.locator("#lessonCardToggle")).toHaveAttribute("aria-expanded", "false");
-  await expect(page.locator("#lessonCardToggle")).toHaveAttribute("aria-label", await t(page, "lessonCardShow"));
-  await page.reload();
-  await expect(page.locator("#lessonCardBody")).toBeHidden();
-  await page.selectOption("#langSelect", "ar");
-  await expect(page.locator("#lessonCardToggle")).toHaveAttribute("aria-label", await t(page, "lessonCardShow"));
-  await page.click("#lessonCardToggle");
-  await expect(page.locator("#lessonCardBody")).toBeVisible();
-});
-
-test("More about this lesson opens the Lesson tab in the Learning Area", async ({ page }) => {
-  await openApp(page);
-  await page.click('.learn .tab[data-tab="syntax"]');
   await page.click("#lessonCardMore");
+  await expect(page.locator("#sidePanel")).toBeVisible();
+  await expect(page.locator("#navLessons")).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator('.learn .tab[data-tab="lesson"]')).toHaveAttribute("aria-selected", "true");
   expect(await inViewport(page, '.learn .tab[data-tab="lesson"]')).toBe(true);
 });
@@ -90,6 +89,7 @@ test("More about this lesson opens the Lesson tab in the Learning Area", async (
 // F-019 PR B
 test("AC5: only the current level is open; headings show done/total and aria-expanded", async ({ page }) => {
   await openApp(page);
+  await openLearnTab(page, "allLessonsPanel");
   const groups = page.locator("#lessonList .levelGroup");
   await expect(groups).toHaveCount(13);
   await expect(page.locator("#levelBtn-0")).toHaveAttribute("aria-expanded", "true");
@@ -98,11 +98,11 @@ test("AC5: only the current level is open; headings show done/total and aria-exp
   await expect(page.locator('#lessonList .lesson[data-i="3"]')).toBeHidden();
   await expect(page.locator("#levelBtn-0 .lvCount")).toHaveText(await page.evaluate(() => T("levelProgress")(0, 3)));
 
+  await page.keyboard.press("Escape");
   await page.selectOption("#lessonSelect", "29"); // lesson 30, Level 8
-  await expect(page.locator("#levelBtn-7")).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator('#lessonList .lesson[data-i="29"]')).toBeVisible();
-
   await page.click("#lessonCardDone");
+  await openLearnTab(page, "allLessonsPanel");
+  await expect(page.locator('#lessonList .lesson[data-i="29"]')).toBeVisible();
   await expect(page.locator("#levelBtn-7 .lvCount")).toHaveText(await page.evaluate(() => T("levelProgress")(1, 3)));
   await expect(page.locator("#levelBtn-7")).toHaveAttribute("aria-expanded", "true"); // rebuild keeps it open
 
@@ -114,6 +114,7 @@ test("AC5: only the current level is open; headings show done/total and aria-exp
 
 test("AC5: level headings are translated and keep their state in Arabic", async ({ page }) => {
   await openApp(page);
+  await openLearnTab(page, "allLessonsPanel");
   await page.click("#levelBtn-2");
   await page.selectOption("#langSelect", "ar");
   await expect(page.locator("#levelBtn-0 .lvName")).toHaveText(await page.evaluate(() => LEVEL_AR[lessons[0].level]));
@@ -121,9 +122,9 @@ test("AC5: level headings are translated and keep their state in Arabic", async 
   await expect(page.locator("#levelBtn-2")).toHaveAttribute("aria-expanded", "true");
 });
 
-test("AC6: Reset progress is not in the sidebar and still works from Teacher & Parent", async ({ page }) => {
+test("AC6: Reset progress is only in Teacher & Parent, and works there", async ({ page }) => {
   await openApp(page);
-  await expect(page.locator(".side #resetProgress")).toHaveCount(0);
+  await expect(page.locator("#resetProgress")).toHaveCount(0);
   await page.click("#lessonCardDone");
   await expect(page.locator("#progressText")).toHaveText(await page.evaluate(() => T("progress")(1, lessons.length)));
   await openLearnTab(page, "teacher");
@@ -185,24 +186,14 @@ test("F-020: a failed run does not nudge", async ({ page }) => {
 test("F-020: the idle banner is hidden in Normal mode and shown in Step mode, during runs and on errors", async ({ page }) => {
   await openApp(page);
   await expect(page.locator("#debugInfo")).toBeHidden();
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await expect(page.locator("#debugInfo")).toBeVisible();
   await expect(page.locator("#debugInfo")).toHaveText(await t(page, "debugStep"));
-  await page.selectOption("#runMode", "normal");
+  await setRunMode(page, "normal");
   await expect(page.locator("#debugInfo")).toBeHidden();
   await selectLesson(page, 12);
   await runAndWait(page);
   await expect(page.locator("#debugInfo")).toBeVisible();
-});
-
-test("F-020: the card toggle is a chevron with an accessible name", async ({ page }) => {
-  await openApp(page);
-  const tg = page.locator("#lessonCardToggle");
-  await expect(tg).toHaveText("▾");
-  await expect(tg).toHaveAttribute("aria-label", await t(page, "lessonCardHide"));
-  await tg.click();
-  await expect(tg).toHaveText("▸");
-  await expect(tg).toHaveAttribute("aria-label", await t(page, "lessonCardShow"));
 });
 
 // F-020 PR B: editor header bar
@@ -212,19 +203,20 @@ for (const lang of ["en", "ar"]) {
     if (lang === "ar") await page.selectOption("#langSelect", "ar");
     await expect(page.locator(".runActions #runMode")).toHaveCount(1);
     await expect(page.locator(".runActions #stepSpeedControl")).toHaveCount(1);
-    await expect(page.locator("#runMode")).toHaveAccessibleName(await t(page, "runMode"));
+    await expect(page.locator("#modeSwitch")).toHaveAccessibleName(await t(page, "runMode")); // F-033: a Normal / Step-by-step switch
+    await expect(page.locator(".runActions #modeSwitch [role=radio]")).toHaveCount(2);
     await expect(page.locator("#debugbar")).toBeHidden();
-    await expect(page.locator("#runHint")).toHaveText(await t(page, "runHint"));
+    await expect(page.locator("#runHint")).toHaveCount(0); // F-033: the shortcut lives in Run's tooltip
     await expect(page.locator("#runBtn")).toHaveAttribute("title", await t(page, "keyboard"));
     await expect(page.locator("#runBtn")).toHaveAttribute("aria-keyshortcuts", "Control+Enter Meta+Enter");
-    await expect(page.locator(".editor .meta .pill")).toHaveCount(2); // level and concept only; the shortcut moved to Run
+    await expect(page.locator(".lbMeta span")).toHaveCount(3); // lesson number, level, concept
   });
 }
 
 test("F-020 AC7: in Step mode, Step speed joins the Run group and the step bar appears only during the run", async ({ page }) => {
   await openApp(page);
   await expect(page.locator("#stepSpeedControl")).toBeHidden();
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await expect(page.locator("#stepSpeedControl")).toBeVisible();
   await expect(page.locator("#runHint")).toBeHidden();
   await expect(page.locator("#debugbar")).toBeHidden();
@@ -237,17 +229,18 @@ test("F-020 AC7: in Step mode, Step speed joins the Run group and the step bar a
   await expect(page.locator("#debugbar")).toBeHidden();
 });
 
-test("F-020 AC7: file actions are quieter than Run and Stop (no shadow)", async ({ page }) => {
+test("F-020 AC7 / F-033: file actions sit in the More menu; Run is the one turquoise button", async ({ page }) => {
   await openApp(page);
-  for (const id of ["resetBtn", "copyBtn", "pyBtn"]) expect(await page.locator("#" + id).evaluate((b) => getComputedStyle(b).boxShadow), id).toBe("none");
-  expect(await page.locator("#runBtn").evaluate((b) => getComputedStyle(b).boxShadow)).not.toBe("none");
+  for (const id of ["resetBtn", "copyBtn", "pyBtn"]) await expect(page.locator(`#moreMenu #${id}`)).toHaveCount(1);
+  const bg = await page.evaluate(() => [...document.querySelectorAll("button")].filter((b) => b.offsetParent && getComputedStyle(b).backgroundColor === "rgb(20, 184, 166)").map((b) => b.id));
+  expect(bg).toEqual(["runBtn"]);
 });
 
 // Header, footer and sidebar height
 test("the header scrolls with the page and the logo links to the landing page", async ({ page }) => {
   await openApp(page);
-  expect(await page.locator("header").evaluate((e) => getComputedStyle(e).position)).toBe("static");
-  await expect(page.locator("header a.brand")).toHaveAttribute("href", "index.html");
+  expect(["static", "relative"]).toContain(await page.locator(".appBar").evaluate((e) => getComputedStyle(e).position));
+  await expect(page.locator(".appBar a.brand")).toHaveAttribute("href", "index.html");
 });
 
 for (const path of ["/app.html", "/offline/app.html"]) for (const lang of ["en", "ar"]) {
@@ -264,14 +257,12 @@ for (const path of ["/app.html", "/offline/app.html"]) for (const lang of ["en",
   });
 }
 
-test("above 1180px the lessons sidebar ends level with the Learning Area and its list scrolls inside", async ({ page }) => {
+test("F-033: the Lessons panel reaches the bottom of the window and its list scrolls inside", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openApp(page);
-  const bottoms = () => page.evaluate(() => [".side", ".learn"].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().bottom)));
-  let [side, learn] = await bottoms();
-  expect(side).toBe(learn);
+  await openLearnTab(page, "allLessonsPanel");
+  expect(await page.locator("#sidePanel").evaluate((e) => Math.round(e.getBoundingClientRect().bottom))).toBe(900);
   for (let i = 1; i < 13; i++) if ((await page.locator(`#levelBtn-${i}`).getAttribute("aria-expanded")) !== "true") await page.click(`#levelBtn-${i}`);
-  [side, learn] = await bottoms();
-  expect(side).toBe(learn); // opening every level scrolls the list instead of growing the sidebar
-  expect(await page.locator("#lessonList").evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+  expect(await page.locator(".panelBody").evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+  expect(await page.locator("#sidePanel").evaluate((e) => Math.round(e.getBoundingClientRect().bottom))).toBe(900);
 });
