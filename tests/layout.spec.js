@@ -202,7 +202,7 @@ for (const lang of ["en", "ar"]) {
     await openApp(page);
     if (lang === "ar") await page.selectOption("#langSelect", "ar");
     await expect(page.locator(".runActions #runMode")).toHaveCount(1);
-    await expect(page.locator(".runActions #stepSpeedControl")).toHaveCount(1);
+    await expect(page.locator(".stepRow #stepSpeedControl")).toHaveCount(1); // F-033 PR 3: at the end of the step row
     await expect(page.locator("#modeSwitch")).toHaveAccessibleName(await t(page, "runMode")); // F-033: a Normal / Step-by-step switch
     await expect(page.locator(".runActions #modeSwitch [role=radio]")).toHaveCount(2);
     await expect(page.locator("#debugbar")).toBeHidden();

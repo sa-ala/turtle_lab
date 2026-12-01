@@ -144,3 +144,67 @@ test("AC8: Robo rests in the rail, above High contrast", async ({ page }) => {
   expect(dock.right).toBeLessThanOrEqual(rail.right + 1);
   expect(dock.bottom).toBeLessThanOrEqual(hc.top + 1);
 });
+
+// F-033 PR 3: the error, Step and completion states follow the boards.
+const bg = (page, sel) => page.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor);
+const VARS = "import turtle\nt = turtle.Turtle()\nsize = 10\nfor i in range(3):\n    size = size + 10\n    t.forward(size)\nturtle.done()\n";
+
+test("PR 3: Stop is filled pomegranate only while it can stop", async ({ page }) => {
+  await openApp(page);
+  expect(await bg(page, "#stopTop")).not.toBe("rgb(214, 54, 92)");
+  await setRunMode(page, "step");
+  await page.selectOption("#stepSpeed", "900");
+  const running = page.evaluate(() => run());
+  await expect(page.locator("#stopTop")).toBeEnabled();
+  expect(await bg(page, "#stopTop")).toBe("rgb(214, 54, 92)");
+  expect(await page.locator("#stopTop").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(255, 255, 255)");
+  await page.click("#stopTop");
+  await running;
+});
+
+for (const lang of ["en", "ar"]) {
+  test(`PR 3: a paused Step run — speed in the step row, Next step filled, the line on saffron and in view, its code in code type, changed values tagged (${lang})`, async ({ page }) => {
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    await page.fill("#code", VARS);
+    await setRunMode(page, "step");
+    await expect(page.locator(".stepRow #stepSpeedControl")).toBeVisible();
+    expect(await page.locator(".editor .actions #stepSpeedControl").count()).toBe(0);
+    await page.selectOption("#stepSpeed", "900");
+    const running = page.evaluate(() => run());
+    await expect(page.locator("#stepControls")).toBeVisible();
+    await page.click("#pauseBtn");
+    await page.waitForFunction(() => activeStepResolve !== null);
+    await expect(page.locator("#nextBtn")).toBeEnabled();
+    expect(await bg(page, "#nextBtn")).toBe("rgb(27, 33, 96)");
+    expect(await bg(page, "#rail .railLine.current")).toBe("rgb(245, 165, 36)");
+    const line = Number(await page.locator("#rail .railLine.current").textContent());
+    await expect(page.locator("#debugInfo code")).toHaveText(await page.evaluate((n) => lineText(n), line));
+    expect(await page.evaluate(() => E.rail.scrollTop === E.code.scrollTop), "gutter and code scroll together").toBe(true);
+    const inView = await page.evaluate(() => { const r = document.querySelector("#rail .railLine.current").getBoundingClientRect(), w = document.querySelector(".editwrap").getBoundingClientRect(); return r.top >= w.top - 1 && r.bottom <= w.bottom + 1; });
+    expect(inView, "the current line is inside the code area").toBe(true);
+    await expect(page.locator("#varsPanel")).toBeVisible();
+    for (let i = 0; i < 6 && !(await page.locator("#varsList .vChanged").count()); i++) {
+      await page.click("#nextBtn");
+      await page.waitForFunction(() => activeStepResolve !== null);
+    }
+    await expect(page.locator("#varsList .vChanged").first()).toHaveText(await t(page, "varChanged"));
+    await page.click("#stopTop");
+    await running;
+    await setRunMode(page, "step");
+    await page.selectOption("#stepSpeed", "900");
+    const again = page.evaluate(() => run());
+    await page.click("#pauseBtn");
+    await page.waitForFunction(() => activeStepResolve !== null);
+    await expect(page.locator("#varsList .vChanged")).toHaveCount(0); // a new run starts without tags
+    await page.click("#stopTop");
+    await again;
+  });
+
+  test(`PR 3: an error shows a bold lead and a pomegranate line number (${lang})`, async ({ page }) => {
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    await selectLesson(page, 12); // lesson 13, the missing colon
+    await runAndWait(page);
+    await expect(page.locator("#debugInfo strong")).toHaveText(await t(page, "friendlyTitle"));
+    expect(await bg(page, "#rail .railLine.error")).toBe("rgb(214, 54, 92)");
+  });
+}
