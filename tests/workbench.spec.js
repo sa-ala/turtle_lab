@@ -244,3 +244,57 @@ for (const lang of ["en", "ar"]) {
     await expect(tab).toHaveText(await t(page, "errorsTab"));
   });
 }
+
+// F-035: syntax colours on rows behind the textarea, aligned with the typed text.
+const tokens = (page, cls) => page.locator(`#highlightInner .tk-${cls}`).allTextContents();
+for (const lang of ["en", "ar"]) {
+  test(`F-035: keywords, builtins and numbers are coloured, and edits recolour at once (${lang})`, async ({ page }) => {
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    await selectLesson(page, 15); // lesson 16, Pentagon and Hexagon
+    expect(await tokens(page, "k")).toEqual(expect.arrayContaining(["import", "for", "in"]));
+    expect(await tokens(page, "b")).toContain("range");
+    expect(await tokens(page, "n")).toEqual(expect.arrayContaining(["5", "360", "100"]));
+    const kw = await page.locator("#highlightInner .tk-k").first().evaluate((el) => getComputedStyle(el).color);
+    expect(kw).toBe("rgb(245, 194, 107)");
+    expect(await page.locator("#code").evaluate((el) => getComputedStyle(el).color)).toBe("rgba(0, 0, 0, 0)");
+    await page.locator("#code").press("Control+End");
+    await page.keyboard.type("\n# done 'here'");
+    await expect(page.locator("#highlightInner .tk-c").last()).toHaveText("# done 'here'");
+    await page.keyboard.type("\nprint(\"hi\", 2)");
+    await expect(page.locator("#highlightInner .tk-s").last()).toHaveText('"hi"');
+    expect(await tokens(page, "b")).toContain("print");
+  });
+}
+
+const misaligned = (page) => page.evaluate(() => {
+  const ta = E.code, cs = getComputedStyle(ta), r = ta.getBoundingClientRect(), lh = parseFloat(cs.lineHeight);
+  const left = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft) - ta.scrollLeft;
+  const top = r.top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop) - ta.scrollTop;
+  const src = ta.value.split("\n"), rows = [...document.querySelectorAll("#highlightInner .codeLineHL")], bad = [];
+  if (rows.length !== src.length) return [`rows ${rows.length} vs lines ${src.length}`];
+  rows.forEach((row, i) => {
+    const b = row.getBoundingClientRect();
+    if (row.textContent !== src[i]) bad.push(`line ${i + 1} text`);
+    if (Math.abs(b.left - left) > 1 || Math.abs(b.top - (top + i * lh)) > 1) bad.push(`line ${i + 1} at ${b.left.toFixed(1)},${b.top.toFixed(1)} not ${left.toFixed(1)},${(top + i * lh).toFixed(1)}`);
+  });
+  const ruler = document.createElement("span"); ruler.textContent = "x".repeat(40); rows[0].appendChild(ruler);
+  const cw = ruler.getBoundingClientRect().width / 40; ruler.remove();
+  const ctx = document.createElement("canvas").getContext("2d"); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  if (Math.abs(ctx.measureText("x".repeat(40)).width / 40 - cw) > 0.05) bad.push("character width differs");
+  return bad;
+});
+for (const [w, h] of [[1440, 900], [390, 844]]) {
+  test(`F-035: every lesson starter's coloured rows sit exactly under the typed text, scrolled too (${w} px)`, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: w, height: h });
+    await openApp(page);
+    const n = await page.evaluate(() => lessons.length);
+    for (let i = 0; i < n; i++) {
+      await page.evaluate((i) => { E.lessonSelect.value = String(i); E.lessonSelect.onchange(); }, i);
+      expect(await misaligned(page), `lesson ${i + 1}`).toEqual([]);
+    }
+    await page.fill("#code", Array.from({ length: 60 }, (_, i) => `x${i} = ${i}  # ${"long comment ".repeat(8)}`).join("\n"));
+    await page.locator("#code").evaluate((el) => { el.scrollTop = 400; el.scrollLeft = 120; el.dispatchEvent(new Event("scroll")); });
+    expect(await misaligned(page), "scrolled down and right").toEqual([]);
+  });
+}
