@@ -109,9 +109,9 @@ for (const lang of ["en", "ar"]) {
     if (lang === "ar") await page.selectOption("#langSelect", "ar");
     await selectLesson(page, 12); // missing colon
     await runAndWait(page);
-    const text = await page.evaluate(() => T("errorLine")(5, T("friendlySyntax")));
+    const text = await page.evaluate(() => T("errorLine")(5, T("friendlyColon")).replace(/`/g, "")); // GAP-48: a missing colon has its own message; `:` renders as code
     await expect(page.locator("#debugInfo")).toHaveText(text);
-    expect(text).toContain(await t(page, "friendlySyntax"));
+    expect(text).toContain((await t(page, "friendlyColon")).replace(/`/g, ""));
   });
 
   test(`GAP-29: zoom reset button is labelled Reset, not a second percentage (${lang})`, async ({ page }) => {
@@ -255,7 +255,8 @@ test("GAP-38: the colon in the Arabic syntax message is isolated as left-to-righ
   await openApp(page, "/app.html#lang=ar");
   await page.fill("#code", "import turtle\nt = turtle.Turtle()\nfor i in range(4)\n    t.forward(50)\n");
   await runAndWait(page);
-  await expect(page.locator("#debugInfo")).toContainText("\u2066`:`\u2069");
+  await expect(page.locator("#debugInfo")).toContainText("\u2066:\u2069"); // GAP-48: the backticks became a <code> element inside the isolate
+  await expect(page.locator("#debugInfo code")).toHaveText(":");
 });
 
 // GAP-39: card titles rendered larger than panel headings, and several colours and sizes were off the DESIGN.md scale.
@@ -376,4 +377,63 @@ test("GAP-46: gutter highlight and small text use the design tokens", async ({ p
   expect(v).toEqual({ sub: "13px", vars: "13px" }); // F-033 type scale
   const css = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).map((r) => r.cssText).join("\n"));
   expect(css).not.toContain("rgba(34, 197, 94, 0.16)");
+});
+
+// GAP-47: Stop is not an error, and the drawing stays.
+const inked = (page) => page.evaluate(() => [...document.querySelectorAll("#target canvas")].reduce((n, c) => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; }, 0));
+for (const mode of ["normal", "step"]) {
+  test(`GAP-47: Stop keeps the drawing and shows a calm message, not an error (${mode})`, async ({ page }) => {
+    await openApp(page);
+    await page.fill("#code", "import turtle\nt = turtle.Turtle()\nt.speed(1)\nfor i in range(200):\n    t.forward(40)\n    t.right(37)\n");
+    await setRunMode(page, mode);
+    if (mode === "step") await page.selectOption("#stepSpeed", "200");
+    const running = page.evaluate(() => run());
+    await expect.poll(() => inked(page)).toBeGreaterThan(0);
+    await page.waitForTimeout(600);
+    await page.click("#stopTop");
+    await running;
+    const kept = await inked(page);
+    expect(kept).toBeGreaterThan(0);
+    await page.waitForTimeout(600); // the old delayed clear ran at 150 ms
+    expect(await inked(page), "the drawing is neither cleared nor still growing").toBe(kept);
+    await expect(page.locator("#debugInfo")).toHaveText(await t(page, "stopped"));
+    await expect(page.locator("#debugInfo")).not.toHaveClass(/\berror\b/);
+    await expect(page.locator('.runTabs [data-run-tab="output"]')).toHaveClass(/\bactive\b/);
+    await expect(page.locator("#err")).toHaveText(await t(page, "noErrors"));
+  });
+}
+
+// GAP-48: error copy says what is wrong, shows `code` as code, and the Arabic topic has no stray colon.
+for (const lang of ["en", "ar"]) {
+  test(`GAP-48: a missing colon gets its own message with the colon as code (${lang})`, async ({ page }) => {
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    await selectLesson(page, 12);
+    await runAndWait(page);
+    for (const sel of ["#debugInfo", "#err p"]) {
+      await expect(page.locator(`${sel} code`)).toHaveText(":");
+      expect(await page.locator(sel).textContent()).not.toContain("`");
+    }
+    await expect(page.locator("#lessonConcept")).not.toHaveText(/:\s*$/);
+    await page.fill("#code", "import turtle\nt = turtle.Turtle(\nt.forward(10)\n");
+    await runAndWait(page);
+    expect(await page.locator("#debugInfo").textContent()).not.toContain("`");
+  });
+}
+
+// GAP-49: the tour rings each step's area and ends at the top with Run focused.
+test("GAP-49: the welcome tour rings its target and ends with Run focused at the top", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("tl.buddy.v1", JSON.stringify({ toured: false, quiet: true })));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openApp(page);
+  const next = page.locator('#buddyActions [data-tour="next"]');
+  await expect(next).toBeVisible();
+  await expect(page.locator(".tourTarget")).toHaveCount(0); // step 1 has no target
+  await next.click();
+  await expect(page.locator("#lessonCard.tourTarget")).toHaveCount(1);
+  for (let i = 1; i < 7; i++) await next.click();
+  await expect(page.locator(".tourTarget")).toHaveCount(0); // the last step talks about everything
+  await next.click(); // Done
+  await expect(page.locator(".tourTarget")).toHaveCount(0);
+  await expect(page.locator("#runBtn")).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
 });

@@ -10,7 +10,7 @@ approved roadmap or a guarantee of browser compatibility.
 | Attribute | Baseline |
 | --- | --- |
 | Review date | 2026-12-01 |
-| Source revision | `25cfc49` (F-033 PR 2) plus F-033 PR 3 (Girih workbench states: error, Step and completion) |
+| Source revision | `a27e165` (F-033 done, DESIGN.md compacted) plus GAP-47 to GAP-49 (Stop keeps the drawing, error copy, tour target and ending) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -186,6 +186,8 @@ features.
    challenge done, learning tabs, "click me to change my look". The tour is
    non-modal; Back / Next / Skip tour, ✕ and Esc (with focus in the bubble or on
    the robot) work, and finishing, skipping or closing saves `toured: true`.
+   The area a step talks about has a saffron ring (`.tourTarget`, GAP-49), and
+   when the tour ends from the bubble the page returns to the top with Run focused.
    During the tour the robot can't be dragged and clicking it focuses Next.
    Replay tour in the robot menu restarts it. With storage blocked, the tour
    shows on every visit.
@@ -286,9 +288,11 @@ with a friendly explanation and expandable technical details.
 Stop is a cooperative stop request, not worker/process termination. It
 invalidates the run token, requests tight Skulpt limits, clears the step timer
 and rejects any pending step suspension (so the stopped `run()` call always
-settles), resets button states, displays stopped guidance, switches to Errors,
-and schedules drawing-target clearing after 150 ms. That delayed clear is
-skipped if a newer run has started in the meantime (F-005).
+settles) and resets button states. Stop is not an error (GAP-47): the banner
+turns neutral with "Stopped. Your drawing stays as it is; press Run to start
+again.", Errors returns to its placeholder, the results stay on Output, and
+the drawing and Turtle panel keep what was drawn (they no longer clear 150 ms
+later). The next run starts on clean paper as usual.
 
 On phones (860 px and below) a run never scrolls the page: since F-033 PR 2 the drawing sits under the code and the Run row, with the turtle's start on the first screen at 390 × 844, so F-026's jump to the drawing and its Back to code button were removed.
 
@@ -684,8 +688,8 @@ built with DOM text nodes; swatches use `style.backgroundColor`, so an
 invalid color string is ignored. `renderTurtles()` runs at every Step-mode
 step (state before the highlighted line) and when the current run ends
 (success or error); while the panel is closed it only marks the state as
-live and renders when the panel is opened. `resetCanvas()` clears it, so a new run, Stop, Clear and
-lesson changes never show a previous run's turtle. Turtles used only through
+live and renders when the panel is opened. `resetCanvas()` clears it, so a new run, Clear and
+lesson changes never show a previous run's turtle; after Stop it keeps the stopped run's last state, like the drawing (GAP-47). Turtles used only through
 module functions (`turtle.forward()`) are not listed.
 
 There are no breakpoints, call-stack viewer, or local-variable inspection.
@@ -727,7 +731,8 @@ error text. A resolved line receives pomegranate styling (the gutter number on a
 
 | Match, in evaluation order | Guidance category |
 | --- | --- |
-| `expected ':'` or `invalid syntax` | Syntax / missing colon |
+| `expected ':'` | Missing colon (`friendlyColon`, GAP-48) |
+| `invalid syntax` | Python could not read a line: look for a missing colon, bracket or quotation mark (`friendlySyntax`) |
 | `indent` | Indentation |
 | `attributeerror` | Unknown turtle command |
 | `nameerror` | Unknown name / variable / missing quotes |
@@ -742,7 +747,7 @@ reports both a missing colon and a missing indent as `SyntaxError: bad input
 on line N`. For that error `badInputHint()` inspects the reported line and the
 previous non-blank line: a block header (`for`, `while`, `if`, `elif`, `else`,
 `def`, `class`, `try`, `except`, `finally`, `with`) without a trailing colon
-gives the colon guidance, and a line not indented past a preceding line that
+gives the colon guidance (`friendlyColon`), and a line not indented past a preceding line that
 ends with a colon gives the indentation guidance (GAP-25, fixed by F-006).
 
 ### 7.5 Answering input() (F-023)
@@ -1272,6 +1277,9 @@ filing or implementing a fix.
 | GAP-43 | **Fixed.** "No errors. The turtle understood your code!" sat on the error-pink Errors panel | The panel is neutral (Pill Wash) and berry only when it holds an error (`.err:has(h3)` for a friendly error, `:has(button)` for Python failing to load). `tests/fixes.spec.js` |
 | GAP-44 | **Fixed.** The paused banner read "Paused before line N … Python is reading this instruction", which contradicts itself; the Ctrl+Enter hint showed on touch screens | "Paused. Line N runs next: …" (`pausedLine`); the hint is hidden under `(hover: none) and (pointer: coarse)`. `tests/fixes.spec.js` |
 | GAP-45 | **Fixed.** The collapsed lesson rail (861-1180 px) was a bare 📚 | The button shows 📚 with a small visible "Lessons" / "الدروس" (`lessonsWord`). `tests/fixes.spec.js` |
+| GAP-47 | **Fixed.** Stop was shown as an error (pomegranate banner, Errors tab, "try a smaller loop") and erased the drawing 150 ms later | Stop is neutral, stays on Output and keeps the drawing; covered by `tests/fixes.spec.js` (Normal and Step) |
+| GAP-48 | **Fixed.** Error copy hedged ("expected a colon or found syntax it could not read") and showed literal backticks, in both languages; lesson 13's Arabic topic ended in a stray colon | A missing colon has its own message (`friendlyColon`); `code` spans render as `<code>` in the banner and the Errors tab and are not read out; the topic says "missing colon"; covered by `tests/fixes.spec.js` |
+| GAP-49 | **Fixed.** The welcome tour highlighted nothing and ended scrolled down with focus on the page | Each step rings its area; ending from the bubble returns to the top with Run focused; covered by `tests/fixes.spec.js` |
 | GAP-46 | **Fixed.** Drift left after GAP-39: a generic green (`rgba(34,197,94,.16)`) on the current gutter line, `.sub` at .92rem and the Variables list at .9rem | Turtle Green at 22%, and both at the .86rem label size. `tests/fixes.spec.js` |
 | GAP-41 | **Fixed.** A new lesson opened with the previous lesson's drawing on the paper (no start arrow) and its Output and Errors; F-027's Next made lesson changes frequent, so the leftover read as a broken starter | A lesson change (dropdown, sidebar, Next, Gallery chip, deep link) clears the drawing, Output, Errors and status (`lessonFresh()`); a language switch keeps them. `tests/fixes.spec.js` |
 | GAP-39 | **Fixed.** Design-token drift found by the detector: card titles (`.box h3`) at the browser's 18.7 px, larger than panel headings; off-palette colours (start arrow `#10b981`, Step blue `#2775d1`, earned badge `#06d6a0`, new-output dot `#e11d48`, status text `#23435e`, warn text `#3b2a00`); near-duplicate sizes (.9, .92, .95, 1.15rem) and 10 px field radii; a lone last word on phones | Fixed where each value is declared: Turtle Green, Lab Violet and Navy Ink for the colours; 1rem titles and status, a 1.05rem dialog heading, a .86rem footer; the 14 px field radius for the name and answer fields. An appended rule sets `.box h3` to 1rem and `text-wrap: pretty` on paragraphs and list items. The disabled Stop greys stay (documented in DESIGN.md). `tests/fixes.spec.js` |

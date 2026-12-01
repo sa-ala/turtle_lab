@@ -139,7 +139,7 @@ test("AC7: several turtles are listed by name; no turtle shows the empty message
   await expect(page.locator("#turtleList")).toContainText(await page.evaluate(() => T("turtleMore")(2)));
 });
 
-test("AC8: a new run or Stop never shows the previous run's turtle", async ({ page }) => {
+test("AC8: a new run never shows the previous run's turtle; Stop keeps the stopped run's (GAP-47)", async ({ page }) => {
   await openApp(page);
   await page.click("#turtleTitle");
   await page.fill("#code", "import turtle\nold = turtle.Turtle()\nold.goto(30, 30)\n");
@@ -154,6 +154,6 @@ test("AC8: a new run or Stop never shows the previous run's turtle", async ({ pa
   await page.waitForFunction(() => highlightLineNo >= 3);
   expect((await panel(page)).map(([n]) => n)).toEqual(["z"]);
   await page.click("#stopTop");
-  await expect(page.locator("#turtleNone")).toBeVisible();
-  expect(await panel(page)).toEqual([]);
+  await page.waitForTimeout(400); // the old delayed clear ran at 150 ms
+  expect((await panel(page)).map(([n]) => n)).toEqual(["z"]);
 });

@@ -119,7 +119,7 @@ test("screen readers hear run start, success, error and stop", async ({ page }) 
   await selectLesson(page, 12);
   await runAndWait(page);
   await expect(page.locator("#stepState")).toContainText(await t(page, "friendlyTitle"));
-  await expect(page.locator("#stepState")).toContainText(await t(page, "friendlySyntax"));
+  await expect(page.locator("#stepState")).toContainText((await t(page, "friendlyColon")).replace(/`/g, "")); // GAP-48: backticks are not read out
 
   await selectLesson(page, 33);
   await page.evaluate(() => { run(); });
