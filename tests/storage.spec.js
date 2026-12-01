@@ -1,5 +1,5 @@
 // Safe storage layer (ROADMAP F-004, SPEC.md §9).
-import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded, menuClick } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded, menuClick, setRunMode, openLearnTab } from "./fixtures.js";
 
 const reopen = async (page) => {
   await page.reload();
@@ -38,7 +38,7 @@ for (const [name, block] of [
     // Further failing writes (edit, lesson change, completion, preferences) do not repeat the warning.
     await page.fill("#code", "import turtle\nt = turtle.Turtle()\nt.forward(50)\n");
     await selectLesson(page, 3);
-    await page.click('.learn .tab[data-tab="challenge"]');
+    await openLearnTab(page, "challenge");
     await page.click("#done");
     await expect(page.locator("#starText")).toHaveText("1 ⭐");
     await page.click("#zoomIn");
@@ -137,14 +137,13 @@ test("valid preferences, progress and draft still persist across reload", async 
   await selectLesson(page, 5);
   const code = (await page.inputValue("#code")) + "\n# kept\n";
   await page.fill("#code", code);
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", "900");
   await page.click("#zoomIn");
   await page.click("#zoomIn");
   await menuClick(page, "#coordToggle");
   await page.click("#hc");
-  await page.click("#toggleLessons");
-  await page.click('.learn .tab[data-tab="challenge"]');
+  await openLearnTab(page, "challenge");
   await page.click("#done");
   await page.selectOption("#langSelect", "ar");
 
@@ -156,7 +155,6 @@ test("valid preferences, progress and draft still persist across reload", async 
   await expect(page.locator("#zoomLabel")).toHaveText("120%");
   await expect(page.locator("#coordToggle")).toHaveAttribute("aria-checked", "true");
   await expect(page.locator("body")).toHaveClass(/\bhc\b/);
-  await expect(page.locator("body")).toHaveClass(/\blessons-collapsed\b/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("#starText")).toHaveText("1 ⭐");
   await expect(page.locator("#saveStatus")).toHaveText(await t(page, "saved"));

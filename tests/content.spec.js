@@ -2,7 +2,7 @@
 // deliberately broken debugging lessons (indexes 12 and 13, AGENTS.md rule 8),
 // which are covered in app.spec.js.
 import { readFileSync } from "node:fs";
-import { test, openApp, runAndWait, selectLesson, expectRunSucceeded, finishInteractive } from "./fixtures.js";
+import { test, openApp, runAndWait, selectLesson, expectRunSucceeded, finishInteractive, pickExample } from "./fixtures.js";
 
 // Read the content arrays from app.html at collection time so each item becomes its own test.
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8");
@@ -25,7 +25,7 @@ test.describe("examples run", () => {
   examples.forEach((example, i) => {
     test(`example ${i + 1}: ${example.name}`, async ({ page }) => {
       await openApp(page);
-      await page.selectOption("#examples", String(i));
+      await pickExample(page, String(i));
       await test.expect(page.locator("#code")).toHaveValue(example.code);
       await runAndWait(page);
       await expectRunSucceeded(page);

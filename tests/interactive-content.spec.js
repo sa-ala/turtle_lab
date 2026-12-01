@@ -1,5 +1,5 @@
 // Level 13 "Make it interactive" lessons, the Game Maker badge and the interactive Gallery pieces (ROADMAP F-023 PR 3).
-import { test, expect, openApp, t, selectLesson, finishInteractive } from "./fixtures.js";
+import { test, expect, openApp, t, selectLesson, finishInteractive, setRunMode, openLearnTab } from "./fixtures.js";
 
 const LEVEL13 = ["l48-ask-and-draw", "l49-drive-with-arrow-keys", "l50-click-to-draw", "l51-catch-the-dot"];
 const index = (page, id) => page.evaluate((i) => lessons.findIndex((l) => l.id === i), id);
@@ -19,7 +19,7 @@ for (const mode of ["normal", "step"]) {
   test.describe(`${mode} mode`, () => {
     test.beforeEach(async ({ page }) => {
       await openApp(page);
-      await page.selectOption("#runMode", mode);
+      await setRunMode(page, mode);
       if (mode === "step") await page.selectOption("#stepSpeed", "200");
     });
 
@@ -70,9 +70,9 @@ for (const mode of ["normal", "step"]) {
 test("finishing a Level 13 lesson earns the Game Maker badge", async ({ page }) => {
   await openApp(page);
   await selectLesson(page, await index(page, "l50-click-to-draw"));
-  await page.click('.learn .tab[data-tab="challenge"]');
+  await openLearnTab(page, "challenge");
   await page.click("#done");
-  await page.click('.learn .tab[data-tab="badges"]');
+  await openLearnTab(page, "badges");
   const badge = page.locator("#badgeGrid .badge").nth(6);
   await expect(badge).toHaveClass(/earned/);
   await expect(badge).toContainText(await page.evaluate(() => T("badges")[6]));
@@ -83,7 +83,7 @@ test("finishing a Level 13 lesson earns the Game Maker badge", async ({ page }) 
 for (const id of ["g-sketch-pad", "g-firefly-night"]) {
   test(`Gallery ${id} runs in Step mode and listens`, async ({ page }) => {
     await openApp(page);
-    await page.selectOption("#runMode", "step");
+    await setRunMode(page, "step");
     await page.selectOption("#stepSpeed", "200");
     await page.evaluate((g) => { E.code.value = gallery.find((p) => p.id === g).code; }, id);
     test.slow(); // a few hundred stepped lines

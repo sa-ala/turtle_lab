@@ -14,7 +14,7 @@ import { LIBS, LIB_DIR } from "../tools/build-offline.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const ORIGIN = "http://turtle.test";
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".txt": "text/plain; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".txt": "text/plain; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const CDN = new Map(LIBS.map((l) => [l.url, resolve(ROOT, LIB_DIR, l.file)]));
 
 async function fulfillFile(route, file, headers = {}) {
@@ -64,25 +64,43 @@ export async function openApp(page, path = "/app.html") {
 }
 
 // F-025: Copy code and Export .py live in the More menu; XY, Pointer and Save PNG in the Tools menu. Open the right menu, then click the item.
-const MENU_OF = { "#copyBtn": "#moreBtn", "#pyBtn": "#moreBtn", "#coordToggle": "#toolsBtn", "#pointerToggle": "#toolsBtn", "#pngBtn": "#toolsBtn" };
+const MENU_OF = { "#copyBtn": "#moreBtn", "#pyBtn": "#moreBtn", "#resetBtn": "#moreBtn", "#coordToggle": "#toolsBtn", "#pointerToggle": "#toolsBtn", "#pngBtn": "#toolsBtn" };
 export async function menuClick(page, sel) {
   if (!(await page.locator(sel).isVisible())) await page.click(MENU_OF[sel]);
   await page.click(sel);
 }
 
-// F-030: Teacher & Parent and My Projects open from the Learning Area More menu; other tabs are in the row.
+// F-033: the Learning Area's tabs live in side panels opened from the rail (Lessons: This lesson, Challenge, All lessons;
+// Gallery; Projects; Help: Syntax help, Teacher & Parent; Badges). Open the tab's panel, then click the tab when the panel has a row.
+const PANEL_OF = { lesson: "#navLessons", challenge: "#navLessons", allLessonsPanel: "#navLessons", gallery: "#navGallery", projects: "#navProjects", syntax: "#navHelp", teacher: "#navHelp", badges: "#navBadges" };
 export async function openLearnTab(page, id) {
   const tab = page.locator(`.learn .tab[data-tab="${id}"]`);
+  if (!(await tab.isVisible())) {
+    if ((await page.locator(PANEL_OF[id]).getAttribute("aria-expanded")) !== "true" || !(await page.locator(`#${id}`).isVisible())) await page.click(PANEL_OF[id]);
+  }
   if (await tab.isVisible()) await tab.click();
-  else { await openLearnMore(page); await page.click(`#learnMoreMenu [data-open-tab="${id}"]`); }
+  await expect(page.locator(`#${id}`)).toBeVisible();
 }
-// Scrolling closes the menus (F-025), so bring the button on screen and let the scroll settle before opening it.
-export async function openLearnMore(page) {
-  await page.locator("#learnMoreBtn").evaluate(async (el) => {
-    el.scrollIntoView({ block: "center", behavior: "instant" });
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  });
-  await page.click("#learnMoreBtn");
+// F-033: the lesson list is in the Lessons panel's All lessons tab; open it and the lesson's level, then click the lesson.
+export async function showLessonList(page) {
+  await openLearnTab(page, "allLessonsPanel");
+}
+export async function clickLesson(page, i) {
+  await showLessonList(page);
+  const b = page.locator(`#lessonList .lesson[data-i="${i}"]`);
+  if (!(await b.isVisible())) await b.locator("xpath=ancestor::div[contains(@class,'levelGroup')]").locator(".level").click();
+  await b.click();
+}
+// F-033: the example picker sits in the Projects panel.
+export async function pickExample(page, value) {
+  if (!(await page.locator("#examples").isVisible())) await openLearnTab(page, "projects");
+  await page.selectOption("#examples", value);
+}
+export const closePanel = (page) => page.click("#panelClose");
+// F-033: Run Mode is a Normal / Step by step switch over the hidden #runMode value.
+export async function setRunMode(page, mode) {
+  await page.click(mode === "step" ? "#modeStep" : "#modeNormal");
+  await expect(page.locator("#runMode")).toHaveValue(mode);
 }
 
 // Run the editor code through the app's own run() (what both Run buttons call) and wait for it to settle.

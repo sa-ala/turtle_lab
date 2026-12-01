@@ -1,0 +1,146 @@
+// F-033: the Girih workbench. Frame (header and rail), side panels, lesson bar with girih rosettes, the workbench filling
+// the window, the run-mode switch, and same-origin fonts. docs/specs/F-033-girih-workbench.md.
+import { test, expect, openApp, t, runAndWait, selectLesson, setRunMode } from "./fixtures.js";
+
+const box = (page, sel) => page.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height }; });
+
+for (const lang of ["en", "ar"]) {
+  for (const [w, h] of [[1440, 900], [1280, 800], [1024, 768]]) {
+    test(`AC1: the frame, lesson bar, whole code board and drawing fit the window at ${w}x${h} (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+      for (const sel of [".appBar", "#navRail", ".lessonBar", "#lessonCard", "#runBtn", ".editwrap", ".editorResults", "#stage"]) {
+        const r = await box(page, sel);
+        expect(r.top, sel).toBeGreaterThanOrEqual(0);
+        expect(r.bottom, sel).toBeLessThanOrEqual(h + 0.5);
+        expect(r.width, sel).toBeGreaterThan(0);
+      }
+      // the graph paper fills its pane: the stage reaches the pane's sides
+      const pane = await box(page, ".canvas"), stage = await box(page, "#stage");
+      expect(Math.abs(stage.left - pane.left)).toBeLessThan(3);
+      expect(Math.abs(stage.right - pane.right)).toBeLessThan(3);
+      // the rail is on the start side: left in English, right in Arabic
+      const rail = await box(page, "#navRail");
+      if (lang === "ar") expect(rail.right).toBeGreaterThan(w - 2); else expect(rail.left).toBeLessThan(2);
+      // code beside drawing, code first in reading order
+      const code = await box(page, ".editor");
+      if (lang === "ar") expect(code.left).toBeGreaterThan(pane.left); else expect(code.left).toBeLessThan(pane.left);
+    });
+  }
+
+  test(`AC2: each rail button opens its panel, and Esc, close, a second press or the dimmed area close it (${lang})`, async ({ page }) => {
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    const panels = [["#navLessons", "navLessons", ["lesson", "challenge", "allLessonsPanel"]], ["#navGallery", "navGallery", ["gallery"]], ["#navProjects", "navProjects", ["projects"]], ["#navHelp", "navHelp", ["syntax", "teacher"]], ["#navBadges", "navBadges", ["badges"]]];
+    for (const [btn, key, tabs] of panels) {
+      await expect(page.locator(btn)).toHaveAccessibleName(await t(page, key));
+      await page.click(btn);
+      await expect(page.locator("#sidePanel")).toBeVisible();
+      await expect(page.locator(btn)).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator("#panelTitle")).toHaveText(await t(page, key));
+      await expect(page.locator("#panelTitle")).toBeFocused();
+      await expect(page.locator(".learn .tab:visible")).toHaveCount(tabs.length > 1 ? tabs.length : 0);
+      await expect(page.locator(`#${tabs[0]}`)).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#sidePanel")).toBeHidden();
+      await expect(page.locator(btn)).toHaveAttribute("aria-expanded", "false");
+      await expect(page.locator(btn)).toBeFocused();
+    }
+    await page.click("#navHelp");
+    await page.click("#panelClose");
+    await expect(page.locator("#sidePanel")).toBeHidden();
+    await expect(page.locator("#navHelp")).toBeFocused();
+    await page.click("#navHelp");
+    await page.click("#navHelp"); // a second press closes it
+    await expect(page.locator("#sidePanel")).toBeHidden();
+    await page.click("#navBadges");
+    const scrim = await box(page, "#panelScrim"), panel = await box(page, "#sidePanel");
+    const x = lang === "ar" ? scrim.left + 20 : scrim.right - 20;
+    expect(lang === "ar" ? x < panel.left : x > panel.right).toBe(true);
+    await page.mouse.click(x, scrim.top + 200);
+    await expect(page.locator("#sidePanel")).toBeHidden();
+  });
+
+  test(`AC4: rosettes have one petal per lesson and follow progress, reload and reset (${lang})`, async ({ page }) => {
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    const levels = await page.evaluate(() => [...new Set(lessons.map((l) => l.level))].length);
+    await expect(page.locator("#rosettes svg")).toHaveCount(levels);
+    await expect(page.locator("#rosettes svg.cur")).toHaveCount(1);
+    const petals = await page.evaluate(() => [...document.querySelectorAll("#rosettes path")].reduce((n, p) => n + ((p.getAttribute("d") || "").match(/M/g) || []).length, 0));
+    expect(petals).toBe(await page.evaluate(() => lessons.length));
+    await expect(page.locator("#rosettes")).toHaveAttribute("role", "img");
+    await expect(page.locator("#rosettes")).toHaveAttribute("aria-label", await page.evaluate(() => T("rosettes")(0, lessons.length, 1, 0, lessons.filter((l) => l.level === lessons[0].level).length)));
+    await page.click("#lessonCardDone");
+    // a lesson finished in this page view is a saffron petal in the current rosette
+    await expect.poll(() => page.evaluate(() => document.querySelector("#rosettes .cur .rFresh").getAttribute("d").length)).toBeGreaterThan(0);
+    await expect(page.locator("#lessonCount")).toHaveText(`1 / ${await page.evaluate(() => lessons.length)}`);
+    await page.reload();
+    await page.waitForFunction(() => typeof pyState !== "undefined" && pyState === "ready");
+    expect(await page.evaluate(() => document.querySelector("#rosettes .cur .rFresh").getAttribute("d"))).toBe("");
+    expect(await page.evaluate(() => (document.querySelector("#rosettes .cur .rDone").getAttribute("d").match(/M/g) || []).length)).toBe(1);
+    page.once("dialog", (d) => d.accept());
+    await page.evaluate(() => resetProgress());
+    await expect(page.locator("#lessonCount")).toHaveText(`0 / ${await page.evaluate(() => lessons.length)}`);
+  });
+}
+
+test("AC3: previous and next lesson buttons move one lesson and stop at the ends", async ({ page }) => {
+  await openApp(page);
+  await expect(page.locator("#prevLesson")).toBeDisabled();
+  await page.click("#nextLessonBtn");
+  await expect(page.locator("#lessonSelect")).toHaveValue("1");
+  await page.click("#prevLesson");
+  await expect(page.locator("#lessonSelect")).toHaveValue("0");
+  const last = await page.evaluate(() => lessons.length - 1);
+  await selectLesson(page, last);
+  await expect(page.locator("#nextLessonBtn")).toBeDisabled();
+});
+
+test("AC3: choosing a lesson in the panel closes it and returns to the code", async ({ page }) => {
+  await openApp(page);
+  await page.click("#navLessons");
+  await page.click('.learn .tab[data-tab="allLessonsPanel"]');
+  await page.locator("#lessonList .levelGroup").nth(1).locator(".level").click();
+  await page.locator('#lessonList .lesson[data-i="4"]').click();
+  await expect(page.locator("#sidePanel")).toBeHidden();
+  await expect(page.locator("#lessonSelect")).toHaveValue("4");
+  await expect(page.locator("#code")).toBeFocused();
+});
+
+test("AC3: the run-mode switch is a radio group that drives Step mode", async ({ page }) => {
+  await openApp(page);
+  await expect(page.locator("#modeSwitch")).toHaveAttribute("role", "radiogroup");
+  await expect(page.locator("#modeNormal")).toHaveAttribute("aria-checked", "true");
+  await page.focus("#modeNormal");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#modeStep")).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("#modeStep")).toBeFocused();
+  await expect(page.locator("#runMode")).toHaveValue("step");
+  await expect(page.locator("#stepSpeedControl")).toBeVisible();
+  await setRunMode(page, "normal");
+  await expect(page.locator("#stepSpeedControl")).toBeHidden();
+});
+
+test("AC5: Run is turquoise with ink text; the frame is deep indigo", async ({ page }) => {
+  await openApp(page);
+  const css = await page.evaluate(() => ({ run: getComputedStyle(runBtn).backgroundColor, ink: getComputedStyle(runBtn).color, bar: getComputedStyle(document.querySelector(".appBar")).backgroundColor, rail: getComputedStyle(navRail).backgroundColor }));
+  expect(css).toEqual({ run: "rgb(20, 184, 166)", ink: "rgb(7, 10, 31)", bar: "rgb(27, 33, 96)", rail: "rgb(27, 33, 96)" });
+});
+
+test("AC7: the interface and code fonts load from the site itself", async ({ page }) => {
+  const fonts = [];
+  page.on("request", (r) => { if (/\.woff2$/.test(r.url())) fonts.push(new URL(r.url()).pathname); });
+  await openApp(page);
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"Readex Pro"/);
+  expect(await page.evaluate(() => getComputedStyle(E.code).fontFamily)).toMatch(/^"JetBrains Mono"/);
+  expect(fonts.every((p) => p.startsWith("/assets/fonts/"))).toBe(true);
+  expect(fonts.length).toBeGreaterThan(0);
+});
+
+test("AC8: Robo rests in the rail, above High contrast", async ({ page }) => {
+  await openApp(page);
+  const dock = await box(page, "#buddyDock"), rail = await box(page, "#navRail"), hc = await box(page, "#hc");
+  expect(dock.left).toBeGreaterThanOrEqual(rail.left - 1);
+  expect(dock.right).toBeLessThanOrEqual(rail.right + 1);
+  expect(dock.bottom).toBeLessThanOrEqual(hc.top + 1);
+});

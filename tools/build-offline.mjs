@@ -3,7 +3,8 @@
 //   node tools/build-offline.mjs
 // app.html loads Skulpt from assets/libs/ first (CDN only as a fallback), so offline/ mirrors that layout:
 // offline/app.html is app.html plus a banner, offline/assets/libs/ is a copy of assets/libs/, and offline/assets/gallery/
-// is a copy of the Gallery thumbnails in assets/gallery/ (F-021; regenerate those with tools/gallery-thumbs.mjs).
+// is a copy of the Gallery thumbnails in assets/gallery/ (F-021; regenerate those with tools/gallery-thumbs.mjs), and
+// offline/assets/fonts/ is a copy of the self-hosted interface and code fonts in assets/fonts/ (F-033).
 // Vendored libraries are downloaded into assets/libs/ only when missing, and are always verified against the SHA-256 below.
 // To upgrade Skulpt: update SKULPT_FILES in app.html (cdn URL + sri) AND the url/sha256 entries here,
 // delete assets/libs/*.js, rerun this script, then run node tools/check.mjs and npm test.
@@ -13,6 +14,15 @@ import { pathToFileURL } from "node:url";
 
 export const OUT_DIR = "offline", LIB_DIR = "assets/libs", OUT_LIB_DIR = "offline/assets/libs";
 export const GALLERY_DIR = "assets/gallery", OUT_GALLERY_DIR = "offline/assets/gallery";
+export const FONT_DIR = "assets/fonts", OUT_FONT_DIR = "offline/assets/fonts";
+// F-033: self-hosted fonts (SIL OFL 1.1, licences beside them). Variable WOFF2 subsets from Google Fonts, pinned here.
+export const FONTS = [
+  { file: "readex-pro-latin.woff2", sha256: "7074eeb987a25349069ed5c784e204904b928f4c878e9c3c88d636c01081ae52" },
+  { file: "readex-pro-arabic.woff2", sha256: "b5815b71c48e513b5e65eb281dd53e5d6a556d6dac511a5d2cd00d628850d5c4" },
+  { file: "jetbrains-mono-latin.woff2", sha256: "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be" },
+  { file: "OFL-readex-pro.txt" },
+  { file: "OFL-jetbrains-mono.txt" },
+];
 export const galleryFiles = (dir) => existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".jpg")).sort() : [];
 export const LIBS = [
   { file: "skulpt.min.js", url: "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js", sha256: "1a319d8eedf314dba5af2444313e3cf2ac072a335df0f5100277e8f49b64eae9" },
@@ -53,6 +63,12 @@ async function main() {
   mkdirSync(OUT_GALLERY_DIR, { recursive: true });
   for (const f of galleryFiles(OUT_GALLERY_DIR)) if (!existsSync(`${GALLERY_DIR}/${f}`)) rmSync(`${OUT_GALLERY_DIR}/${f}`);
   for (const f of galleryFiles(GALLERY_DIR)) writeFileSync(`${OUT_GALLERY_DIR}/${f}`, readFileSync(`${GALLERY_DIR}/${f}`));
+  mkdirSync(OUT_FONT_DIR, { recursive: true });
+  for (const { file, sha256: want } of FONTS) {
+    const buf = readFileSync(`${FONT_DIR}/${file}`);
+    if (want && sha256(buf) !== want) throw new Error(`${FONT_DIR}/${file}: SHA-256 mismatch`);
+    writeFileSync(`${OUT_FONT_DIR}/${file}`, buf);
+  }
   writeFileSync(`${OUT_DIR}/app.html`, offlineHtml(readFileSync("app.html", "utf8")));
   console.log(`OK: ${OUT_DIR}/ regenerated; libraries verified.`);
 }

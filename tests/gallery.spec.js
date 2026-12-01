@@ -1,10 +1,10 @@
 // Gallery of curated pieces (ROADMAP F-021, docs/specs/F-021-gallery.md).
-import { test, expect, openApp, t, expectRunSucceeded } from "./fixtures.js";
+import { test, expect, openApp, t, expectRunSucceeded, setRunMode, openLearnTab } from "./fixtures.js";
 
 const PIECES = 12;
 const LISTENS = new Set(["g-sketch-pad", "g-firefly-night"]); // F-023: keep listening until Stop
 
-const openTab = (page) => page.click('.learn .tab[data-tab="gallery"]');
+const openTab = (page) => openLearnTab(page, "gallery");
 const piece = (page, i) => page.evaluate((n) => ({ ...gallery[n], ar: GALLERY_AR[n] }), i);
 const isIdle = (page) => page.evaluate(() => activeRun === null);
 
@@ -24,10 +24,10 @@ for (let i = 0; i < PIECES; i++) {
   });
 }
 
-test("AC1, AC2: the Gallery tab sits after Challenges and every card is complete in English and Arabic", async ({ page }) => {
+test("AC1, AC2: Gallery sits after Lessons in the rail and every card is complete in English and Arabic", async ({ page }) => {
   await openApp(page);
-  const tabs = await page.locator(".learn .tab").evaluateAll((els) => els.map((b) => b.dataset.tab));
-  expect(tabs.indexOf("gallery")).toBe(tabs.indexOf("challenge") + 1);
+  const rail = await page.locator("#navRail .navBtn").evaluateAll((els) => els.map((b) => b.id));
+  expect(rail.indexOf("navGallery")).toBe(rail.indexOf("navLessons") + 1); // F-033
   await openTab(page);
   await expect(page.locator(".learn .tab[data-tab='gallery']")).toHaveAttribute("aria-selected", "true");
   for (const lang of ["en", "ar"]) {
@@ -95,16 +95,18 @@ test("AC5: a lesson chip opens that lesson on the Lesson tab", async ({ page }) 
 
 test("AC6: in Step mode, Open and run starts a Step run with a tip; Stop settles it; Normal mode hides the tip", async ({ page }) => {
   await openApp(page);
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await openTab(page);
   await page.locator("#gallery .gOpen").nth(0).click();
-  await expect(page.locator("#galleryTip")).toBeVisible();
+  // F-033: the Gallery panel closes so the stepping code shows; the step tip comes with the loaded message
+  await expect(page.locator("#sidePanel")).toBeHidden();
+  await expect(page.locator("#toast")).toContainText(await t(page, "galleryStepTip"));
   await expect(page.locator("#galleryTip")).toHaveText(await t(page, "galleryStepTip"));
   await expect(page.locator("#rail .railLine.current")).toHaveCount(1);
   await page.click("#stopTop");
   await expect(page.locator("#runBtn")).toBeEnabled();
   expect(await isIdle(page)).toBe(true);
-  await page.selectOption("#runMode", "normal");
+  await setRunMode(page, "normal");
   await expect(page.locator("#galleryTip")).toBeHidden();
 });
 
@@ -149,7 +151,7 @@ const redPixels = (page) => page.evaluate(() => [...document.querySelectorAll("#
 test("Step mode paints each move even when the program calls screen.tracer(0)", async ({ page }) => {
   await openApp(page);
   await page.fill("#code", "import turtle\nt = turtle.Turtle()\nt.hideturtle()\nt.pencolor(\"red\")\nt.width(4)\nturtle.Screen().tracer(0)\nt.forward(100)\nt.left(90)\nt.forward(100)\n");
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", "900");
   await page.evaluate(() => { run(); });
   await expect(page.locator("#rail .railLine.current")).toHaveText("8"); // line 7 (forward) has run

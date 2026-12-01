@@ -1,5 +1,5 @@
 // Per-lesson drafts and overwrite protection (ROADMAP F-007, SPEC.md §4.2, §4.3, §9; GAP-01).
-import { test, expect, openApp, t, selectLesson } from "./fixtures.js";
+import { test, expect, openApp, t, selectLesson, pickExample, openLearnTab, clickLesson, menuClick } from "./fixtures.js";
 
 const stored = (page, key) => page.evaluate((k) => localStorage.getItem(k), key);
 const reopen = async (page) => { await page.reload(); await page.waitForFunction(() => typeof pyState !== "undefined" && pyState === "ready"); };
@@ -16,7 +16,7 @@ test("AC1: each lesson keeps its own draft when switching back and forth (and ac
   await page.fill("#code", two);
   await selectLesson(page, 0);
   await expect(page.locator("#code")).toHaveValue(one);
-  await page.click('#lessonList .lesson[data-i="1"]');
+  await clickLesson(page, 1);
   await expect(page.locator("#code")).toHaveValue(two);
   await reopen(page);
   await expect(page.locator("#code")).toHaveValue(two);
@@ -45,9 +45,9 @@ test("AC2: an existing v1 draft is migrated into the current lesson; tl.code.v1 
 });
 
 for (const [name, act] of [
-  ["loading an example", (page) => page.selectOption("#examples", "1")],
-  ["Syntax Help Try it", async (page) => { await page.click('.learn .tab[data-tab="syntax"]'); await page.locator("#docGrid .try").nth(3).click(); }], // entry 0 equals lesson 1's starter
-  ["Reset Code", (page) => page.click("#resetBtn")],
+  ["loading an example", (page) => pickExample(page, "1")],
+  ["Syntax Help Try it", async (page) => { await openLearnTab(page, "syntax"); await page.locator("#docGrid .try").nth(3).click(); }], // entry 0 equals lesson 1's starter
+  ["Reset Code", (page) => menuClick(page, "#resetBtn")],
 ]) {
   test(`AC3: ${name} replaces unmodified starter code without asking`, async ({ page }) => {
     await openApp(page);
@@ -86,7 +86,7 @@ test("the confirmation dialog is localized in Arabic", async ({ page }) => {
   await openApp(page);
   await page.selectOption("#langSelect", "ar");
   await page.fill("#code", "print('x')\n");
-  await page.click("#resetBtn");
+  await menuClick(page, "#resetBtn");
   await expect(dialog(page)).toBeVisible();
   await expect(page.locator("#replaceTitle")).toHaveText(await t(page, "replaceTitle"));
   await expect(page.locator("#replaceOk")).toHaveText(await t(page, "replaceOk"));

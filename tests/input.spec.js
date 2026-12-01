@@ -1,5 +1,5 @@
 // Inline, non-blocking input() (ROADMAP F-023 PR 1, SPEC.md §7.1-7.3).
-import { test, expect, openApp, t, selectLesson, expectRunSucceeded } from "./fixtures.js";
+import { test, expect, openApp, t, selectLesson, expectRunSucceeded, setRunMode } from "./fixtures.js";
 
 const ASK = "name = input('Name? ')\nprint('Hi', name)\n";
 
@@ -72,7 +72,7 @@ test("AC2: choosing another lesson while waiting stops the run first", async ({ 
 
 test("AC2: Step mode waits on the input() line with Pause and Next disabled", async ({ page }) => {
   await openApp(page);
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", "200");
   await startRun(page, "import turtle\nt = turtle.Turtle()\nsize = int(input('Size? '))\nt.forward(size)\nprint('done', size)\n");
   await expect(page.locator("#rail .railLine.current")).toHaveText("3");
@@ -88,7 +88,7 @@ test("AC2: Step mode waits on the input() line with Pause and Next disabled", as
 
 test("Step mode: Stop while waiting for input settles the run", async ({ page }) => {
   await openApp(page);
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", "200");
   await startRun(page, ASK);
   await page.click("#stopTop");

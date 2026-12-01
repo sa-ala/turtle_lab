@@ -1,6 +1,7 @@
 // F-030: fewer equal choices. One success message per run, one name for finishing a lesson, a zoom reset that says
-// what it resets, and Teacher & Parent / My Projects in the Learning Area's More menu. docs/specs/F-030-fewer-choices.md.
-import { test, expect, openApp, runAndWait, t, openLearnTab, openLearnMore } from "./fixtures.js";
+// what it resets. Teacher & Parent and My Projects moved from a More menu to the rail's Help and Projects panels (F-033).
+// docs/specs/F-030-fewer-choices.md.
+import { test, expect, openApp, runAndWait, t, openLearnTab } from "./fixtures.js";
 
 test("AC1: a run shows one success message: the card nudge while the lesson is open, else the banner", async ({ page }) => {
   await openApp(page);
@@ -12,10 +13,6 @@ test("AC1: a run shows one success message: the card nudge while the lesson is o
   await page.click("#lessonCardDone");
   await runAndWait(page);
   await expect(page.locator("#lessonCardNudge")).toBeHidden();
-  await expect(page.locator("#debugInfo")).toHaveText(await t(page, "success"));
-  await page.click("#lessonCardToggle"); // a closed card cannot show the nudge, so the banner does
-  await page.evaluate(() => { progress.clear(); lessonCardUI(); });
-  await runAndWait(page);
   await expect(page.locator("#debugInfo")).toHaveText(await t(page, "success"));
 });
 
@@ -32,7 +29,7 @@ test("AC1: Output holds only the program's own output, in both languages", async
 
 test("AC2: the Challenges tab uses the same Mark challenge done, and there is no other name for it", async ({ page }) => {
   await openApp(page);
-  await page.click('.learn .tab[data-tab="challenge"]');
+  await openLearnTab(page, "challenge");
   const done = page.locator("#done");
   await expect(done).toHaveText(await t(page, "cardMark"));
   await expect(done).not.toHaveClass(/\bprimary\b/);
@@ -61,44 +58,16 @@ for (const lang of ["en", "ar"]) {
     await expect(reset).toBeDisabled();
   });
 
-  test(`AC4: five tabs in the row; Teacher & Parent and My Projects open from More (${lang})`, async ({ page }) => {
+  test(`AC4 (F-033): Teacher & Parent and My Projects are one rail press away (${lang})`, async ({ page }) => {
     await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
-    await expect(page.locator(".learn .tab:visible")).toHaveCount(5);
-    for (const id of ["teacher", "projects"]) await expect(page.locator(`.learn .tab[data-tab="${id}"]`)).toBeHidden();
-    const more = page.locator("#learnMoreBtn");
-    await expect(more).toHaveText(await t(page, "moreMenu"));
-    await expect(more).toHaveAttribute("aria-label", await t(page, "learnMoreName"));
-    await openLearnMore(page);
-    await expect(page.locator("#learnMoreMenu")).toBeVisible();
-    await expect(page.locator("#openTeacher")).toBeFocused();
-    await expect(page.locator("#openTeacher")).toHaveText(await t(page, "teacherTab"));
-    await page.keyboard.press("ArrowDown");
-    await expect(page.locator("#openProjects")).toHaveText(await t(page, "projectsTab"));
-    await page.keyboard.press("Enter");
-    const projects = page.locator('.learn .tab[data-tab="projects"]');
-    await expect(projects).toBeVisible();
-    await expect(projects).toHaveAttribute("aria-selected", "true");
-    await expect(projects).toBeFocused();
-    await expect(page.locator("#projects")).toBeVisible();
-    await expect(page.locator("#learnMoreMenu")).toBeHidden();
-    await page.keyboard.press("Home"); // arrow keys move through the visible tabs; leaving hides it again
-    await expect(page.locator('.learn .tab[data-tab="lesson"]')).toBeFocused();
-    await expect(projects).toBeHidden();
+    await page.click("#navHelp");
+    await expect(page.locator(".learn .tab:visible")).toHaveCount(2);
+    await expect(page.locator('.learn .tab[data-tab="teacher"]')).toHaveText(await t(page, "teacherTab"));
     await openLearnTab(page, "teacher");
     await expect(page.locator("#teacher")).toBeVisible();
-    await page.keyboard.press("Escape"); // nothing to close; the tab stays
-    await expect(page.locator('.learn .tab[data-tab="teacher"]')).toBeVisible();
+    await page.click("#navProjects");
+    await expect(page.locator(".learnTabs")).toBeHidden(); // one area, no tab row
+    await expect(page.locator("#projects")).toBeVisible();
+    await expect(page.locator("#panelTitle")).toHaveText(await t(page, "navProjects"));
   });
 }
-
-test("AC4: Esc closes the More menu and returns focus; printing hides it", async ({ page }) => {
-  await openApp(page);
-  await openLearnMore(page);
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#learnMoreMenu")).toBeHidden();
-  await expect(page.locator("#learnMoreBtn")).toBeFocused();
-  await expect(page.locator("#learnMoreBtn")).toHaveAttribute("aria-expanded", "false");
-  await openLearnMore(page);
-  await page.emulateMedia({ media: "print" });
-  await expect(page.locator("#learnMoreMenu")).toBeHidden();
-});

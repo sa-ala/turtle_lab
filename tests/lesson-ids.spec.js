@@ -1,6 +1,6 @@
 // Stable lesson ids and v2 -> v3 progress migration (ROADMAP F-002, SPEC.md §5.1, §6, §9).
 import { readFileSync } from "node:fs";
-import { test, expect, openApp } from "./fixtures.js";
+import { test, expect, openApp, openLearnTab } from "./fixtures.js";
 
 const APP = readFileSync(new URL("../app.html", import.meta.url), "utf8");
 const arr = (src, name) => JSON.parse(src.match(new RegExp(`\\r?\\nconst ${name}=(.*);\\r?\\n`))[1]);
@@ -80,7 +80,7 @@ test("AC3: unknown ids are ignored and dropped on the next save", async ({ page 
   await expect(page.locator("#starText")).toHaveText("1 ⭐");
 
   await page.selectOption("#lessonSelect", "1");
-  await page.click('.learn .tab[data-tab="challenge"]');
+  await openLearnTab(page, "challenge");
   await page.click("#done");
   await expect(page.locator("#starText")).toHaveText("2 ⭐");
   expect(JSON.parse(await stored(page, "tl.progress.v3"))).toEqual([IDS[0], IDS[1]]);

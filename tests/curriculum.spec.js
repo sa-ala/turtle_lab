@@ -1,6 +1,6 @@
 // Curriculum v2 (ROADMAP F-018): the "Beyond the basics" lessons 39-47 and the reordered debug lessons.
 // Starters running in Normal mode is covered by content.spec.js; here they must also survive Step mode.
-import { test, expect, openApp, runAndWait, selectLesson, expectRunSucceeded } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, selectLesson, expectRunSucceeded, setRunMode } from "./fixtures.js";
 
 const FIRST_NEW = 38; // index of lesson 39
 
@@ -27,7 +27,7 @@ for (let i = FIRST_NEW; i < FIRST_NEW + 9; i++) {
     await page.evaluate(() => { const s = document.getElementById("stepSpeed"); s.add(new Option("1", "1")); s.value = "1"; });
     // The full tree is ~1,000 stepped lines (SPEC §5.2 note); a shorter tree exercises the same recursive code path.
     if (i === 45) await page.fill("#code", (await page.inputValue("#code")).replace("tree(80)", "tree(30)"));
-    await page.selectOption("#runMode", "step");
+    await setRunMode(page, "step");
     await runAndWait(page);
     await expectRunSucceeded(page);
   });

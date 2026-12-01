@@ -110,6 +110,7 @@ Depending on the app version, it may use:
 * JavaScript
 * Python Turtle-style syntax
 * Skulpt for running Python in the browser
+* Readex Pro (interface, Latin and Arabic) and JetBrains Mono (code) fonts, served from the site itself
 * HTML Canvas or SVG for drawing output
 
 Useful references:
@@ -219,7 +220,7 @@ The app loads these local files first, so it keeps working when a CDN is blocked
 
 ### Offline copy
 
-The [`offline/`](offline/) folder is a ready-to-use copy of the app with its own `assets/libs/`. Copy the whole folder to any computer or USB stick and double-click `offline/app.html`; no internet connection is needed. Progress saved in the offline copy is separate from the online site.
+The [`offline/`](offline/) folder is a ready-to-use copy of the app with its own `assets/libs/`. Copy the whole folder to any computer or USB stick and double-click `offline/app.html`; no internet connection is needed. The interface and code fonts ship in `assets/fonts/` (and `offline/assets/fonts/`), so the app never asks a font service for them. Progress saved in the offline copy is separate from the online site.
 
 The folder is generated from `app.html` by `node tools/build-offline.mjs`, and `node tools/check.mjs` fails if it is out of date.
 
@@ -331,6 +332,7 @@ References:
 * [Python Turtle Documentation](https://docs.python.org/3/library/turtle.html)
 * [Skulpt Official Website](https://skulpt.org/)
 * [Skulpt GitHub Repository](https://github.com/skulpt/skulpt)
+* [Readex Pro](https://github.com/ThomasJockin/readexpro) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) fonts, SIL Open Font License 1.1 (licences in `assets/fonts/`)
 * [MDN Web Docs](https://developer.mozilla.org/)
 
 ---
@@ -357,4 +359,4 @@ Happy coding with Turtle Lab! 🐢
 ## License
 
 This project code is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-For the used third-party libraries like Skulpt, please refer to thier own published licenses.
+For the used third-party libraries like Skulpt, please refer to thier own published licenses. The Readex Pro and JetBrains Mono fonts are under the SIL Open Font License 1.1; their licence files are in `assets/fonts/`.

@@ -1,6 +1,6 @@
 // F-031: the completion moment lives in the lesson card: a win line (the announcement), a short star burst from the done
 // button, Robo's Try it on as a secondary action, and toasts as a light chip. docs/specs/F-031-completion-moment.md.
-import { test, expect, openApp, t, selectLesson } from "./fixtures.js";
+import { test, expect, openApp, t, selectLesson, openLearnTab } from "./fixtures.js";
 
 for (const lang of ["en", "ar"]) {
   test(`AC1: Mark challenge done shows the win line in the card, not a toast (${lang})`, async ({ page }) => {
@@ -28,7 +28,7 @@ test("AC1: the win line belongs to the lesson just completed and clears on a les
 
 test("AC1: completing from the Challenges tab also fills the card's win line", async ({ page }) => {
   await openApp(page);
-  await page.click('.learn .tab[data-tab="challenge"]');
+  await openLearnTab(page, "challenge");
   await page.click("#done");
   await expect(page.locator("#lessonCardWin")).toHaveText(await t(page, "complete"));
 });

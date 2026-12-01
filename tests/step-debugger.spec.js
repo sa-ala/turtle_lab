@@ -1,12 +1,12 @@
 // Pause / Next step / Continue debugger (ROADMAP F-010, SPEC.md §7.3).
-import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, selectLesson, expectRunSucceeded, setRunMode } from "./fixtures.js";
 
 const VARS_CODE = "import turtle\nt = turtle.Turtle()\nsize = 50\nname = 'Sam'\ncolors = ['red', 'blue']\nok = True\nratio = 1.5\nfor i in range(4):\n    t.forward(size)\n    t.right(90)\nturtle.done()\n";
 
 // Slow steps (900 ms) by default, so Pause lands early in the program even on a busy machine.
 async function startStep(page, { code, lesson = 11, speed = "900" } = {}) {
   if (code === undefined) await selectLesson(page, lesson); else await page.fill("#code", code);
-  await page.selectOption("#runMode", "step");
+  await setRunMode(page, "step");
   await page.selectOption("#stepSpeed", speed);
   await page.evaluate(() => { window.__runSettled = run().then(() => "settled", () => "rejected"); });
   await expect(page.locator("#stepControls")).toBeVisible();
@@ -97,7 +97,7 @@ for (const [state, prep] of [
     await expect(page.locator("#varsPanel")).toBeHidden();
     expect(await page.evaluate(() => ({ stepPaused, resolve: activeStepResolve, reject: activeStepReject, timer: activeStepTimer }))).toEqual({ stepPaused: false, resolve: null, reject: null, timer: null });
     // A fresh run starts unpaused.
-    await page.selectOption("#runMode", "normal");
+    await setRunMode(page, "normal");
     await runAndWait(page);
     await expectRunSucceeded(page);
   });

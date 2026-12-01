@@ -9,8 +9,8 @@ approved roadmap or a guarantee of browser compatibility.
 
 | Attribute | Baseline |
 | --- | --- |
-| Review date | 2026-11-30 |
-| Source revision | `d8b80f5` plus F-032 (Robo placement) |
+| Review date | 2026-12-01 |
+| Source revision | `67cbba2` plus F-033 PR 1 (Girih workbench: frame, side panels, lesson bar, workbench) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -143,22 +143,22 @@ they do not execute Python.
 
 | Area | Controls/content | Main DOM identifiers |
 | --- | --- | --- |
-| Header | One slim row, at most 72 px from 860 px up (F-025): 40 px logo, title and subtitle on one line (the subtitle is hidden below 560 px). Scrolls with the page (not sticky). Logo and title link to `index.html`. High contrast, English/Arabic selector (F-019 removed the duplicate Run, Stop, Clear and Reset lesson code buttons) | `homeLink`, `hc`, `langSelect` |
+| Header (F-033) | A 56 px deep-indigo bar across the window: the 🐢 logo (no tile), **Turtle Lab** and the tagline (the tagline sits beside the name at 861-1180 px and is hidden at 860 px and below), linking to `index.html`; the English/Arabic selector at the far end. Scrolls with the page | `homeLink`, `brandName`, `brandSub`, `langSelect` |
 | Footer | Turtle Lab home link (`index.html`), GitHub repository link; localized, hidden when printing | `footerNav`, `footerHome`, `footerRepo` |
-| Course sidebar | Course heading, collapse/expand, completed count, stars, progress bar, lesson selector, lesson buttons grouped under collapsible level headings showing done/total (F-019; only the current lesson's level opens by default, open state is not stored). Reset progress lives only under Teacher & Parent. At 860 px and below (F-026) it is a lesson picker: heading, progress and the lesson select, with an **All lessons ▾** button (`aria-expanded`) that opens the level list in place (not stored); the collapse button is hidden there | `toggleLessons`, `allLessons`, `progressText`, `starText`, `fill`, `lessonSelect`, `lessonList`, `levelBtn-N`, `levelItems-N` |
-| Editor header | Lesson number/title, level, concept (the Ctrl/⌘+Enter reminder moved to the Run button in F-020) | `lessonTitle`, `lessonLevel`, `lessonConcept` |
-| Lesson card (F-019, F-020) | "This lesson": goal, challenge, "☐ Mark challenge done" (amber; completes like the Challenges tab button; reads "✓ Done!" with `aria-pressed=true` once complete), then a primary **Next: ‹next lesson title› →** button (F-027; **See the Gallery →** after the last lesson), a "Nice run! Did you finish the challenge?" nudge after a successful run until the lesson changes or is completed, a "More about this lesson" text link (opens the Lesson tab), and a ▾/▸ chevron toggle remembered in `tl.lessonCard.v1` | `lessonCard`, `lessonCardGoal`, `lessonCardChallenge`, `lessonCardNudge`, `lessonCardDone`, `lessonCardNext`, `lessonCardMore`, `lessonCardToggle`, `lessonCardBody` |
-| Editor actions (F-020 header bar) | Run group: Run (tooltip and `aria-keyshortcuts` for Ctrl/⌘+Enter), Stop, the Run Mode selector (visually hidden label, 🐢 icon), the Step speed selector in Step mode only, and a "Ctrl+Enter to run" hint in Normal mode (not on touch screens, GAP-44). File group, quieter (no shadow): Reset lesson code, example selector, and a **More ⋯** menu with Copy code and Export .py (F-025) | `runBtn`, `stopTop`, `runMode`, `runModeLabel`, `stepSpeedControl`, `stepSpeed`, `runHint`, `resetBtn`, `examples`, `moreBtn`, `moreMenu`, `copyBtn`, `pyBtn` |
+| Rail (F-033) | A fixed deep-indigo column on the start side (left in English, right in Arabic), 76 px (64 px with icon-only buttons at 861-1180 px; a bar along the bottom at 860 px and below): Lessons, Gallery, Projects, Help and Badges (each `aria-expanded` and `aria-controls="sidePanel"`, turquoise while its panel is open), then Robo's home and the High contrast toggle (icon, accessible name and `aria-pressed`) at the bottom | `navRail`, `navLessons`, `navGallery`, `navProjects`, `navHelp`, `navBadges`, `buddySlot`, `hc` |
+| Lesson bar (F-033) | The lesson picker styled as the 20 px title (a real select, sized to the chosen lesson, with a chevron; a visually hidden `h1` carries "Lesson N: title"), a meta line (Lesson N · level · concept), girih rosettes (one per level, one kite petal per lesson; done petals filled, the current level larger with a saffron ring, a lesson finished in this page view a saffron petal; `role="img"` with a progress name), the done count ("15 / 51", hidden from screen readers), and Previous / Next lesson buttons (disabled at the ends) | `lessonTitle`, `lessonSelect`, `chooseLessonLabel`, `lessonNumber`, `lessonLevel`, `lessonConcept`, `rosettes`, `lessonCount`, `prevLesson`, `nextLessonBtn` |
+| Lesson strip (F-019, F-020, F-033) | One white row: **Goal** and **Challenge** (inline labels), **Mark challenge done** (saffron outline with a box; filled saffron with a tick and "Done!", `aria-pressed=true`, once complete), then **Next: ‹next lesson title› →** (indigo, F-027; **See the Gallery →** after the last lesson, which opens the Gallery panel). After a successful run the "Nice run! Did you finish the challenge?" nudge takes the place of the "More about this lesson" link (two lines at most, so the workbench does not move); the link opens the Lessons panel on This lesson. The F-031 win line replaces the goal. The card no longer collapses (`tl.lessonCard.v1` is not read) | `lessonCard`, `lessonCardGoal`, `lessonCardChallenge`, `lessonCardNudge`, `lessonCardWin`, `lessonCardDone`, `lessonCardNext`, `lessonCardMore`, `lessonCardBody` |
+| Code toolbar (F-020, F-033) | **Run** (turquoise with ink text and a play triangle; tooltip and `aria-keyshortcuts` for Ctrl/⌘+Enter), **Stop** (a square), the **Normal / Step-by-step** switch (`role="radiogroup"` of two `role="radio"` buttons, arrow keys switch; it writes the hidden `#runMode` value the code reads), the Step speed selector in Step mode only, and an icon-only **More ⋯** menu with Copy code, Export .py and Reset lesson code. The example selector moved to the Projects panel; the visible "Ctrl+Enter to run" hint was removed | `runBtn`, `stopTop`, `modeSwitch`, `modeNormal`, `modeStep`, `runMode`, `stepSpeedControl`, `stepSpeed`, `moreBtn`, `moreMenu`, `copyBtn`, `pyBtn`, `resetBtn` |
 | Execution controls | Explanation/status banner (hidden for the Normal-mode idle hint, F-020); the step bar (`debugbar`) appears only while a Step-mode run is active, with Pause / Next step / Continue (F-010), in one wrapping row with the banner (F-029); the banner reads "Paused. Line N runs next" in amber (GAP-44) while paused; Variables panel under the code while paused; screen-reader step announcements | `debugInfo`, `runMode`, `stepSpeedControl`, `stepSpeed`, `stepControls`, `pauseBtn`, `nextBtn`, `continueBtn`, `varsPanel`, `varsList`, `stepState` |
-| Editor | Plain textarea, line-number gutter, current/error-line overlays, autosave status, cursor location | `code`, `rail`, `codeHighlights`, `highlightInner`, `saveStatus`, `cursor` |
+| Editor | Plain textarea on the dark code board (fills the code panel's height), line-number gutter, current/error-line overlays; the save status and cursor position sit at the end of the Output/Errors tab row | `code`, `rail`, `codeHighlights`, `highlightInner`, `saveStatus`, `cursor` |
 | Results below editor | Output and Errors tabs with separate content panels; while a program waits in `input()`, an answer row (label, text field, Enter button) under the output (F-023) | `output`, `errors`, `out`, `err`, `inputRow`, `inputLabel`, `inputField`, `inputSubmit`; `[data-run-tab]` |
-| Drawing | Stage, Skulpt target, coordinates chip (F-022), collapsible Turtle state panel below the stage (F-022). Header: title and start hint on the first row; zoom controls, Clear and a **Tools ⋯** menu on one row below (F-025). Tools holds XY (coordinate helper) and Pointer as checkable items, and Save PNG; while XY or Pointer is on, Tools shows a dot and its name says how many are on; green start arrow at the center pointing east, hidden once a run draws (F-019); "New output ↓" chip (F-019) shown when `print()` output lands while `#out` is off screen, with a dot on the Output tab | `stage`, `target`, `coordOverlay`, `toolsBtn`, `toolsMenu`, `coordToggle`, `pointerToggle`, `pointerCoords`, `turtlePanel`, `turtleTitle`, `turtleList`, `turtleNone`, `zoomOut`, `zoomIn`, `zoomReset`, `zoomLabel`, `clearBtn`, `pngBtn`, `newOutput` |
-| Learning area | Lesson, Syntax Help, Challenges, Gallery (F-021) and Badges in the tab row; Teacher & Parent and My Projects (F-012) open from a **More ⋯** menu in the header and show in the row only while open (F-030) | `[data-tab]`; `learnMoreBtn`, `learnMoreMenu`, `openTeacher`, `openProjects`; `lesson`, `syntax`, `challenge`, `gallery`, `teacher`, `badges`, `projects`; `galleryTip` |
+| Drawing (F-033) | Header: Drawing, the zoom group (− 100% + ↺ Zoom), Clear and **Tools** (XY and Pointer as checkable items, Save PNG; a dot and a count in its name while XY or Pointer is on). The stage fills the rest of the panel: graph paper with minor lines every 10 and major lines every 100 crossing at the turtle's start, no margin; Skulpt's canvases keep the size they were created with, centred, so later layout changes crop or pad instead of stretching. The green start arrow (hidden once a run draws), the coordinates chip (F-022) and, at the bottom, the Turtle strip (the F-022 panel; its list opens over the paper). The "New output ↓" chip floats over the paper | `stage`, `target`, `coordOverlay`, `toolsBtn`, `toolsMenu`, `coordToggle`, `pointerToggle`, `pointerCoords`, `turtlePanel`, `turtleTitle`, `turtleList`, `turtleNone`, `zoomOut`, `zoomIn`, `zoomReset`, `zoomLabel`, `clearBtn`, `pngBtn`, `newOutput`, `drawTitle` |
+| Side panels (F-033) | The Learning Area lives in one panel (`aside.learn#sidePanel`) that slides out next to the rail over the start of the workbench (460 px, 720 px for the Gallery; full width at 860 px and below) with a dimmed backdrop. Each rail button shows its group of tabs: **Lessons** (This lesson, Challenges, All lessons: progress text, stars, progress bar and the level list), **Gallery**, **Projects** (My Projects, then Load an example), **Help** (Syntax Help, Teacher & Parent), **Badges**. A group with one area has no tab row. Esc, the close button or the same rail button closes it (focus returns to the rail button); a press anywhere outside the panel and the rail closes it and still reaches what was pressed (the backdrop only dims). Focus goes to the panel heading on open. Choosing a lesson, or confirming an example, gallery piece, Syntax Help Try it or project, closes it; after the last lesson, Next opens the Gallery panel. In Step mode, the Gallery's Open and run shows the step tip in the loaded toast | `sidePanel`, `panelScrim`, `panelTitle`, `panelClose`, `[data-tab]`, `[data-group]`; `lesson`, `challenge`, `allLessonsPanel`, `gallery`, `projects`, `exampleRow`, `examples`, `syntax`, `teacher`, `badges`; `progressText`, `starText`, `fill`, `lessonList`, `levelBtn-N`, `levelItems-N`; `galleryTip` |
 | Print-only area | Syntax Cheat Sheet title and all reference commands/explanations | `printDocs` |
 | Notifications | Transient status messages | `toast` |
-| Robot buddy (F-024) | Animated SVG robot (default name Robo / روبو) in a fixed dock at the bottom-right (bottom-left in RTL), or wherever the learner dragged it. Clicking it opens a menu: Customize… (dialog with live preview, name, body color, antenna, eyes, accessory; 7 parts unlock with badges, see §6), Replay tour, Quiet mode (`menuitemcheckbox`), Move robot (arrow keys), Return to corner (only after a move), Hide robot (leaves a 🤖 tab that brings it back). A speech bubble (`buddySay`) confirms a saved look, shows the move help, runs the welcome tour (§4.1) and gives event tips (§4.2); `#buddyLive` announces it. When the robot talks about a control it hops next to it (`buddyHop`), or into the top corner of a big one, and returns to its home when the bubble closes; it never hops while a program runs, waits for `input()` or listens, or while a dialog is open (`buddyBusy`). Teacher & Parent has a "Show the robot buddy" checkbox that removes the robot and the tab. Hidden when printing | `buddyDock`, `buddy`, `buddyMenu`, `buddyCustomize`, `buddyReplay`, `buddyQuiet`, `buddyMove`, `buddyCorner`, `buddyHide`, `buddyTab`, `buddyBubble`, `buddyText`, `buddyActions`, `buddyTourName`, `buddyBubbleClose`, `buddyLive`, `buddyDialog`, `buddyForm`, `buddyPreview`, `buddyPreviewName`, `buddyNameInput`, `buddyPick-<kind>`, `buddyLockedHint`, `buddySave`, `buddyCancel`, `buddyTeacherOn` |
+| Robot buddy (F-024) | Animated SVG robot (default name Robo / روبو) in a fixed dock at the bottom of the rail, above High contrast (F-033; above the bottom bar on phones), or wherever the learner dragged it. Clicking it opens a menu: Customize… (dialog with live preview, name, body color, antenna, eyes, accessory; 7 parts unlock with badges, see §6), Replay tour, Quiet mode (`menuitemcheckbox`), Move robot (arrow keys), Return to corner (only after a move), Hide robot (leaves a 🤖 tab that brings it back). A speech bubble (`buddySay`) confirms a saved look, shows the move help, runs the welcome tour (§4.1) and gives event tips (§4.2); `#buddyLive` announces it. When the robot talks about a control it hops next to it (`buddyHop`), or into the top corner of a big one, and returns to its home when the bubble closes; it never hops while a program runs, waits for `input()` or listens, or while a dialog is open (`buddyBusy`). Teacher & Parent has a "Show the robot buddy" checkbox that removes the robot and the tab. Hidden when printing | `buddyDock`, `buddy`, `buddyMenu`, `buddyCustomize`, `buddyReplay`, `buddyQuiet`, `buddyMove`, `buddyCorner`, `buddyHide`, `buddyTab`, `buddyBubble`, `buddyText`, `buddyActions`, `buddyTourName`, `buddyBubbleClose`, `buddyLive`, `buddyDialog`, `buddyForm`, `buddyPreview`, `buddyPreviewName`, `buddyNameInput`, `buddyPick-<kind>`, `buddyLockedHint`, `buddySave`, `buddyCancel`, `buddyTeacherOn` |
 
-The initial active tabs are Lesson and Output. Tab selection is not persisted.
+The initial active tabs are This lesson (in the closed Lessons panel) and Output. Tab selection and the open panel are not persisted.
 The source includes handlers/translation strings for `saveTop` and
 `focusExamples`, but there are no matching controls in the current markup.
 Do not describe explicit Save Code or a header Load Example button as visible
@@ -190,9 +190,9 @@ features.
    Replay tour in the robot menu restarts it. With storage blocked, the tour
    shows on every visit.
 
-On a clean storage context, defaults are lesson 1, English app UI, expanded
-sidebar, normal contrast, Normal run mode, Medium step speed, 100% zoom,
-coordinates off, lesson card open, only Level 1 expanded in the sidebar, zero completions, all badges locked, and the robot buddy (F-024) shown in its default look and corner.
+On a clean storage context, defaults are lesson 1, English app UI, all side
+panels closed, normal contrast, Normal run mode, Medium step speed, 100% zoom,
+coordinates off, only Level 1 expanded in the lesson list, zero completions, all badges locked, and the robot buddy (F-024) shown in its default look at its home in the rail.
 
 ### 4.2 Learn, experiment, and complete
 
@@ -292,14 +292,14 @@ skipped if a newer run has started in the meantime (F-005).
 
 On phones (860 px and below, F-026), a Normal-mode run that finishes without error, or starts listening for keys and clicks, and has drawn something scrolls the drawing card into view unless at least half of the stage is already visible (smooth, or instant with `prefers-reduced-motion`). An **↑ Back to code** button (`backToCode`) then appears in the drawing header; it scrolls back to the code and focuses the editor, and hides when the code is edited or the next run starts. There is no jump after an error, while `input()` waits, or in Step mode.
 
-Switching lesson (dropdown or sidebar), loading an example, Reset lesson code, Syntax
+Switching lesson (the title picker, Previous / Next, or the Lessons panel), loading an example, Reset lesson code, Syntax
 Help Try it, and changing language call `stopIfRunning()` first, so an active
 run is stopped before the code, lesson or language changes. Editing the code,
 Clear, and Mark challenge done do not stop a run.
 
 ### 4.5 Reset progress and classroom use
 
-Reset progress is available in the sidebar and Teacher & Parent panel.
+Reset progress is available in Teacher & Parent (Help panel).
 Cancellation makes no changes. Confirmation stores `[]`, updates counts and
 badges, retains the current draft, and shows a toast.
 
@@ -917,13 +917,13 @@ browser-dependent.
 | `tl.progress.v2` | Legacy (pre-F-002) JSON array of indexes | Read only to migrate: if `tl.progress.v3` is absent, valid indexes are mapped through `V2_LESSON_IDS` and written to v3. Never written or deleted |
 | `tl.hc.v1` | `true` / `false` strings | Off unless exactly `true` |
 | `tl.lang.v1` | `en` / `ar` | `en`; unknown language falls back to English |
-| `tl.side.v1` | `1` collapsed / `0` expanded | Expanded unless exactly `1`; when absent, collapsed at 861-1180 px (F-026, not stored). Ignored at 860 px and below, where the sidebar is a lesson picker |
+| `tl.side.v1` | `1` collapsed / `0` expanded | No longer read since F-033 removed the course sidebar; an existing value is left in place |
 | `tl.runMode.v1` | `normal` / `step` | `normal`; any other value falls back to `normal` |
 | `tl.stepSpeed.v1` | `900`, `500`, or `200` | `500`; any other value falls back to `500` |
 | `tl.zoom.v1` | Numeric scale string | `1`; nonfinite/out-of-range values reset to 1, then rounded/clamped |
 | `tl.coords.v1` | `1` on / `0` off | Off unless exactly `1` |
 | `tl.pointer.v1` | `1` on / `0` off (F-022) | Off unless exactly `1` |
-| `tl.lessonCard.v1` | `open` / `closed` (F-019) | `open`; any other value falls back to open |
+| `tl.lessonCard.v1` | `open` / `closed` (F-019) | No longer read since F-033 (the lesson strip does not collapse); an existing value is left in place |
 | `tl.buddy.v1` | JSON object `{ name, color, antenna, eyes, accessory, quiet, hidden, off, toured, seen, pos }` (F-024) | Defaults: empty name (the localized default Robo / روبو is shown), teal, bulb, round, none, all flags `false`, `seen` `[]`, `pos` `null` (default corner). `sanitizeBuddy()` checks each field on its own: names lose control and bidi characters and are cut to 20 characters; part ids must be known; flags must be booleans; `seen` keeps unique `[a-z0-9-]` strings; `pos` is `{x, y}` with finite numbers clamped to 0–1, else `null`. `toured` is set when the welcome tour is finished, skipped or closed. `quiet` is Quiet mode; `seen` lists one-time tips already shown (`first-run`, `first-error`, `level-N`) |
 
 All app reads and writes go through `store.get(key, fallback, validate)` and
@@ -1002,8 +1002,8 @@ gutter moves to the right with matching textarea/highlight padding.
 
 Existing support includes semantic buttons/selects/textarea, a labeled code
 editor, a screen-reader-only app language label, run-mode/speed labels,
-landing skip navigation, visible navigation focus states, collapsible sidebar
-`aria-expanded`, the More and Tools menus (F-025: `role="menu"`, arrow keys, Esc returns focus) with XY and Pointer as `menuitemcheckbox`, hidden decorative/highlight canvases, and
+landing skip navigation, visible navigation focus states, rail buttons with
+`aria-expanded` and `aria-controls` (F-033), the run-mode radio group, the More and Tools menus (F-025: `role="menu"`, arrow keys, Esc returns focus) with XY and Pointer as `menuitemcheckbox`, hidden decorative/highlight canvases, and
 the live zoom label.
 
 High contrast toggles a persisted `body.hc` theme for the app; it is not
@@ -1074,41 +1074,50 @@ with a 96px section scroll margin.
 
 ### 11.2 App
 
-Later CSS blocks override earlier layout declarations. Read the full cascade
-before changing dimensions; early values are not always effective.
+F-033 (Girih workbench) replaced the earlier grid, sidebar and Learning Area
+layout. Its rules are one block at the end of the `<style>` element; the
+rules for the removed structure were deleted with it. Later CSS blocks still
+override earlier ones, so read the cascade before changing dimensions.
 
-| Width/state | Effective layout |
+Palette (F-033): an indigo ramp from `#070a1f` to `#f4f5fb` (`--g-950` to
+`--g-50`); the frame `#1b2160`; the code board `#0f1433`; turquoise `#14b8a6`
+for Run (ink text `#070a1f`); saffron `#f5a524` for the challenge and the
+current level; pomegranate `#d6365c` for errors. The older names (`--bg`,
+`--brand`, `--accent`, `--danger`, `--line`, `--violet`, `--muted`) map onto
+these, so older components follow. Fonts: Readex Pro (interface, Latin and
+Arabic) and JetBrains Mono (code), self-hosted in `assets/fonts/` with
+`font-display: swap`.
+
+| Width | Effective layout |
 | --- | --- |
-| Above 1180px | Sidebar `minmax(230px,18rem)`, editor `minmax(360px,1fr)`, drawing `minmax(380px,1fr)`; learning area under editor/drawing; the sidebar spans both rows and ends level with the learning area |
-| Above 1180px, collapsed | Sidebar track 68px; editor/drawing retained |
-| 861-1180px | Sidebar `minmax(220px,280px)` plus one main column; drawing below editor in column 2; learning area spans both. Only when the learner expanded the sidebar (`tl.side.v1` = `0`) |
-| 861-1180px, collapsed (the default when `tl.side.v1` is absent, F-026) | Sidebar track 68px, editor and drawing side by side (`68px minmax(0,1fr) minmax(0,1fr)`); learning area under both |
-| <= 860px | One-column flow; the sidebar is a lesson picker and its level list (max-height 260px) opens with All lessons (F-026); the code area is 280px; drawing/learning area in column 1; debug controls stack |
+| Above 1180px | 56px header across; 76px rail fixed on the start side; the work area is `100dvh - 56px` high (600px minimum): lesson bar (68px), lesson strip, then the workbench with the code panel `minmax(0,560px)` and the drawing panel taking the rest, both at full height |
+| 861-1180px | 64px icon-only rail; tagline beside the name; code and drawing `1fr 1fr`; smaller rosettes; the save status is hidden |
+| <= 860px | The rail is a 64px bar fixed along the bottom; one column: lesson bar (only the current rosette), strip, code panel (code area 280px), drawing (360px); side panels cover the screen above the bar |
 
-The shell uses full available width and 10-18px clamped padding. The header
-is one slim row (F-025) and static at every width. Above 1180px the sidebar stretches over the editor,
-drawing and learning-area rows and its lesson list (`contain: size`) scrolls
-inside it; at 861-1180px its height is `calc(100dvh - 128px)` capped at 860px.
-The collapsed desktop sidebar is sticky at 16px. The editor viewport is fixed at 402px (280px at 860px and below, F-026), with
-16px monospace text, 24.8px line height, 15px top padding, and a 56px gutter
-allowance shared by text/gutter/highlights.
+The code board fills its panel's height between the toolbar and the results,
+with 16px monospace text, 24.8px line height, 15px top padding, and a 56px
+gutter allowance shared by text/gutter/highlights. Output/error panels are
+64px to 150px high. The drawing stage fills its panel (280px minimum); the
+graph paper is drawn by the stage background and centred on the start point.
 
-The drawing stage is `clamp(420px,58dvh,640px)` with a 420px minimum above
-860px. On smaller screens it is 430px with a 380px minimum. Output/error
-panels have a 112px minimum and 230px maximum height, reduced to a 190px
-maximum on smaller screens. Learning panels scroll at a 430px maximum.
+Skulpt sizes its canvases from the stage when a run starts. They keep that
+size and are centred in `#target`, so a later change in the stage's size crops
+or pads the paper instead of stretching the drawing. The New output chip and
+the open Turtle list float over the paper and never change the stage's size;
+the success nudge takes the place of the More link in the lesson strip, so a
+run does not move the workbench.
 
-The robot buddy (F-024) is `position: fixed` (z-index 40, the toast 50, dialogs
-in the top layer): 76×84 px, 58×64 px at 860 px and below, 16 px (10 px) from
-the bottom and the right edge, or the left edge in RTL. A dragged position is
-stored as a fraction of the space the robot can move in, so it stays fully
-inside the window after a resize. The footer reserves `padding-inline-end` so
-its links are not under the dock. At 1280 px the dock covers the drawing stage's
-bottom-right corner; learners can drag or hide it.
+Side panels are `position: fixed` under the header next to the rail (z-index
+26, backdrop 25, rail 27, header 28, menus 30). The robot buddy (F-024) is
+`position: fixed` (z-index 40, the toast 50, dialogs in the top layer): 64×72
+px at the bottom of the rail above High contrast (52×58 px at 1180px and
+below; 10px from the end edge above the bottom bar on phones). A dragged
+position is stored as a fraction of the space the robot can move in, so it
+stays fully inside the window after a resize.
 
-Print styles hide header, grid workspace, footer, tabs, and learning heading, then
-show the separate syntax sheet. The robot buddy, its menu and bubble are hidden too. Interactive screen and print layouts are
-different deliverables.
+Print styles hide the header, rail, work area, panels and footer, then show the
+separate syntax sheet. The robot buddy, its menu and bubble are hidden too.
+Interactive screen and print layouts are different deliverables.
 
 ## 12. Technical organization and operating constraints
 
@@ -1134,6 +1143,7 @@ Function/constant names are better long-term search anchors.
 | Drawing/zoom/coordinates | `resetCanvas`, `clampZoom`, `applyZoom`, `drawCoordinateOverlay`, `applyCoordinates`, `clearDrawing`, `stageToTurtle`, `applyPointer`, `togglePointer`, `renderTurtles`, `clearTurtles` (F-022), lines 1323-1332 |
 | Python lifecycle and errors | `output`, `builtinRead`, `nextFrame`, `run`, `friendly`, `stop`, `setRun`, lines 1333-1341 |
 | Robot buddy (F-024) | `BUDDY_SVG`, `BUDDY_PARTS`, `BUDDY_DEFAULT`, `sanitizeBuddy`, `loadBuddy`, `saveBuddy`, `effectiveBuddy`, `renderBuddy`, `buddyUI`, `buddySay`, `buddyHush`, `buddyClose`, `buddyBusy`, `buddySpot`, `buddyHop`, `buddyHome`, `buddyHomeRect`, `buddyFollow`, `buddyEvent`, `buddyDrain`, `buddyTip`, `buddyTipHop`, `buddySeen`, `buddyIdleWatch`, `buddyQuietToggle`, `TOUR`, `tourStep`, `tourAction`, `startTour`, `endTour`, `maybeStartTour`, `buddyMenu`, `buddyApplyPos`, `buddySetPx`, `buddyDown`/`buddyDragMove`/`buddyUp` (drag), `buddyMoveStart`/`buddyMoveEnd`/`buddyKey` (keyboard move), `buddyCustomize`, `buddyDialogDone`, `buddyTeacher`, `buddyBind`, `buddyInit` (just before `init`) |
+| Girih workbench (F-033) | `rosettesUI`, `kitePath`, `KITE`, `freshDone` (rosettes); `PANELS`, `panelOpen`, `panelOf`, `navUI`, `openPanel`, `closePanel`, `togglePanel`, `openLearnTab` (side panels); `stepLesson`, `sizeLessonSelect` (lesson bar); `modeUI`, `setMode` (run-mode switch); fonts in `assets/fonts/` (`FONTS` in `tools/build-offline.mjs`) |
 | Export/integration/startup | `copyCode`, `py`, `imgFromSvg`, `png`, `bind`, `init`, lines 1342-1348 |
 | Offline bundle generation | `tools/build-offline.mjs` (`LIBS`, `offlineHtml`); output in `offline/` |
 
@@ -1309,6 +1319,7 @@ for the limitations above.
 | Step status (F-029) | Paused banner and hint while paused in both languages, still paused after Next step, running after Continue; Variables under the code without pushing it down; high contrast; axe while paused (covered by `tests/step-debugger.spec.js`, `tests/a11y.spec.js`) |
 | Phone and tablet flow (F-026) | Lesson picker, All lessons and Run on the first screen at 390 and 800 px in both languages; a stored collapsed sidebar on a phone; the jump to the drawing and Back to code (both languages), hidden on edit; no jump after an error, in Step mode, while `input()` waits, when the stage is in view or above 860 px; instant jump with reduced motion; code beside drawing at 1024 px by default, the expanded choice stored and respected, nothing changed at 1280 px; axe at 390 and 1024 px (covered by `tests/responsive.spec.js`, `tests/a11y.spec.js`) |
 | Calmer first screen (F-025) | Header at most 72 px and one-row drawing controls at 1280 and 1440 px in both languages; Copy, Export, XY, Pointer and Save PNG from the More and Tools menus; XY/Pointer `aria-checked`, persistence and the Tools indicator in both languages; menu keyboard, Esc focus return, one menu at a time with the robot menu, closed by a click outside, Tab, a run or a language switch; menus inside the viewport at 390, 800 and 1280 px; print; axe with each menu open (covered by `tests/toolbars.spec.js`, `tests/a11y.spec.js`) |
+| Girih workbench (F-033) | At 1440/1280/1024 px in both languages the frame, lesson bar, whole code board and drawing fit the window and the paper fills its pane; each rail button opens its panel (tabs, title, focus) and Esc, close, a second press and the backdrop close it; rosettes (one petal per lesson, progress, reload, reset); previous/next; choosing a lesson in the panel; the run-mode radio group; Run and frame colours; same-origin fonts; Robo in the rail (`tests/workbench.spec.js`) |
 | Robot buddy (F-024) | Dock side per language, menu by mouse and keyboard, Customize preview/Save/Cancel, plain-text names and default per language, badge unlocks and reset behavior, malformed `tl.buddy.v1`, drag with click threshold and persistence, clamping on resize, keyboard move, Return to corner, Hide and the Teacher switch, print, axe with menu/dialog/bubble in both languages; welcome tour steps, hops beside each target, name field, Back/Next/Skip/✕/Esc, persistence, Replay, deep link, Arabic at 800 px, no drag during the tour, axe on tour steps; first-run and first-error tips beside their targets and only once, no tip during a Step run, completion and badge messages with Try it on, level welcome once, menu placement while away, Quiet mode, idle nudge timing with a fake clock (covered by `tests/buddy.spec.js`) |
 | Persistence resilience | Malformed JSON, non-array progress, duplicate/invalid indexes, fractional selection, invalid mode/speed/zoom, empty draft, storage denial/quota, multiple tabs |
 
