@@ -208,3 +208,39 @@ for (const lang of ["en", "ar"]) {
     expect(await bg(page, "#rail .railLine.error")).toBe("rgb(214, 54, 92)");
   });
 }
+
+// F-034: the error is said once (the banner); the Errors tab counts it and holds only Technical details.
+for (const lang of ["en", "ar"]) {
+  test(`F-034: one message, an "Errors · 1" tab with Technical details, and the count clears (${lang})`, async ({ page }) => {
+    await page.addInitScript(() => { window.__said = []; });
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    await page.evaluate(() => { const a = announce; window.announce = (m) => { window.__said.push(m); a(m); }; });
+    await selectLesson(page, 12);
+    await runAndWait(page);
+    const title = await t(page, "friendlyTitle"), msg = (await t(page, "friendlyColon")).replace(/`/g, "");
+    await expect(page.locator("#debugInfo")).toContainText(msg);
+    expect(await page.locator("#err").textContent()).not.toContain(title);
+    expect(await page.locator("#err").textContent()).not.toContain(msg);
+    await expect(page.locator("#err details.errDetails")).not.toHaveAttribute("open", "");
+    await expect(page.locator("#err details.errDetails pre")).not.toBeEmpty();
+    const tab = page.locator('.runTabs [data-run-tab="errors"]');
+    await expect(tab).toHaveText(await page.evaluate(() => T("errorsCount")(1)));
+    await expect(tab).toHaveClass(/\bactive\b/);
+    expect(await tab.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(159, 18, 57)");
+    const said = await page.evaluate(() => window.__said.filter((m) => m && m.includes(T("friendlyTitle"))));
+    expect(said.length, "announced once").toBe(1);
+    await page.selectOption("#langSelect", lang === "ar" ? "en" : "ar");
+    await expect(tab).toHaveText(await page.evaluate(() => T("errorsCount")(1)));
+    await page.selectOption("#langSelect", lang);
+    await selectLesson(page, 11); // a lesson change clears it
+    await expect(tab).toHaveText(await t(page, "errorsTab"));
+    await expect(tab).not.toHaveClass(/\bhas-error\b/);
+    await expect(page.locator("#err")).toHaveText(await t(page, "noErrors"));
+    await selectLesson(page, 12);
+    await runAndWait(page);
+    await expect(tab).toHaveText(await page.evaluate(() => T("errorsCount")(1)));
+    await page.fill("#code", "import turtle\nt = turtle.Turtle()\nt.forward(20)\n");
+    await runAndWait(page); // a successful run clears it
+    await expect(tab).toHaveText(await t(page, "errorsTab"));
+  });
+}

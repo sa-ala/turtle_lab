@@ -409,7 +409,7 @@ for (const lang of ["en", "ar"]) {
     await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
     await selectLesson(page, 12);
     await runAndWait(page);
-    for (const sel of ["#debugInfo", "#err p"]) {
+    for (const sel of ["#debugInfo"]) { // F-034: the Errors panel no longer repeats the message
       await expect(page.locator(`${sel} code`)).toHaveText(":");
       expect(await page.locator(sel).textContent()).not.toContain("`");
     }

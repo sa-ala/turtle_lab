@@ -44,6 +44,7 @@ Forward-looking specs for agents and contributors. `SPEC.md` describes what exis
 | F-031 | The completion moment: the lesson card celebrates, one green action, light toasts | P2 | S | F-020, F-027 | — | Done |
 | F-032 | Robo stays clear of what it helps with: card no-go, passing tips, tucking at rest | P2 | S | F-024, F-028 | — | Done |
 | F-033 | Girih workbench: a new layout and look (indigo frame and rail, side panels, rosettes, code beside a full-height drawing, self-hosted fonts) | P1 | L | F-019 to F-032 | — | Done |
+| F-034 | The error is said once: the banner carries the message, the Errors tab counts it and holds Technical details | P2 | S | F-033, GAP-28 | 28 | Done |
 
 Suggested order: F-003, F-004, F-006 (independent quick wins) → F-001 → F-002 → F-005 → then P2 by maintainer preference.
 
@@ -426,3 +427,7 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 ## F-033 Girih workbench
 
 **Status: Done (PR 1: frame, side panels, lesson bar, desktop and tablet workbench; PR 2: phones, with the drawing under the code and a three-item bottom bar; PR 3: error, Step and completion states, and DESIGN.md rewritten).** Tests in `tests/workbench.spec.js`. Full spec: [docs/specs/F-033-girih-workbench.md](specs/F-033-girih-workbench.md). The maintainer asked for a new layout and a new look in one move, keeping Robo, the dark code board and the graph-paper drawing. Direction A (Girih workbench) was designed in Claude Design, reviewed in eight rounds of comments and approved on 2026-12-01. PR 2 brings the phone layout (drawing under the code, a bottom bar, no jump to the drawing); PR 3 aligns the error, Step and completion states with the boards and rewrites DESIGN.md from the build.
+
+## F-034 The error is said once
+
+**Status: Done.** Tests in `tests/workbench.spec.js`. Full spec: [docs/specs/F-034-error-once.md](specs/F-034-error-once.md). A cited departure from the F-033 finish review: after GAP-28 the friendly error appeared twice, in the banner and again in the Errors tab, taking about 150 px from the code board at 1024 px. The banner keeps the message; the Errors tab reads "Errors · 1" in pomegranate and holds only Technical details, as on the approved error board.
