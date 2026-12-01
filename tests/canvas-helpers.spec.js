@@ -1,5 +1,5 @@
 // Canvas helper tools: pointer coordinates and turtle state panel (ROADMAP F-022, SPEC.md §7.3, §8.3).
-import { test, expect, openApp, runAndWait, t, expectRunSucceeded, menuClick, setRunMode } from "./fixtures.js";
+import { test, expect, openApp, runAndWait, t, expectRunSucceeded, menuClick, setRunMode, selectLesson } from "./fixtures.js";
 
 // Screen point for turtle coordinates (x, y), from the target's center and the current zoom.
 const screenPoint = (page, x, y) => page.evaluate(([x, y]) => {
@@ -156,4 +156,40 @@ test("AC8: a new run never shows the previous run's turtle; Stop keeps the stopp
   await page.click("#stopTop");
   await page.waitForTimeout(400); // the old delayed clear ran at 150 ms
   expect((await panel(page)).map(([n]) => n)).toEqual(["z"]);
+});
+
+// F-036: the Turtle strip's summary line reads the first turtle, with the panel closed.
+const readout = (page) => page.locator("#turtleRead");
+for (const lang of ["en", "ar"]) {
+  test(`F-036: after a run the closed strip reads position, heading and pen (${lang})`, async ({ page }) => {
+    await openApp(page, lang === "ar" ? "/app.html#lang=ar" : "/app.html");
+    await expect(page.locator("#turtlePanel")).not.toHaveAttribute("open", "");
+    await expect(readout(page)).toBeEmpty();
+    await page.fill("#code", "import turtle\nt = turtle.Turtle()\nt.forward(50)\nt.left(90)\nt.penup()\nt.forward(20)\n");
+    await runAndWait(page);
+    const pen = await page.evaluate(() => T("turtlePen") + " " + T("penUp"));
+    await expect(readout(page)).toHaveText(`(50, 20) · 90° · ${pen}`);
+    await expect(readout(page).locator("bdi").first()).toHaveAttribute("dir", "ltr");
+    await expect(page.locator("#turtleName")).toHaveText(await t(page, "turtleTitle"));
+    await page.click("#turtleTitle"); // the panel still opens from the summary
+    await expect(page.locator("#turtleList")).toBeVisible();
+  });
+}
+
+test("F-036: the readout follows Step mode, counts extra turtles and clears with the lesson", async ({ page }) => {
+  await openApp(page);
+  await page.fill("#code", "import turtle\na = turtle.Turtle()\nb = turtle.Turtle()\na.forward(30)\na.forward(30)\n");
+  await setRunMode(page, "step");
+  await page.selectOption("#stepSpeed", "900");
+  const running = page.evaluate(() => run());
+  await page.waitForFunction(() => highlightLineNo === 5);
+  await page.click("#pauseBtn");
+  await page.waitForFunction(() => activeStepResolve !== null);
+  await expect(readout(page)).toContainText("(30, 0)"); // line 4 has run, line 5 is next
+  await expect(readout(page)).toContainText(await page.evaluate(() => T("turtleMore")(1)));
+  await page.click("#stopTop");
+  await running;
+  await expect(readout(page)).toContainText("(30, 0)"); // Stop keeps the last state (GAP-47)
+  await selectLesson(page, 2);
+  await expect(readout(page)).toBeEmpty();
 });
