@@ -26,7 +26,7 @@ for (let i = 0; i < PIECES; i++) {
 
 test("AC1, AC2: Gallery sits after Lessons in the rail and every card is complete in English and Arabic", async ({ page }) => {
   await openApp(page);
-  const rail = await page.locator("#navRail .navBtn").evaluateAll((els) => els.map((b) => b.id));
+  const rail = await page.locator("#navRail .navBtn:visible").evaluateAll((els) => els.map((b) => b.id));
   expect(rail.indexOf("navGallery")).toBe(rail.indexOf("navLessons") + 1); // F-033
   await openTab(page);
   await expect(page.locator(".learn .tab[data-tab='gallery']")).toHaveAttribute("aria-selected", "true");

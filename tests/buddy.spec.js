@@ -705,7 +705,7 @@ test.describe("F-032: at home the robot tucks away from the code", () => {
   });
 
   test("AC3: over the code it tucks against the edge; focus brings it back", async ({ page }) => {
-    await page.setViewportSize({ width: 800, height: 1000 });
+    await page.setViewportSize({ width: 800, height: 500 }); // F-033 PR 2: the phone Run row sits under the code, so a short window puts the corner over it
     await openApp(page, "/app.html#lang=ar");
     await page.evaluate(() => document.querySelector(".editwrap").scrollIntoView({ block: "end", behavior: "instant" }));
     await expect(page.locator("#buddyDock")).toHaveClass(/\btucked\b/);
@@ -720,7 +720,7 @@ test.describe("F-032: at home the robot tucks away from the code", () => {
 
   test("AC3: a robot the learner placed never tucks", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("tl.buddy.v1", JSON.stringify({ toured: true, quiet: true, seen: [], pos: { x: 0, y: 1 } })));
-    await page.setViewportSize({ width: 800, height: 1000 });
+    await page.setViewportSize({ width: 800, height: 500 }); // F-033 PR 2: the phone Run row sits under the code, so a short window puts the corner over it
     await openApp(page, "/app.html#lang=ar");
     await page.evaluate(() => document.querySelector(".editwrap").scrollIntoView({ block: "end", behavior: "instant" }));
     await page.waitForTimeout(200);

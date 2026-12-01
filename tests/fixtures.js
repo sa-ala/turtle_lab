@@ -73,10 +73,17 @@ export async function menuClick(page, sel) {
 // F-033: the Learning Area's tabs live in side panels opened from the rail (Lessons: This lesson, Challenge, All lessons;
 // Gallery; Projects; Help: Syntax help, Teacher & Parent; Badges). Open the tab's panel, then click the tab when the panel has a row.
 const PANEL_OF = { lesson: "#navLessons", challenge: "#navLessons", allLessonsPanel: "#navLessons", gallery: "#navGallery", projects: "#navProjects", syntax: "#navHelp", teacher: "#navHelp", badges: "#navBadges" };
+// On phones (≤ 860 px) only Lessons is in the bottom bar; the other sections open from its More menu (F-033 PR 2)
+export async function pressRail(page, sel) {
+  const b = page.locator(sel);
+  if (await b.isVisible()) return b.click();
+  await page.click("#navMore");
+  await page.click(`#navMoreMenu [data-panel="${await b.getAttribute("data-panel")}"]`);
+}
 export async function openLearnTab(page, id) {
   const tab = page.locator(`.learn .tab[data-tab="${id}"]`);
   if (!(await tab.isVisible())) {
-    if ((await page.locator(PANEL_OF[id]).getAttribute("aria-expanded")) !== "true" || !(await page.locator(`#${id}`).isVisible())) await page.click(PANEL_OF[id]);
+    if ((await page.locator(PANEL_OF[id]).getAttribute("aria-expanded")) !== "true" || !(await page.locator(`#${id}`).isVisible())) await pressRail(page, PANEL_OF[id]);
   }
   if (await tab.isVisible()) await tab.click();
   await expect(page.locator(`#${id}`)).toBeVisible();

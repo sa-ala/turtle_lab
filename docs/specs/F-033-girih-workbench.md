@@ -68,7 +68,7 @@ The maintainer asked for "a good shift": a new layout and a new look in one move
 
 - **≥ 1181 px**: as above.
 - **861–1180 px (tablet)**: rail 64 px with icons only (names as tooltips and accessible names), code and drawing side by side (about 45 / 55), tagline on one line.
-- **≤ 860 px (phone)**: header with the lesson title and progress; lesson card; code (13 px), Run row; the drawing under it filling the rest of the screen; a bottom bar with **Lessons**, **Code and drawing** and **More** (More opens Gallery, Projects, Help, Badges, High contrast). The F-026 jump to the drawing after a run and the Back to code button go away, because the drawing is already on screen.
+- **≤ 860 px (phone)**: a slim brand row and the lesson title and progress on the same indigo; lesson card; code (13 px), the Run row under it; the drawing under that, with the turtle's start on the first screen at 390 × 844; then Output and Errors. A bottom bar with **Lessons**, **Code and drawing** and **More** (More opens Gallery, Projects, Help, Badges, High contrast). The F-026 jump to the drawing after a run and the Back to code button go away, because the drawing is already on screen. The Run row and Output move in the DOM (not only visually), so the focus order matches what is seen.
 
 ### High contrast and RTL
 
@@ -107,7 +107,7 @@ The maintainer asked for "a good shift": a new layout and a new look in one move
 ## Phasing
 
 1. **PR 1, the frame and the desktop/tablet workbench**: tokens, fonts, header, rail, side panels, lesson bar with rosettes, lesson strip, workbench, Robo's home in the rail, HC and RTL for all of it. Phones keep a working one-column flow.
-2. **PR 2, phones**: the phone layout, bottom bar, and removal of the F-026 jump.
+2. **PR 2, phones**: the phone layout, bottom bar, and removal of the F-026 jump. Two choices made while building: the board's extra progress bar was left out (the current rosette and the count fit beside the lesson line, saving a row), and the drawing's controls float over the paper instead of taking a header row.
 3. **PR 3, states**: error, Step and completion states aligned with the boards, plus DESIGN.md rewritten from the built result.
 
 ## Acceptance criteria
@@ -126,6 +126,7 @@ The maintainer asked for "a good shift": a new layout and a new look in one move
 - Update `tests/fixtures.js` (`openLearnTab`, `openLearnMore`, run-mode helper) and every spec whose selectors moved.
 - New `tests/workbench.spec.js`: viewport fit at 1440/1280/1024, panels open/close/focus/Esc in both languages, rosette petals and names, drawing fills its pane, fonts are same-origin.
 - `tests/a11y.spec.js` gets the panel open states.
+- PR 2: `tests/responsive.spec.js` covers the phone order, the bottom bar, the More menu, Code and drawing, and no scroll after a run; `tests/a11y.spec.js` runs axe with the More menu open at 390 px. `openLearnTab()` reaches Gallery, Projects, Help and Badges through More on phones (`pressRail()` in `tests/fixtures.js`).
 - Manual: HC both languages, print sheet, < 860 px usable.
 
 ## Documentation updates

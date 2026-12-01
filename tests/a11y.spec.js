@@ -221,7 +221,7 @@ for (const lang of ["en", "ar"]) {
   });
 }
 
-// F-026 AC8 / F-033: the phone with the Lessons panel open and Back to code shown (390 px), and the tablet layout (1024 px).
+// F-026 AC8 / F-033: the phone with the Lessons panel open, after a run with the More menu open (390 px), and the tablet layout (1024 px).
 for (const lang of ["en", "ar"]) {
   test(`axe: phone and tablet layouts (${lang}) - F-026`, async ({ page }) => {
     test.slow(); // three axe passes plus a run
@@ -232,8 +232,9 @@ for (const lang of ["en", "ar"]) {
     expect(await seriousViolations(page), "390 px, lesson list open").toEqual([]);
     await page.click("#panelClose");
     await runAndWait(page);
-    await expect(page.locator("#backToCode")).toBeVisible();
-    expect(await seriousViolations(page), "390 px, Back to code").toEqual([]);
+    await page.click("#navMore");
+    await expect(page.locator("#navMoreMenu")).toBeVisible();
+    expect(await seriousViolations(page), "390 px, after a run, More menu open").toEqual([]);
     await page.setViewportSize({ width: 1024, height: 768 });
     await openApp(page, url);
     expect(await seriousViolations(page), "1024 px").toEqual([]);
