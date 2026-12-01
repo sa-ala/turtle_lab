@@ -53,8 +53,8 @@ test("lesson 13 fails on the missing colon with a red line; adding the colon fix
   await selectLesson(page, 12);
   await runAndWait(page);
 
-  await expect(page.locator("#err h3")).toHaveText(await t(page, "friendlyTitle"));
-  await expect(page.locator("#err p")).toContainText("5");
+  await expect(page.locator("#debugInfo strong")).toHaveText(await t(page, "friendlyTitle")); // F-034: the message is said once, in the banner
+  await expect(page.locator("#debugInfo")).toContainText("5");
   await expect(page.locator("#rail .railLine.error")).toHaveText("5");
   await expect(page.locator("#err details pre")).not.toBeEmpty();
   await expect(page.locator("#runBtn")).toBeEnabled();
@@ -71,7 +71,7 @@ test("lesson 14 fails on the unindented loop body with a red line (§7.4)", asyn
   await openApp(page);
   await selectLesson(page, 13);
   await runAndWait(page);
-  await expect(page.locator("#err h3")).toHaveText(await t(page, "friendlyTitle"));
+  await expect(page.locator("#debugInfo strong")).toHaveText(await t(page, "friendlyTitle"));
   await expect(page.locator("#rail .railLine.error")).toHaveText("6");
   await expect(page.locator("#runBtn")).toBeEnabled();
 });
@@ -83,7 +83,7 @@ for (const [index, key] of [[12, "friendlyColon"], [13, "friendlyIndent"]]) {
     await openApp(page);
     await selectLesson(page, index);
     await runAndWait(page);
-    await expect(page.locator("#err p")).toContainText((await t(page, key)).replace(/`/g, ""), { timeout: 2_000 }); // GAP-48: `code` renders as <code>
+    await expect(page.locator("#debugInfo")).toContainText((await t(page, key)).replace(/`/g, ""), { timeout: 2_000 }); // GAP-48: `code` renders as <code>; F-034: in the banner only
   });
 }
 

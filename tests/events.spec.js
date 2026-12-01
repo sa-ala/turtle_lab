@@ -119,7 +119,8 @@ test("AC7: an error inside a handler is shown on its line and ends the run", asy
   await page.fill("#code", "import turtle\nscreen = turtle.Screen()\ndef tick():\n    print('before')\n    x = 1 / 0\nscreen.ontimer(tick, 100)\n");
   await page.evaluate(() => run()); // the timer may fail before the listening banner can be read, so wait for the error itself
   await expect(page.locator("#out")).toContainText("before");
-  await expect(page.locator("#err")).toContainText(await t(page, "friendlyTitle"));
+  await expect(page.locator("#debugInfo")).toContainText(await t(page, "friendlyTitle")); // F-034: the banner carries the message
+  await expect(page.locator("#err details pre")).not.toBeEmpty();
   await expect(page.locator("#runBtn")).toBeEnabled();
   await expect(page.locator("#stopTop")).toBeDisabled();
   await expect(page.locator("#rail .railLine.error")).toHaveText("5");
