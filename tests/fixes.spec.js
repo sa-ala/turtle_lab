@@ -437,3 +437,30 @@ test("GAP-49: the welcome tour rings its target and ends with Run focused at the
   await expect(page.locator("#runBtn")).toBeFocused();
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
+
+// GAP-50: no element renders an old-palette colour (pre-F-033 navy, green, violet, berry, hairline and washes) in any panel.
+test("GAP-50: nothing on screen uses the old palette, in any panel or menu", async ({ page }) => {
+  await openApp(page);
+  const OLD = ["rgb(238, 244, 255)", "rgb(20, 33, 61)", "rgb(89, 101, 121)", "rgb(29, 167, 128)", "rgb(108, 99, 255)", "rgb(239, 71, 111)", "rgb(217, 225, 242)", "rgb(245, 247, 255)", "rgb(248, 250, 252)", "rgb(16, 24, 39)"];
+  const scan = () => page.evaluate((OLD) => {
+    const hits = [];
+    for (const el of document.querySelectorAll("body *")) {
+      if (!el.getClientRects().length) continue;
+      const cs = getComputedStyle(el);
+      for (const prop of ["backgroundColor", "color", "borderTopColor", "fill", "stroke"]) {
+        if (!OLD.includes(cs[prop]) || (prop === "borderTopColor" && cs.borderTopWidth === "0px")) continue;
+        hits.push(`${el.id || el.className || el.tagName} ${prop} ${cs[prop]}`);
+      }
+    }
+    return hits;
+  }, OLD);
+  const found = [...(await scan())];
+  for (const g of ["lessons", "gallery", "projects", "help", "badges"]) {
+    await page.evaluate((g) => openPanel(g), g);
+    found.push(...(await scan()));
+  }
+  await page.evaluate(() => { closePanel(false); buddy.pos = { x: 0.5, y: 0.5 }; buddyApplyPos(); });
+  await expect(page.locator("#buddyDock")).toHaveClass(/\bplaced\b/);
+  found.push(...(await scan())); // Robo away from his dock
+  expect(found).toEqual([]);
+});

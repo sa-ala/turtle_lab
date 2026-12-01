@@ -10,7 +10,7 @@ approved roadmap or a guarantee of browser compatibility.
 | Attribute | Baseline |
 | --- | --- |
 | Review date | 2026-12-01 |
-| Source revision | `a27e165` (F-033 done, DESIGN.md compacted) plus GAP-47 to GAP-49 (Stop keeps the drawing, error copy, tour target and ending) |
+| Source revision | `d2110bc` (GAP-47 to GAP-49) plus GAP-50 (palette drift after F-033) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -1087,7 +1087,7 @@ override earlier ones, so read the cascade before changing dimensions.
 Palette (F-033): an indigo ramp from `#070a1f` to `#f4f5fb` (`--g-950` to
 `--g-50`); the frame `#1b2160`; the code board `#0f1433`; turquoise `#14b8a6`
 for Run (ink text `#070a1f`); saffron `#f5a524` for the challenge and the
-current level; pomegranate `#d6365c` for errors. The older names (`--bg`,
+current level; pomegranate `#d6365c` for errors. Tints used more than once are tokens too (`--g-wash`, `--g-gutter`, `--g-grid-major`, `--g-run-wash`, `--g-run-edge`, `--g-saffron-glow`, `--g-saffron-done-ink`, `--g-pom-edge`; GAP-50). The older names (`--bg`,
 `--brand`, `--accent`, `--danger`, `--line`, `--violet`, `--muted`) map onto
 these, so older components follow. Fonts: Readex Pro (interface, Latin and
 Arabic) and JetBrains Mono (code), self-hosted in `assets/fonts/` with
@@ -1277,6 +1277,7 @@ filing or implementing a fix.
 | GAP-43 | **Fixed.** "No errors. The turtle understood your code!" sat on the error-pink Errors panel | The panel is neutral (Pill Wash) and berry only when it holds an error (`.err:has(h3)` for a friendly error, `:has(button)` for Python failing to load). `tests/fixes.spec.js` |
 | GAP-44 | **Fixed.** The paused banner read "Paused before line N … Python is reading this instruction", which contradicts itself; the Ctrl+Enter hint showed on touch screens | "Paused. Line N runs next: …" (`pausedLine`); the hint is hidden under `(hover: none) and (pointer: coarse)`. `tests/fixes.spec.js` |
 | GAP-45 | **Fixed.** The collapsed lesson rail (861-1180 px) was a bare 📚 | The button shows 📚 with a small visible "Lessons" / "الدروس" (`lessonsWord`). `tests/fixes.spec.js` |
+| GAP-50 | **Fixed.** Drift left after F-033, found while documenting it: eight tints reused as raw hex in the F-033 block, and old-palette colours still rendering (the #eef4ff wash on Gallery level pills, Syntax Help tags and menu and level hovers, the old #101827 code background in Syntax Help, and Robo's old navy outline once moved off his dock) | Named tokens (`--g-wash`, `--g-gutter`, `--g-grid-major`, `--g-run-wash`, `--g-run-edge`, `--g-saffron-glow`, `--g-saffron-done-ink`, `--g-pom-edge`) and indigo replacements; covered by `tests/fixes.spec.js`, which scans every panel and Robo off the dock for old-palette colours. Robo's own body colour stays his |
 | GAP-47 | **Fixed.** Stop was shown as an error (pomegranate banner, Errors tab, "try a smaller loop") and erased the drawing 150 ms later | Stop is neutral, stays on Output and keeps the drawing; covered by `tests/fixes.spec.js` (Normal and Step) |
 | GAP-48 | **Fixed.** Error copy hedged ("expected a colon or found syntax it could not read") and showed literal backticks, in both languages; lesson 13's Arabic topic ended in a stray colon | A missing colon has its own message (`friendlyColon`); `code` spans render as `<code>` in the banner and the Errors tab and are not read out; the topic says "missing colon"; covered by `tests/fixes.spec.js` |
 | GAP-49 | **Fixed.** The welcome tour highlighted nothing and ended scrolled down with focus on the page | Each step rings its area; ending from the bubble returns to the top with Run focused; covered by `tests/fixes.spec.js` |

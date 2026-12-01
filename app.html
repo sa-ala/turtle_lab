@@ -2175,6 +2175,8 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
         --g-run: #14b8a6; --g-run-hover: #0d9f90; --g-run-ink: #070a1f;
         --g-saffron: #f5a524; --g-saffron-ink: #92400e; --g-saffron-bg: #fff8ea; --g-saffron-label: #b45309;
         --g-pom: #d6365c; --g-pom-ink: #9f1239; --g-pom-bg: #fdecef; --g-win: #0f6b62;
+        --g-wash: #eef0fb; --g-gutter: #0b1029; --g-grid-major: #a7e9df; --g-run-wash: #eafaf7; --g-run-edge: #99e2d8;
+        --g-saffron-glow: #fff3dc; --g-saffron-done-ink: #3b1d00; --g-pom-edge: #f0b4c3;
         --frame: var(--g-800); --barH: 56px; --railW: 76px;
         --bg: var(--g-50); --card: #fff; --ink: var(--g-900); --muted: var(--g-600); --brand: var(--g-run); --brand2: var(--g-win);
         --accent: var(--g-saffron); --violet: var(--g-600); --danger: var(--g-pom); --line: var(--g-100);
@@ -2223,7 +2225,6 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     .buddyDock { position: fixed; z-index: 40; width: 64px; height: 72px; left: calc((var(--railW) - 64px) / 2); right: auto; bottom: 64px }
     [dir="rtl"] .buddyDock { left: auto; right: calc((var(--railW) - 64px) / 2) }
     .buddyDock.placed { right: auto; bottom: auto }
-    .buddyDock:not(.placed) .buddySvg { --buddy-line: #0f1433 }
     .buddyTab { bottom: 70px }
 
     /* the work area fills the window under the header */
@@ -2247,7 +2248,7 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     .rosette .rTodo { fill: none; stroke: var(--g-200); stroke-width: 1.1; stroke-linejoin: round }
     .rosette .rFresh { fill: var(--g-saffron); stroke: var(--g-saffron-ink); stroke-width: .8 }
     .rosette.cur { width: 38px; height: 38px }
-    .rosette.cur circle { fill: #fff3dc; stroke: var(--g-saffron); stroke-width: 1.5 }
+    .rosette.cur circle { fill: var(--g-saffron-glow); stroke: var(--g-saffron); stroke-width: 1.5 }
     .rosette.cur .rDone { fill: var(--g-saffron) }
     .rosette.cur .rTodo { stroke: var(--g-saffron) }
     .lbCount { font-size: 13px; font-weight: 600; color: var(--g-700); font-variant-numeric: tabular-nums; white-space: nowrap }
@@ -2273,7 +2274,7 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     .lessonCard .lcActions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 }
     .lessonCard .lcActions .lcDone, #done.lcDone { height: 40px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--g-saffron); background: var(--g-saffron-bg); color: var(--g-saffron-ink); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; box-shadow: none }
     .lessonCard .lcActions .lcDone::before, #done.lcDone::before { content: ""; width: 12px; height: 12px; border: 2px solid currentColor; border-radius: 4px; flex: none }
-    .lessonCard .lcActions .lcDone.done, #done.lcDone.done { background: var(--g-saffron); color: #3b1d00; cursor: default }
+    .lessonCard .lcActions .lcDone.done, #done.lcDone.done { background: var(--g-saffron); color: var(--g-saffron-done-ink); cursor: default }
     .lessonCard .lcActions .lcDone.done::before, #done.lcDone.done::before { width: 16px; height: 16px; border: 0; border-radius: 0; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat }
     .lessonCard.nudge .lcActions .lcDone { box-shadow: 0 0 0 4px rgba(245, 165, 36, .35) }
     .lessonCard .lcActions .lcNext { height: 42px; min-height: 42px; padding: 0 18px; border-radius: 999px; background: var(--g-800); color: #fff; font-size: 14px; font-weight: 600 }
@@ -2292,10 +2293,10 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     #runBtn { height: 42px; min-height: 42px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--g-run); color: var(--g-run-ink); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px }
     #runBtn::before { content: ""; width: 11px; height: 12px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); flex: none }
     #runBtn:not(:disabled):hover { background: var(--g-run-hover) }
-    #stopTop { height: 42px; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid #f0b4c3; background: #fff; color: var(--g-pom-ink); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; opacity: 1; filter: none }
+    #stopTop { height: 42px; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--g-pom-edge); background: #fff; color: var(--g-pom-ink); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; opacity: 1; filter: none }
     #stopTop::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: currentColor; flex: none }
     #stopTop:disabled { border-color: var(--g-100); background: var(--g-50); color: var(--g-500); opacity: 1; filter: none }
-    .modeSwitch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #eef0fb }
+    .modeSwitch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--g-wash) }
     .modeSwitch button { height: 34px; min-height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: transparent; color: var(--g-600); font-size: 13px; font-weight: 500 }
     .modeSwitch button[aria-checked="true"] { background: #fff; color: var(--g-900); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 20, 51, .14) }
     .modeSwitch button:disabled { opacity: .55; filter: none }
@@ -2306,12 +2307,12 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     .editor .stepRow { padding: 0 12px; gap: 8px }
     .editor .stepRow:has(.debugInfo:not([hidden])), .editor .stepRow:has(.debugbar:not([hidden])) { padding: 8px 12px }
     .debugInfo { border-radius: 10px; border-color: var(--g-100); background: var(--g-50); font-size: 14px; min-height: 0; padding: 8px 12px }
-    .debugInfo.running { border-color: var(--g-300); background: #eef0fb }
-    .debugInfo.success { border-color: #99e2d8; background: #eafaf7 }
+    .debugInfo.running { border-color: var(--g-300); background: var(--g-wash) }
+    .debugInfo.success { border-color: var(--g-run-edge); background: var(--g-run-wash) }
     .debugInfo.error { border-color: var(--g-pom); background: var(--g-pom-bg) }
     .debugInfo.paused { border-color: var(--g-saffron); background: var(--g-saffron-bg); color: var(--g-saffron-ink) }
     .editor .editwrap { flex: 1 1 auto; height: auto; min-height: 160px; background: var(--g-900) }
-    .editwrap .rail { background: #0b1029; color: var(--g-400) }
+    .editwrap .rail { background: var(--g-gutter); color: var(--g-400) }
     .editwrap textarea { color: var(--g-100); caret-color: #fff; scrollbar-color: var(--g-600) var(--g-900) }
     .editor .varsPanel { flex: none; margin: 0; padding: 8px 12px; border: 0; border-top: 1px solid var(--g-100); border-radius: 0; background: #fff }
     .editor .varsPanel h3 { margin: 0 0 4px; font-size: 13px; color: var(--g-saffron-ink) }
@@ -2329,7 +2330,7 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     .editorResults .out, .editorResults .err { min-height: 64px; max-height: 150px; border-radius: 10px; padding: 10px 12px; font-size: 14px }
     .out { background: var(--g-50); color: var(--g-900); border: 1px solid var(--g-100) }
     .err { background: var(--g-50); color: var(--g-900); border: 1px solid var(--g-100) }
-    .err:has(h3), .err:has(button) { background: var(--g-pom-bg); border-color: #f0b4c3 }
+    .err:has(h3), .err:has(button) { background: var(--g-pom-bg); border-color: var(--g-pom-edge) }
 
     /* the drawing: graph paper fills the pane, major lines every 100 through the turtle's start */
     .canvas .head { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 8px 12px 8px 18px; border-bottom: 1px solid var(--g-100); flex: none }
@@ -2343,7 +2344,7 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     .zoomLabel { min-width: 46px; color: var(--g-900); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums }
     .stagewrap { flex: 1 1 auto; min-height: 0; display: flex; padding: 0; background: none }
     #stage { position: relative; overflow: hidden; flex: 1 1 auto; width: 100%; height: auto; min-height: 280px; border: 0; border-radius: 0; box-shadow: none; background-color: #fff;
-        background-image: linear-gradient(#a7e9df 1px, transparent 1px), linear-gradient(90deg, #a7e9df 1px, transparent 1px), linear-gradient(var(--g-100) 1px, transparent 1px), linear-gradient(90deg, var(--g-100) 1px, transparent 1px);
+        background-image: linear-gradient(var(--g-grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--g-grid-major) 1px, transparent 1px), linear-gradient(var(--g-100) 1px, transparent 1px), linear-gradient(90deg, var(--g-100) 1px, transparent 1px);
         background-size: 100px 100px, 100px 100px, 10px 10px, 10px 10px;
         background-position: calc(50% + 50px) calc(50% + 50px), calc(50% + 50px) calc(50% + 50px), calc(50% + 5px) calc(50% + 5px), calc(50% + 5px) calc(50% + 5px) }
     /* Skulpt sizes its canvases once per run. They keep that size, centred on the start point, so a later layout change (a nudge line,
@@ -2394,9 +2395,9 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     .sidePanel .lessons { padding: 0; overflow: visible }
     .sidePanel .lesson { min-height: 40px; padding: 6px 8px; border-radius: 10px; font-weight: 500 }
     .sidePanel .lesson:hover { background: var(--g-50) }
-    .sidePanel .lesson.active { background: #fff3dc; color: var(--g-900); font-weight: 600 }
+    .sidePanel .lesson.active { background: var(--g-saffron-glow); color: var(--g-900); font-weight: 600 }
     .sidePanel .num { width: 26px; height: 26px; background: var(--g-100); color: var(--g-700); font-size: 12px }
-    .sidePanel .lesson.active .num { background: var(--g-saffron); color: #3b1d00 }
+    .sidePanel .lesson.active .num { background: var(--g-saffron); color: var(--g-saffron-done-ink) }
     .exampleRow { display: flex; flex-direction: column; gap: 6px; padding: 0 18px 18px }
     .exampleRow[hidden] { display: none }
     .exampleRow label { font-weight: 600; font-size: 14px }
@@ -2450,7 +2451,7 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     .stepControls button:disabled { border-style: dashed; border-color: var(--g-200); background: transparent; color: var(--g-500) }
     .editwrap .railLine { border-radius: 0 }
     .editwrap .rail { padding-bottom: 48px } /* the gutter copies the code's scrollTop, so it must be able to scroll at least as far (the code has bottom padding and may have a scrollbar) */
-    .railLine.current { background: var(--g-saffron); color: #3b1d00; font-weight: 700 }
+    .railLine.current { background: var(--g-saffron); color: var(--g-saffron-done-ink); font-weight: 700 }
     .codeLineHL.current { background: rgba(245, 165, 36, .2); box-shadow: inset 0 0 0 1px rgba(245, 165, 36, .6) }
     .railLine.error { background: var(--g-pom); color: #fff; font-weight: 700 }
     .codeLineHL.error { background: rgba(214, 54, 92, .32); box-shadow: none }
@@ -2469,6 +2470,11 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     .err p code { padding: 0 5px; border-radius: 5px; background: rgba(255, 255, 255, .75); font: 600 .92em var(--mono) }
     /* the welcome tour rings the area each step talks about (saffron: the current thing) */
     .tourTarget { outline: 3px solid var(--g-saffron); outline-offset: 3px; border-radius: 12px }
+    /* GAP-50: old-palette tints that still rendered (pill and tag wash, Syntax Help code, menu and level hovers, Robo's line) */
+    .pill, .cat { background: var(--g-wash) }
+    .learn pre, .sidePanel pre { background: var(--g-900) }
+    .toolMenu button:hover, .toolMenu button:focus-visible, .lessons .level:hover, .lessons .level:focus-visible { background: var(--g-wash) }
+    .buddySvg { --buddy-line: var(--g-900) }
     .varsPanel .vChanged { padding: 0 6px; border-radius: 999px; background: var(--g-saffron-bg); color: var(--g-saffron-ink); font: 600 11px/1.6 var(--sans) }
 
     /* phones (F-033 PR 2): one column in the order of the loop (lesson, code, Run, drawing, output) under an indigo header,
