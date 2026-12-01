@@ -53,7 +53,7 @@ test("AC2: Stop while waiting ends the run, hides the field, and Run works again
   await page.click("#stopTop");
   expect(await settled(page)).toBe("settled");
   await expect(page.locator("#inputRow")).toBeHidden();
-  await expect(page.locator("#err")).toHaveText(await t(page, "stopped"));
+  await expect(page.locator("#debugInfo")).toHaveText(await t(page, "stopped")); // GAP-47: Stop is not an error
   await expect(page.locator("#runBtn")).toBeEnabled();
   await page.fill("#code", "print('next run')\n");
   await page.evaluate(() => run());

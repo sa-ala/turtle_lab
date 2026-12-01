@@ -78,12 +78,12 @@ test("lesson 14 fails on the unindented loop body with a red line (§7.4)", asyn
 
 // GAP-25 (fixed by F-006): Skulpt 1.2.0 reports both mistakes as "SyntaxError: bad input on line N";
 // friendly() inspects the reported and previous lines to choose the colon or indentation guidance.
-for (const [index, key] of [[12, "friendlySyntax"], [13, "friendlyIndent"]]) {
+for (const [index, key] of [[12, "friendlyColon"], [13, "friendlyIndent"]]) {
   test(`lesson ${index + 1} shows its specific ${key} guidance (GAP-25)`, async ({ page }) => {
     await openApp(page);
     await selectLesson(page, index);
     await runAndWait(page);
-    await expect(page.locator("#err p")).toContainText(await t(page, key), { timeout: 2_000 });
+    await expect(page.locator("#err p")).toContainText((await t(page, key)).replace(/`/g, ""), { timeout: 2_000 }); // GAP-48: `code` renders as <code>
   });
 }
 
@@ -117,7 +117,7 @@ test("Step-by-step highlights lines in order, Stop re-enables Run, and Run works
   await expect(page.locator("#runBtn")).toBeEnabled();
   await expect(page.locator("#runBtn")).toBeEnabled();
   await expect(page.locator("#stopTop")).toBeDisabled();
-  await expect(page.locator("#err")).toHaveText(await t(page, "stopped"));
+  await expect(page.locator("#debugInfo")).toHaveText(await t(page, "stopped")); // GAP-47: Stop is not an error
   await expect(page.locator("#rail .railLine.current")).toHaveCount(0);
 
   // No further steps after Stop.

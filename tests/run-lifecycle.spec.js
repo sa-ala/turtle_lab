@@ -56,7 +56,7 @@ test("AC3: Stop in Step mode settles the paused run; no timers or further highli
   await expect(page.locator("#rail .railLine.current")).toHaveCount(0);
   await page.waitForTimeout(1200); // longer than one 900 ms step
   await expect(page.locator("#rail .railLine.current")).toHaveCount(0);
-  await expect(page.locator("#err")).toHaveText(await t(page, "stopped"));
+  await expect(page.locator("#debugInfo")).toHaveText(await t(page, "stopped")); // GAP-47: Stop is not an error
 });
 
 // AC4 and the related actions from the F-005 scope: each stops the run first, does its job, and Run works immediately.
