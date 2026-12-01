@@ -20,6 +20,5 @@ Approved boards (private Claude Design canvas): https://claude.ai/artifact/4KfuU
 
 ## Cited departures from the boards (finish review, 2026-12-01)
 
-- Turtle strip: the main board shows a live x / y / heading / pen line; the build keeps the F-022 panel (a "Turtle" summary with a chevron that opens the list).
 - Lesson number: the title keeps "16." because it is the lesson picker and the list needs numbers; the meta line drops "Lesson 16" instead.
 - Language stays a dropdown; on phones the board's extra progress bar is left out and the drawing controls float over the paper; the error board's "Need a hint?" button and dashed colon marker are not built.

@@ -46,6 +46,7 @@ Forward-looking specs for agents and contributors. `SPEC.md` describes what exis
 | F-033 | Girih workbench: a new layout and look (indigo frame and rail, side panels, rosettes, code beside a full-height drawing, self-hosted fonts) | P1 | L | F-019 to F-032 | — | Done |
 | F-034 | The error is said once: the banner carries the message, the Errors tab counts it and holds Technical details | P2 | S | F-033, GAP-28 | 28 | Done |
 | F-035 | Syntax colours on the code board (keywords, builtins, numbers, strings, comments) | P2 | S | F-033 | — | Done |
+| F-036 | The Turtle strip reads the turtle: position, heading and pen on the closed strip | P3 | S | F-022, F-033 | — | Done |
 
 Suggested order: F-003, F-004, F-006 (independent quick wins) → F-001 → F-002 → F-005 → then P2 by maintainer preference.
 
@@ -436,3 +437,7 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 ## F-035 Syntax colours on the code board
 
 **Status: Done.** Tests in `tests/workbench.spec.js`. Full spec: [docs/specs/F-035-syntax-colours.md](specs/F-035-syntax-colours.md). A cited departure from the F-033 finish review: every approved board coloured keywords, numbers and builtins, and the build was monochrome. The coloured text is drawn on the existing line-highlight layer behind a transparent textarea, so it shares the textarea's font, padding, line height and scrolling; every lesson starter is checked for alignment, scrolled and at the phone size, in Chromium, and by hand in Firefox.
+
+## F-036 The Turtle strip reads the turtle
+
+**Status: Done.** Tests in `tests/canvas-helpers.spec.js`. Full spec: [docs/specs/F-036-turtle-readout.md](specs/F-036-turtle-readout.md). The last cited departure from the F-033 finish review: the main board showed the turtle's position, heading and pen on the strip under the drawing, and the build showed only "Turtle". The closed strip now reads the first turtle, updated whenever the F-022 panel would be.
