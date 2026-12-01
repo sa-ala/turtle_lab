@@ -2477,6 +2477,17 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     .learn pre, .sidePanel pre { background: var(--g-900) }
     .toolMenu button:hover, .toolMenu button:focus-visible, .lessons .level:hover, .lessons .level:focus-visible { background: var(--g-wash) }
     .buddySvg { --buddy-line: var(--g-900) }
+    /* F-035: syntax colours. The rows behind the textarea carry the coloured text; the textarea keeps the caret and selection */
+    .editwrap textarea, .editwrap .codeHighlights { font-variant-ligatures: none }
+    .editwrap textarea { color: transparent; -webkit-text-fill-color: transparent }
+    .editwrap textarea::selection { background: rgba(160, 168, 219, .38) }
+    .editwrap .codeLineHL { white-space: pre; color: var(--g-100) }
+    .editwrap .codeHighlights { clip-path: inset(0 0 0 var(--tl-code-gutter)) } /* text scrolled sideways stops at the code's edge, not under the line numbers */
+    .tk-k { color: #f5c26b }
+    .tk-b { color: var(--g-300) }
+    .tk-n { color: #5eead4 }
+    .tk-s { color: var(--g-pom-edge) }
+    .tk-c { color: var(--g-400); font-style: italic }
     .varsPanel .vChanged { padding: 0 6px; border-radius: 999px; background: var(--g-saffron-bg); color: var(--g-saffron-ink); font: 600 11px/1.6 var(--sans) }
 
     /* phones (F-033 PR 2): one column in the order of the loop (lesson, code, Run, drawing, output) under an indigo header,
@@ -2652,6 +2663,10 @@ let skulptLoading=loadSkulpt();skulptLoading.catch(()=>{}); // the UI handles fa
     body.hc .runTabs .tab.has-error { color: #fff }
     body.hc .err p code { background: #000; color: #fff; border: 1px solid #fff }
     body.hc .tourTarget { outline-color: #ffe100 }
+    body.hc .editwrap .codeLineHL, body.hc .tk-b, body.hc .tk-s { color: #fff }
+    body.hc .tk-k { color: #ffe100 }
+    body.hc .tk-n { color: #2ef2d8 }
+    body.hc .tk-c { color: #d9d9d9 }
     body.hc .varsPanel .vChanged { background: #ffe100; color: #000 }
 
     @media print {
@@ -2744,7 +2759,10 @@ function updateDebugControls(){modeUI();let mode=$("runMode")?$("runMode").value
 function lineText(n){return (E.code.value.split("\n")[Math.max(0,n-1)]||"").trim()}
 function lineExplanation(line){let s=lineText(line).toLowerCase();if(/^import\b|^from\b/.test(s))return T("lineImport");if(s.includes("forward("))return T("lineForward");if(s.includes("backward("))return T("lineBackward");if(s.includes("right("))return T("lineRight");if(s.includes("left("))return T("lineLeft");if(s.includes("color(")||s.includes("pencolor(")||s.includes("fillcolor("))return T("lineColor");if(s.includes("penup(")||s.includes("pendown(")||s.includes("pensize("))return T("linePen");if(/^for\b|^while\b/.test(s))return T("lineLoop");if(/^if\b|^elif\b|^else\b/.test(s))return T("lineIf");if(/^print\s*\(/.test(s))return T("linePrint");if(/^def\b/.test(s)||/^[a-zA-Z_]\w*\s*\(/.test(s))return T("lineFunction");if(s.includes("=")&&!s.includes("=="))return T("lineVariable");return T("lineGeneric")}
 function renderEditorLines(){let n=Math.max(1,E.code.value.split("\n").length);E.rail.innerHTML=Array.from({length:n},(_,i)=>`<div class="railLine ${highlightLineNo===i+1?highlightType:""}">${i+1}</div>`).join("");return n}
-function renderHighlights(){let n=Math.max(1,E.code.value.split("\n").length);if(E.highlightInner){E.highlightInner.innerHTML=Array.from({length:n},(_,i)=>`<div class="codeLineHL ${highlightLineNo===i+1?highlightType:""}"></div>`).join("");syncHighlightScroll()}}
+// F-035: syntax colours. One line at a time: comments, single-line strings, numbers, keywords and builtins; everything escaped
+const PY_KW=new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" ")),PY_BI=new Set("abs all any bool chr dict enumerate float format input int isinstance len list max min ord pow print range reversed round set sorted str sum tuple type zip".split(" "));
+function pyColor(line){let out="",i=0,n=line.length,span=(c,t)=>`<span class="tk-${c}">${esc(t)}</span>`;while(i<n){let ch=line[i],m;if(ch==="#"){out+=span("c",line.slice(i));break}if(ch==="'"||ch==='"'){let j=i+1;while(j<n&&line[j]!==ch){if(line[j]==="\\")j++;j++}j=Math.min(n,j+1);out+=span("s",line.slice(i,j));i=j;continue}if((m=/^\d+(\.\d+)?/.exec(line.slice(i)))&&!/[A-Za-z0-9_]/.test(line[i-1]||"")){out+=span("n",m[0]);i+=m[0].length;continue}if((m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(line.slice(i)))){let w=m[0],prev=line.slice(0,i).trimEnd();out+=PY_KW.has(w)?span("k",w):PY_BI.has(w)&&!prev.endsWith(".")?span("b",w):esc(w);i+=w.length;continue}let j=i+1;while(j<n&&!/[#'"A-Za-z0-9_]/.test(line[j]))j++;out+=esc(line.slice(i,j));i=j}return out}
+function renderHighlights(){let src=E.code.value.split("\n");if(E.highlightInner){E.highlightInner.innerHTML=src.map((l,i)=>`<div class="codeLineHL ${highlightLineNo===i+1?highlightType:""}">${pyColor(l)}</div>`).join("");syncHighlightScroll()}}
 function syncHighlightScroll(){if(!E.code)return;E.rail.scrollTop=E.code.scrollTop;if(E.highlightInner)E.highlightInner.style.transform=`translate(${-E.code.scrollLeft}px,${-E.code.scrollTop}px)`}
 function clearHighlights(update=true){highlightLineNo=null;highlightType=null;if(update){renderEditorLines();renderHighlights()}}
 function highlightEditorLine(line,type="current",scroll=false,focus=true){let n=Number(line);if(!Number.isFinite(n)||n<1)return;highlightLineNo=n;highlightType=type;renderEditorLines();renderHighlights();if(scroll)scrollToLine(n,focus)}

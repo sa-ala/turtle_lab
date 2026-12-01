@@ -45,6 +45,7 @@ Forward-looking specs for agents and contributors. `SPEC.md` describes what exis
 | F-032 | Robo stays clear of what it helps with: card no-go, passing tips, tucking at rest | P2 | S | F-024, F-028 | — | Done |
 | F-033 | Girih workbench: a new layout and look (indigo frame and rail, side panels, rosettes, code beside a full-height drawing, self-hosted fonts) | P1 | L | F-019 to F-032 | — | Done |
 | F-034 | The error is said once: the banner carries the message, the Errors tab counts it and holds Technical details | P2 | S | F-033, GAP-28 | 28 | Done |
+| F-035 | Syntax colours on the code board (keywords, builtins, numbers, strings, comments) | P2 | S | F-033 | — | Done |
 
 Suggested order: F-003, F-004, F-006 (independent quick wins) → F-001 → F-002 → F-005 → then P2 by maintainer preference.
 
@@ -431,3 +432,7 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 ## F-034 The error is said once
 
 **Status: Done.** Tests in `tests/workbench.spec.js`. Full spec: [docs/specs/F-034-error-once.md](specs/F-034-error-once.md). A cited departure from the F-033 finish review: after GAP-28 the friendly error appeared twice, in the banner and again in the Errors tab, taking about 150 px from the code board at 1024 px. The banner keeps the message; the Errors tab reads "Errors · 1" in pomegranate and holds only Technical details, as on the approved error board.
+
+## F-035 Syntax colours on the code board
+
+**Status: Done.** Tests in `tests/workbench.spec.js`. Full spec: [docs/specs/F-035-syntax-colours.md](specs/F-035-syntax-colours.md). A cited departure from the F-033 finish review: every approved board coloured keywords, numbers and builtins, and the build was monochrome. The coloured text is drawn on the existing line-highlight layer behind a transparent textarea, so it shares the textarea's font, padding, line height and scrolling; every lesson starter is checked for alignment, scrolled and at the phone size, in Chromium, and by hand in Firefox.
