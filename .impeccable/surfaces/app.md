@@ -17,3 +17,11 @@ FORM: A · Girih workbench, first on the presented list. seed:d1148a9c95ac3b43
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 Approved boards (private Claude Design canvas): https://claude.ai/artifact/4KfuUtHKkCZLey7KrWAH9b. User pins from review: Robo's tips are bubbles beside Robo; Variables is a plain list; the drawing fills its pane; header carries the existing 🐢 logo without a tile; High contrast lives in the rail under Robo; on phones the drawing sits under the code.
+
+## Cited departures from the boards (finish review, 2026-12-01)
+
+- Syntax colours: the boards colour keywords, numbers and builtins; the build keeps the code monochrome. A highlight layer behind the textarea is a feature with its own alignment and performance work, deferred to a follow-up spec.
+- Error message: the boards show one banner and an "Errors · 1" tab; the build keeps GAP-28's banner and also opens the Errors tab with the same guidance and Technical details (tests and the a11y check rely on that). Reducing it to one message is a follow-up.
+- Turtle strip: the main board shows a live x / y / heading / pen line; the build keeps the F-022 panel (a "Turtle" summary with a chevron that opens the list).
+- Lesson number: the title keeps "16." because it is the lesson picker and the list needs numbers; the meta line drops "Lesson 16" instead.
+- Language stays a dropdown; on phones the board's extra progress bar is left out and the drawing controls float over the paper; the error board's "Need a hint?" button and dashed colon marker are not built.

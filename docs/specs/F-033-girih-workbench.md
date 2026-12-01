@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In progress |
+| Status | Done |
 | Priority | P1 |
 | Size | L (three PRs) |
 | Depends on | F-019, F-020, F-024, F-025, F-026, F-030, F-031, F-032 |
@@ -108,7 +108,7 @@ The maintainer asked for "a good shift": a new layout and a new look in one move
 
 1. **PR 1, the frame and the desktop/tablet workbench**: tokens, fonts, header, rail, side panels, lesson bar with rosettes, lesson strip, workbench, Robo's home in the rail, HC and RTL for all of it. Phones keep a working one-column flow.
 2. **PR 2, phones**: the phone layout, bottom bar, and removal of the F-026 jump. Two choices made while building: the board's extra progress bar was left out (the current rosette and the count fit beside the lesson line, saving a row), and the drawing's controls float over the paper instead of taking a header row.
-3. **PR 3, states**: error, Step and completion states aligned with the boards, plus DESIGN.md rewritten from the built result.
+3. **PR 3, states**: error, Step and completion states aligned with the boards, plus DESIGN.md rewritten from the built result. Built: Stop filled pomegranate while it can stop; Pause / Next step / Continue as pill buttons with Next step filled; the Step speed moved to the end of the step row (the toolbar no longer wraps in Step mode); the current line on saffron and the error line on pomegranate, each with a solid chip in the gutter; the highlighted line re-scrolled into view when the code area changes size, and the gutter given room to scroll as far as the code (their numbers had drifted apart when the code scrolled); a bold lead in the error banner and the paused line's code in code type; a "changed" tag in Variables. The completion state already matched the board. Left out of the boards: the error board's "Need a hint?" button (a new feature, not a state) and its dashed marker where the colon belongs.
 
 ## Acceptance criteria
 

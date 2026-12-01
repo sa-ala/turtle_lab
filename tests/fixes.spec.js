@@ -8,13 +8,13 @@ test("GAP-09: step explanation for print() lines is the output explanation", asy
     .toEqual(await page.evaluate(() => [T("linePrint"), T("lineFunction"), T("lineForward")]));
 });
 
-test("GAP-10: Debug Help names the same colour as the current-line highlight", async ({ page }) => {
+test("GAP-10: Debug Help names the same colour as the current-line highlight (orange since F-033 PR 3)", async ({ page }) => {
   await openApp(page);
-  expect(await page.evaluate(() => I18N.en.debugReady || DEBUG_I18N.en.debugReady)).toContain("Green means running now");
-  expect(await page.evaluate(() => I18N.ar.debugReady || DEBUG_I18N.ar.debugReady)).toContain("الأخضر");
+  expect(await page.evaluate(() => I18N.en.debugReady || DEBUG_I18N.en.debugReady)).toContain("Orange means running now");
+  expect(await page.evaluate(() => I18N.ar.debugReady || DEBUG_I18N.ar.debugReady)).toContain("البرتقالي");
   const bg = await page.evaluate(() => { const d = document.createElement("div"); d.className = "railLine current"; document.getElementById("rail").appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
   const [r, g, b] = bg.match(/\d+/g).map(Number);
-  expect(g).toBeGreaterThan(r);
+  expect(r, "saffron since F-033 PR 3").toBeGreaterThan(g);
   expect(g).toBeGreaterThan(b);
 });
 

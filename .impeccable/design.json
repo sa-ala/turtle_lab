@@ -1,467 +1,595 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T12:16:26.111Z",
+  "generatedAt": "2026-12-01T16:46:47.449Z",
   "title": "Design System: Turtle Lab",
   "extensions": {
     "colorMeta": {
-      "brand-green": {
+      "indigo-950": {
         "role": "primary",
-        "displayName": "Turtle Green",
-        "canonical": "#1da780",
+        "displayName": "Night Indigo",
+        "canonical": "#070a1f",
         "tonalRamp": [
-          "#001207",
-          "#00311b",
-          "#005332",
-          "#00734f",
-          "#009771",
-          "#5eb998",
-          "#a7d7c3",
-          "#e4f3ec"
+          "#070a1f",
+          "#0f1433",
+          "#1b2160",
+          "#2a327f",
+          "#3f489c",
+          "#7c86c9",
+          "#c5c9e6",
+          "#f4f5fb"
         ]
       },
-      "brand-green-deep": {
+      "indigo-900": {
         "role": "primary",
-        "displayName": "Deep Turtle Green",
-        "canonical": "#08775b",
+        "displayName": "Board Indigo",
+        "canonical": "#0f1433",
         "tonalRamp": [
-          "#001008",
-          "#002f1d",
-          "#004f36",
-          "#006f54",
-          "#359376",
-          "#70b59c",
-          "#afd5c5",
-          "#e6f2ed"
+          "#070a1f",
+          "#0f1433",
+          "#1b2160",
+          "#2a327f",
+          "#3f489c",
+          "#7c86c9",
+          "#c5c9e6",
+          "#f4f5fb"
         ]
       },
-      "mint-glow": {
+      "indigo-800": {
         "role": "primary",
-        "displayName": "Mint Glow",
-        "canonical": "#34d399",
+        "displayName": "Frame Indigo",
+        "canonical": "#1b2160",
         "tonalRamp": [
-          "#001304",
-          "#003312",
-          "#005626",
-          "#007644",
-          "#009b65",
-          "#4dbc8f",
-          "#a1d9be",
-          "#e2f3ea"
+          "#070a1f",
+          "#0f1433",
+          "#1b2160",
+          "#2a327f",
+          "#3f489c",
+          "#7c86c9",
+          "#c5c9e6",
+          "#f4f5fb"
         ]
       },
-      "link-green": {
+      "indigo-700": {
         "role": "primary",
-        "displayName": "Link Green",
-        "canonical": "#0b6b52",
+        "displayName": "Hover Indigo",
+        "canonical": "#2a327f",
         "tonalRamp": [
-          "#001008",
-          "#002e1e",
-          "#004e37",
-          "#116e55",
-          "#3f9277",
-          "#76b49d",
-          "#b1d4c6",
-          "#e7f1ed"
+          "#070a1f",
+          "#0f1433",
+          "#1b2160",
+          "#2a327f",
+          "#3f489c",
+          "#7c86c9",
+          "#c5c9e6",
+          "#f4f5fb"
         ]
       },
-      "sunflower": {
+      "indigo-600": {
+        "role": "primary",
+        "displayName": "Muted Indigo",
+        "canonical": "#3f489c",
+        "tonalRamp": [
+          "#070a1f",
+          "#0f1433",
+          "#1b2160",
+          "#2a327f",
+          "#3f489c",
+          "#7c86c9",
+          "#c5c9e6",
+          "#f4f5fb"
+        ]
+      },
+      "indigo-500": {
+        "role": "primary",
+        "displayName": "Focus Indigo",
+        "canonical": "#5e67b5",
+        "tonalRamp": [
+          "#070a1f",
+          "#0f1433",
+          "#1b2160",
+          "#2a327f",
+          "#3f489c",
+          "#7c86c9",
+          "#c5c9e6",
+          "#f4f5fb"
+        ]
+      },
+      "indigo-400": {
+        "role": "primary",
+        "displayName": "Gutter Indigo",
+        "canonical": "#7c86c9",
+        "tonalRamp": [
+          "#070a1f",
+          "#0f1433",
+          "#1b2160",
+          "#2a327f",
+          "#3f489c",
+          "#7c86c9",
+          "#c5c9e6",
+          "#f4f5fb"
+        ]
+      },
+      "indigo-300": {
+        "role": "primary",
+        "displayName": "Soft Indigo",
+        "canonical": "#a0a8db",
+        "tonalRamp": [
+          "#070a1f",
+          "#0f1433",
+          "#1b2160",
+          "#2a327f",
+          "#3f489c",
+          "#7c86c9",
+          "#c5c9e6",
+          "#f4f5fb"
+        ]
+      },
+      "indigo-200": {
+        "role": "primary",
+        "displayName": "Edge Indigo",
+        "canonical": "#c5c9e6",
+        "tonalRamp": [
+          "#070a1f",
+          "#0f1433",
+          "#1b2160",
+          "#2a327f",
+          "#3f489c",
+          "#7c86c9",
+          "#c5c9e6",
+          "#f4f5fb"
+        ]
+      },
+      "indigo-100": {
+        "role": "primary",
+        "displayName": "Hairline Indigo",
+        "canonical": "#e3e6f5",
+        "tonalRamp": [
+          "#070a1f",
+          "#0f1433",
+          "#1b2160",
+          "#2a327f",
+          "#3f489c",
+          "#7c86c9",
+          "#c5c9e6",
+          "#f4f5fb"
+        ]
+      },
+      "indigo-50": {
+        "role": "primary",
+        "displayName": "Ground Indigo",
+        "canonical": "#f4f5fb",
+        "tonalRamp": [
+          "#070a1f",
+          "#0f1433",
+          "#1b2160",
+          "#2a327f",
+          "#3f489c",
+          "#7c86c9",
+          "#c5c9e6",
+          "#f4f5fb"
+        ]
+      },
+      "indigo-wash": {
+        "role": "neutral",
+        "displayName": "Indigo Wash",
+        "canonical": "#eef0fb",
+        "tonalRamp": [
+          "#181c34",
+          "#19266b",
+          "#243699",
+          "#2f46c6",
+          "#566ad7",
+          "#8392e2",
+          "#b5bdee",
+          "#eeeff7"
+        ]
+      },
+      "panel-white": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b3b3b3",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "code-gutter": {
+        "role": "neutral",
+        "displayName": "Code Gutter",
+        "canonical": "#0b1029",
+        "tonalRamp": [
+          "#191d33",
+          "#1c2969",
+          "#283a95",
+          "#344bc1",
+          "#5a6ed3",
+          "#8695df",
+          "#b7bfec",
+          "#eeeff7"
+        ]
+      },
+      "turquoise-run": {
         "role": "secondary",
-        "displayName": "Sunflower",
-        "canonical": "#ffb703",
+        "displayName": "Run Turquoise",
+        "canonical": "#14b8a6",
         "tonalRamp": [
-          "#1a0500",
-          "#421500",
-          "#6c2b00",
-          "#8e4c00",
-          "#b47000",
-          "#d19a2a",
-          "#e6c690",
-          "#f7eddd"
+          "#143935",
+          "#0d786c",
+          "#13aa9a",
+          "#18ddc7",
+          "#42ebd8",
+          "#75f0e3",
+          "#acf6ee",
+          "#ecf8f7"
         ]
       },
-      "challenge-amber": {
+      "turquoise-run-hover": {
         "role": "secondary",
-        "displayName": "Challenge Amber",
-        "canonical": "#f59e0b",
+        "displayName": "Run Turquoise Hover",
+        "canonical": "#0d9f90",
         "tonalRamp": [
-          "#1c0300",
-          "#460f00",
-          "#722300",
-          "#954500",
-          "#bc6900",
-          "#d9943a",
-          "#ebc395",
-          "#f9ecde"
+          "#133a36",
+          "#0a7b6f",
+          "#0eae9e",
+          "#13e2cd",
+          "#3eefdd",
+          "#72f3e6",
+          "#aaf8f0",
+          "#ecf9f7"
         ]
       },
-      "challenge-amber-ink": {
+      "win-teal": {
         "role": "secondary",
-        "displayName": "Challenge Amber Ink",
+        "displayName": "Win Teal",
+        "canonical": "#0f6b62",
+        "tonalRamp": [
+          "#153834",
+          "#10746b",
+          "#17a598",
+          "#1ed7c5",
+          "#48e5d6",
+          "#79ece1",
+          "#aef4ed",
+          "#ecf8f7"
+        ]
+      },
+      "grid-major": {
+        "role": "secondary",
+        "displayName": "Paper Grid Turquoise",
+        "canonical": "#a7e9df",
+        "tonalRamp": [
+          "#183430",
+          "#1b6a5e",
+          "#269786",
+          "#31c4ae",
+          "#58d5c2",
+          "#85e0d2",
+          "#b6ede4",
+          "#eef7f5"
+        ]
+      },
+      "saffron": {
+        "role": "tertiary",
+        "displayName": "Saffron",
+        "canonical": "#f5a524",
+        "tonalRamp": [
+          "#3b2b11",
+          "#7f5006",
+          "#b47308",
+          "#ea950b",
+          "#f6ad37",
+          "#f8c36d",
+          "#fbdba7",
+          "#f9f4eb"
+        ]
+      },
+      "saffron-ink": {
+        "role": "tertiary",
+        "displayName": "Saffron Ink",
         "canonical": "#92400e",
         "tonalRamp": [
-          "#1c0300",
-          "#450e00",
-          "#712100",
-          "#944211",
-          "#bc663a",
-          "#d9916e",
-          "#ebc0ac",
-          "#f9ebe5"
+          "#392213",
+          "#79350c",
+          "#ac4b11",
+          "#df6215",
+          "#ed8240",
+          "#f2a373",
+          "#f7c8ab",
+          "#f9f1ec"
         ]
       },
-      "challenge-cream": {
-        "role": "secondary",
-        "displayName": "Challenge Cream",
-        "canonical": "#fff7e6",
-        "tonalRamp": [
-          "#0d0b07",
-          "#28241a",
-          "#453f31",
-          "#645d4e",
-          "#877f70",
-          "#aaa497",
-          "#cecac3",
-          "#efeeec"
-        ]
-      },
-      "lab-violet": {
+      "saffron-label": {
         "role": "tertiary",
-        "displayName": "Lab Violet",
-        "canonical": "#6c63ff",
+        "displayName": "Saffron Label",
+        "canonical": "#b45309",
         "tonalRamp": [
-          "#090031",
-          "#1f0070",
-          "#3801b0",
-          "#4f3ad6",
-          "#6d64ff",
-          "#9094ff",
-          "#bdc4ff",
-          "#eaedff"
+          "#3b2311",
+          "#7e3a06",
+          "#b45309",
+          "#e96c0c",
+          "#f58a38",
+          "#f8a96d",
+          "#fbcca8",
+          "#f9f1eb"
         ]
       },
-      "berry": {
+      "saffron-wash": {
         "role": "tertiary",
-        "displayName": "Berry",
-        "canonical": "#ef476f",
+        "displayName": "Saffron Wash",
+        "canonical": "#fff8ea",
         "tonalRamp": [
-          "#250003",
-          "#570011",
-          "#8c0023",
-          "#b30040",
-          "#de3561",
-          "#f8738b",
-          "#ffb2bb",
-          "#ffe7ea"
+          "#3d2e0f",
+          "#855800",
+          "#bd7e00",
+          "#f5a300",
+          "#ffb92e",
+          "#ffcc66",
+          "#ffe0a3",
+          "#faf5eb"
         ]
       },
-      "berry-deep": {
+      "saffron-glow": {
         "role": "tertiary",
-        "displayName": "Deep Berry",
-        "canonical": "#c9184a",
+        "displayName": "Saffron Glow",
+        "canonical": "#fff3dc",
         "tonalRamp": [
-          "#250002",
-          "#58000c",
-          "#8c001d",
-          "#b3003a",
-          "#df355b",
-          "#f97386",
-          "#ffb2b8",
-          "#ffe7e9"
+          "#3d2d0f",
+          "#855700",
+          "#bd7c00",
+          "#f5a100",
+          "#ffb72e",
+          "#ffcb66",
+          "#ffe0a3",
+          "#faf5eb"
+        ]
+      },
+      "saffron-done-ink": {
+        "role": "tertiary",
+        "displayName": "Saffron Done Ink",
+        "canonical": "#3b1d00",
+        "tonalRamp": [
+          "#3d260f",
+          "#854100",
+          "#bd5d00",
+          "#f57800",
+          "#ff952e",
+          "#ffb166",
+          "#ffd0a3",
+          "#faf2eb"
+        ]
+      },
+      "pomegranate": {
+        "role": "tertiary",
+        "displayName": "Pomegranate",
+        "canonical": "#d6365c",
+        "tonalRamp": [
+          "#35171e",
+          "#6e162b",
+          "#9d203e",
+          "#cb2950",
+          "#dc5172",
+          "#e58098",
+          "#efb3c1",
+          "#f7edf0"
+        ]
+      },
+      "pomegranate-ink": {
+        "role": "tertiary",
+        "displayName": "Pomegranate Ink",
+        "canonical": "#9f1239",
+        "tonalRamp": [
+          "#39141e",
+          "#770d2b",
+          "#aa133d",
+          "#dc194f",
+          "#ea4371",
+          "#ef7697",
+          "#f6adc1",
+          "#f8ecf0"
+        ]
+      },
+      "pomegranate-wash": {
+        "role": "tertiary",
+        "displayName": "Pomegranate Wash",
+        "canonical": "#fdecef",
+        "tonalRamp": [
+          "#39141a",
+          "#780d20",
+          "#ab122d",
+          "#dd173a",
+          "#eb4260",
+          "#f0758a",
+          "#f6acb9",
+          "#f8ecee"
+        ]
+      },
+      "pomegranate-edge": {
+        "role": "tertiary",
+        "displayName": "Pomegranate Edge",
+        "canonical": "#f0b4c3",
+        "tonalRamp": [
+          "#36171f",
+          "#6f162c",
+          "#9d1f3f",
+          "#cc2952",
+          "#dc5174",
+          "#e58099",
+          "#f0b3c2",
+          "#f7edf0"
         ]
       },
       "robo-teal": {
-        "role": "tertiary",
+        "role": "neutral",
         "displayName": "Robo Teal",
         "canonical": "#2ec4b6",
         "tonalRamp": [
-          "#00110e",
-          "#00302a",
-          "#005249",
-          "#007267",
-          "#00978a",
-          "#51b8ad",
-          "#a2d7cf",
-          "#e2f3f0"
-        ]
-      },
-      "navy-ink": {
-        "role": "neutral",
-        "displayName": "Navy Ink",
-        "canonical": "#14213d",
-        "tonalRamp": [
-          "#060b15",
-          "#1a2438",
-          "#303f5e",
-          "#4d5d7e",
-          "#6f80a3",
-          "#96a5c2",
-          "#c2cbdc",
-          "#eceef4"
-        ]
-      },
-      "slate-muted": {
-        "role": "neutral",
-        "displayName": "Slate Muted",
-        "canonical": "#596579",
-        "tonalRamp": [
-          "#080b12",
-          "#1d2431",
-          "#354053",
-          "#525e72",
-          "#748196",
-          "#9ba5b7",
-          "#c5cbd5",
-          "#eceef2"
-        ]
-      },
-      "lavender-desk": {
-        "role": "neutral",
-        "displayName": "Lavender Desk",
-        "canonical": "#f5f7ff",
-        "tonalRamp": [
-          "#0a0b0d",
-          "#232428",
-          "#3e3f46",
-          "#5c5d64",
-          "#7e8087",
-          "#a3a4aa",
-          "#c9cace",
-          "#eeeeef"
-        ]
-      },
-      "tray-white": {
-        "role": "neutral",
-        "displayName": "Tray White",
-        "canonical": "#ffffff",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
-        ]
-      },
-      "hairline-blue": {
-        "role": "neutral",
-        "displayName": "Hairline Blue",
-        "canonical": "#d9e1f2",
-        "tonalRamp": [
-          "#090b10",
-          "#20242d",
-          "#39404d",
-          "#575e6c",
-          "#798090",
-          "#9fa5b1",
-          "#c7cad2",
-          "#edeef1"
-        ]
-      },
-      "pill-wash": {
-        "role": "neutral",
-        "displayName": "Pill Wash",
-        "canonical": "#eef4ff",
-        "tonalRamp": [
-          "#0a0b0e",
-          "#21242a",
-          "#3b4049",
-          "#595e67",
-          "#7b808a",
-          "#a0a5ad",
-          "#c8cbcf",
-          "#eeeef0"
-        ]
-      },
-      "toolbar-mist": {
-        "role": "neutral",
-        "displayName": "Toolbar Mist",
-        "canonical": "#f8fafc",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#232425",
-          "#3e4041",
-          "#5c5e5f",
-          "#7f8082",
-          "#a3a5a6",
-          "#cacacb",
-          "#eeeeef"
-        ]
-      },
-      "code-night": {
-        "role": "neutral",
-        "displayName": "Code Night",
-        "canonical": "#101827",
-        "tonalRamp": [
-          "#080b11",
-          "#1e2430",
-          "#374051",
-          "#545e70",
-          "#768194",
-          "#9ca5b5",
-          "#c5cbd4",
-          "#edeef2"
-        ]
-      },
-      "code-rail": {
-        "role": "neutral",
-        "displayName": "Code Rail",
-        "canonical": "#0b1220",
-        "tonalRamp": [
-          "#080b11",
-          "#1e242f",
-          "#374050",
-          "#555e70",
-          "#778193",
-          "#9da5b5",
-          "#c6cbd4",
-          "#edeef1"
-        ]
-      },
-      "code-chalk": {
-        "role": "neutral",
-        "displayName": "Code Chalk",
-        "canonical": "#eaf2ff",
-        "tonalRamp": [
-          "#090b0f",
-          "#20242b",
-          "#3a404a",
-          "#575e69",
-          "#7a818c",
-          "#9fa5af",
-          "#c7cbd0",
-          "#edeef0"
-        ]
-      },
-      "gutter-slate": {
-        "role": "neutral",
-        "displayName": "Gutter Slate",
-        "canonical": "#8793a8",
-        "tonalRamp": [
-          "#080b11",
-          "#1d2431",
-          "#364052",
-          "#535e71",
-          "#758195",
-          "#9ba5b6",
-          "#c5cbd5",
-          "#edeef2"
+          "#183432",
+          "#196b64",
+          "#24998e",
+          "#2fc6b8",
+          "#56d7cb",
+          "#83e2d9",
+          "#b5eee8",
+          "#eef7f6"
         ]
       },
       "hc-black": {
         "role": "neutral",
         "displayName": "High-contrast Black",
-        "canonical": "#050505",
+        "canonical": "#000000",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b3b3b3",
+          "#d1d1d1",
+          "#f2f2f2"
         ]
       },
-      "hc-brand": {
+      "hc-turquoise": {
         "role": "neutral",
-        "displayName": "High-contrast Neon Green",
-        "canonical": "#00e5a8",
+        "displayName": "High-contrast Turquoise",
+        "canonical": "#2ef2d8",
         "tonalRamp": [
-          "#001304",
-          "#003413",
-          "#005827",
-          "#007945",
-          "#009e67",
-          "#33bf90",
-          "#9adbbe",
-          "#e0f4ea"
+          "#123b35",
+          "#087d6d",
+          "#0bb29c",
+          "#0ee6ca",
+          "#3af3da",
+          "#6ff6e4",
+          "#a9faef",
+          "#ebf9f7"
         ]
       },
-      "hc-accent": {
+      "hc-yellow": {
         "role": "neutral",
         "displayName": "High-contrast Yellow",
         "canonical": "#ffe100",
         "tonalRamp": [
-          "#140900",
-          "#362000",
-          "#593a00",
-          "#795a00",
-          "#9d7e00",
-          "#bca500",
-          "#d8cc8a",
-          "#f2efdb"
+          "#3d380f",
+          "#857500",
+          "#bda700",
+          "#f5d800",
+          "#ffe62e",
+          "#ffed66",
+          "#fff4a3",
+          "#faf8eb"
+        ]
+      },
+      "hc-error-well": {
+        "role": "neutral",
+        "displayName": "High-contrast Error Well",
+        "canonical": "#35151b",
+        "tonalRamp": [
+          "#301c20",
+          "#5f2630",
+          "#873645",
+          "#af4559",
+          "#c4697a",
+          "#d4919e",
+          "#e5bdc5",
+          "#f6eff0"
         ]
       }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "The Turtle Lab wordmark in the header only."
-      },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Panel headings."
+        "purpose": "The lesson title picker in the lesson bar (18px on phones)."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Card headings."
+        "purpose": "Side panel titles."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "\"Turtle Lab\" in the header."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Lesson text and explanations."
+        "purpose": "Goal and challenge; 14px for banners, output and errors."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Buttons, counters, status and toolbar text."
+        "purpose": "Buttons; Run is 700 at 15px."
       },
-      "overline": {
-        "displayName": "Overline",
-        "purpose": "Level headings in the lesson list (uppercase in English)."
+      "label-small": {
+        "displayName": "Label small",
+        "purpose": "Meta line, tabs, mode switch, Step speed."
+      },
+      "rail-label": {
+        "displayName": "Rail label",
+        "purpose": "Rail item names (12px in the phone bar)."
       },
       "code": {
         "displayName": "Code",
-        "purpose": "Editor, rail, samples and output. Always LTR."
+        "purpose": "Editor and gutter; 13px / 20px on phones."
+      },
+      "code-small": {
+        "displayName": "Code small",
+        "purpose": "Variables and inline code chips."
       }
     },
     "shadows": [
       {
-        "name": "tray-float",
-        "value": "0 14px 35px #14213d22",
-        "purpose": "The five main trays only."
+        "name": "panel-overlay",
+        "value": "0 16px 48px rgba(15, 20, 51, .22)",
+        "purpose": "Side panels."
       },
       {
-        "name": "button-lift",
-        "value": "0 6px 14px #14213d20",
-        "purpose": "Plain buttons and header selects at rest."
+        "name": "float",
+        "value": "0 12px 32px rgba(15, 20, 51, .16)",
+        "purpose": "Menus and the toast."
       },
       {
-        "name": "paper-edge",
-        "value": "inset 0 0 0 1px #fff, 0 16px 28px #14213d20",
-        "purpose": "The drawing paper."
+        "name": "bubble",
+        "value": "0 12px 28px rgba(15, 20, 51, .2)",
+        "purpose": "Robo's speech bubble."
+      },
+      {
+        "name": "chip",
+        "value": "0 6px 16px rgba(15, 20, 51, .18)",
+        "purpose": "New output chip over the paper."
+      },
+      {
+        "name": "list-lift",
+        "value": "0 -8px 20px rgba(15, 20, 51, .10)",
+        "purpose": "Open Turtle list over the paper."
+      },
+      {
+        "name": "selected-segment",
+        "value": "0 1px 2px rgba(15, 20, 51, .14)",
+        "purpose": "Selected mode in the mode switch."
       },
       {
         "name": "nudge-halo",
-        "value": "0 0 0 4px #fbbf2455",
-        "purpose": "Amber halo on Mark challenge done when nudging."
+        "value": "0 0 0 4px rgba(245, 165, 36, .35)",
+        "purpose": "Mark challenge done when the app nudges."
       },
       {
-        "name": "dialog",
-        "value": "0 24px 60px rgba(15, 23, 42, .28)",
-        "purpose": "Modal dialogs."
+        "name": "focus-ring",
+        "value": "outline: 3px solid #5e67b5; outline-offset: 2px",
+        "purpose": "Focus everywhere; white on the frame, #ffe100 in high contrast, inset -3px on the code board."
       }
     ],
     "motion": [
       {
-        "name": "press-lift",
-        "value": "transform .2s",
-        "purpose": "Buttons lift 1px on hover."
+        "name": "done-pop",
+        "value": "lcPop .45s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Mark challenge done pops once on completion; off under reduced motion."
       },
       {
-        "name": "quick",
-        "value": ".15s ease",
-        "purpose": "Disclosure arrows and small state changes (.15 to .16s)."
+        "name": "star-burst",
+        "value": "lcBurst .75s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Seven stars burst from the button and fade; not rendered under reduced motion."
       },
       {
         "name": "robo-hop",
@@ -469,176 +597,174 @@
         "purpose": "Robo hopping to a control; off under reduced motion."
       },
       {
-        "name": "robo-bob",
-        "value": "buddyBob 1.6s ease-in-out",
-        "purpose": "Timer-driven idle bob, never looping."
+        "name": "toast",
+        "value": "opacity/transform .2s",
+        "purpose": "Toast rises 4px and fades in."
+      },
+      {
+        "name": "scroll",
+        "value": "smooth / auto",
+        "purpose": "Phone jump to the drawing after a run; instant under reduced motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "narrow",
-        "value": "560px"
+        "name": "narrow-phone",
+        "value": "380px"
       },
       {
-        "name": "single-column",
+        "name": "phone",
         "value": "860px"
       },
       {
-        "name": "two-column",
+        "name": "tablet",
         "value": "1180px"
       }
     ]
   },
   "components": [
     {
-      "name": "Button",
-      "kind": "button",
-      "refersTo": "button",
-      "description": "Default action: white pill with a small lift.",
-      "html": "<button class=\"ds-btn ds-btn-default\">High contrast</button>",
-      "css": ".ds-btn{font:650 1rem/1.2 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;border:0;border-radius:999px;padding:10px 14px;min-height:40px;cursor:pointer;transition:transform .2s}.ds-btn:hover{transform:translateY(-1px)}.ds-btn:focus-visible{outline:3px solid #ffb703;outline-offset:2px}.ds-btn-default{background:#fff;color:#14213d;box-shadow:0 6px 14px #14213d20}"
-    },
-    {
       "name": "Run Button",
       "kind": "button",
       "refersTo": "button-run",
-      "description": "The one loud green action per view.",
-      "html": "<button class=\"ds-btn ds-btn-run\">▶ Run</button>",
-      "css": ".ds-btn{font:650 1rem/1.2 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;border:0;border-radius:999px;padding:10px 14px;min-height:40px;cursor:pointer;transition:transform .2s}.ds-btn:hover{transform:translateY(-1px)}.ds-btn:focus-visible{outline:3px solid #ffb703;outline-offset:2px}.ds-btn-run{background:linear-gradient(135deg,#1da780,#34d399);color:#14213d;box-shadow:0 6px 14px #14213d20}"
+      "description": "The one turquoise action, first in the code panel.",
+      "html": "<button class=\"ds-run\">Run</button>",
+      "css": ".ds-run{font:700 15px/1 'Readex Pro',system-ui,-apple-system,'Segoe UI',sans-serif;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;border:0;border-radius:999px;background:var(--g-run,#14b8a6);color:var(--g-run-ink,#070a1f);cursor:pointer}.ds-run::before{content:\"\";width:11px;height:12px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}.ds-run:hover{background:var(--g-run-hover,#0d9f90)}.ds-run:focus-visible{outline:3px solid #5e67b5;outline-offset:2px}"
     },
     {
-      "name": "Stop Button",
+      "name": "Stop Button (active)",
       "kind": "button",
-      "refersTo": "button-danger",
-      "description": "Deep Berry while running; neutral grey when disabled.",
-      "html": "<button class=\"ds-btn ds-btn-stop\">● Stop</button> <button class=\"ds-btn ds-btn-stop\" disabled>● Stop</button>",
-      "css": ".ds-btn{font:650 1rem/1.2 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;border:0;border-radius:999px;padding:10px 14px;min-height:40px;cursor:pointer;transition:transform .2s}.ds-btn:hover{transform:translateY(-1px)}.ds-btn:focus-visible{outline:3px solid #ffb703;outline-offset:2px}.ds-btn-stop{background:#c9184a;color:#fff;box-shadow:0 6px 14px #14213d20}.ds-btn-stop:disabled{background:#e5e7eb;color:#4b5563;box-shadow:none;cursor:not-allowed;transform:none}"
+      "refersTo": "button-stop-active",
+      "description": "Pomegranate only while a run can be stopped; quiet indigo-50 at rest.",
+      "html": "<button class=\"ds-stop\">Stop</button> <button class=\"ds-stop\" disabled>Stop</button>",
+      "css": ".ds-stop{font:600 14px/1 'Readex Pro',system-ui,-apple-system,'Segoe UI',sans-serif;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:1px solid #d6365c;border-radius:999px;background:#d6365c;color:#fff;cursor:pointer}.ds-stop::before{content:\"\";width:10px;height:10px;border-radius:2px;background:currentColor}.ds-stop:hover{background:#9f1239;border-color:#9f1239}.ds-stop:disabled{background:#f4f5fb;border-color:#e3e6f5;color:#5e67b5;cursor:default}.ds-stop:focus-visible{outline:3px solid #5e67b5;outline-offset:2px}"
     },
     {
-      "name": "File Action",
+      "name": "Go-on Button",
       "kind": "button",
-      "refersTo": "button-file-action",
-      "description": "Quiet outlined toolbar action.",
-      "html": "<button class=\"ds-btn ds-btn-file\">Copy code</button>",
-      "css": ".ds-btn{font:650 1rem/1.2 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;border:0;border-radius:999px;padding:10px 14px;min-height:40px;cursor:pointer;transition:transform .2s}.ds-btn:hover{transform:translateY(-1px)}.ds-btn:focus-visible{outline:3px solid #ffb703;outline-offset:2px}.ds-btn-file{background:transparent;color:#14213d;border:1px solid #d9e1f2;padding:6px 9px;min-height:36px;font-size:.82rem}"
+      "refersTo": "button-go-on",
+      "description": "Indigo-800 pill for Next (lesson) and Next step.",
+      "html": "<button class=\"ds-go\">Next: Shape Maker →</button>",
+      "css": ".ds-go{font:600 14px/1 'Readex Pro',system-ui,-apple-system,'Segoe UI',sans-serif;height:42px;padding:0 18px;border:0;border-radius:999px;background:#1b2160;color:#fff;cursor:pointer}.ds-go:hover{background:#2a327f}.ds-go:focus-visible{outline:3px solid #5e67b5;outline-offset:2px}"
     },
     {
       "name": "Mark Challenge Done",
       "kind": "button",
-      "refersTo": "button-challenge-done",
-      "description": "Ticking off a task, not running code.",
-      "html": "<button class=\"ds-btn ds-btn-done\">☐ Mark challenge done</button>",
-      "css": ".ds-btn{font:650 1rem/1.2 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;border:0;border-radius:999px;padding:10px 14px;min-height:40px;cursor:pointer;transition:transform .2s}.ds-btn:hover{transform:translateY(-1px)}.ds-btn:focus-visible{outline:3px solid #ffb703;outline-offset:2px}.ds-btn-done{background:#fff7e6;color:#92400e;border:2px solid #f59e0b;font-size:.86rem;padding:7px 10px}"
+      "refersTo": "button-challenge",
+      "description": "Saffron challenge pill; fills saffron once done.",
+      "html": "<button class=\"ds-chal\">Mark challenge done</button> <button class=\"ds-chal done\">Done!</button>",
+      "css": ".ds-chal{font:600 14px/1 'Readex Pro',system-ui,-apple-system,'Segoe UI',sans-serif;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:2px solid #f5a524;border-radius:999px;background:#fff8ea;color:#92400e;cursor:pointer}.ds-chal::before{content:\"\";width:12px;height:12px;border:2px solid currentColor;border-radius:4px}.ds-chal.done{background:#f5a524;color:#3b1d00}.ds-chal.done::before{content:\"✓\";border:0;width:auto;height:auto}.ds-chal:hover{box-shadow:0 0 0 4px rgba(245,165,36,.35)}.ds-chal:focus-visible{outline:3px solid #5e67b5;outline-offset:2px}"
     },
     {
-      "name": "Tag",
+      "name": "Mode Switch",
       "kind": "chip",
-      "refersTo": "pill-tag",
-      "description": "Level and topic tags.",
-      "html": "<span class=\"ds-pill\">Level 1: Meet the Turtle</span> <span class=\"ds-pill\">Moving forward</span>",
-      "css": ".ds-pill{display:inline-block;background:#eef4ff;color:#596579;border-radius:999px;padding:5px 9px;font:650 .78rem Inter,system-ui,-apple-system,'Segoe UI',sans-serif}"
+      "refersTo": "mode-switch",
+      "description": "Normal / Step-by-step segmented pill.",
+      "html": "<div class=\"ds-mode\" role=\"radiogroup\"><button aria-checked=\"true\">Normal</button><button aria-checked=\"false\">Step-by-step</button></div>",
+      "css": ".ds-mode{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#eef0fb}.ds-mode button{font:500 13px/1 'Readex Pro',system-ui,-apple-system,'Segoe UI',sans-serif;height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#3f489c;cursor:pointer}.ds-mode button[aria-checked=true]{background:#fff;color:#0f1433;font-weight:600;box-shadow:0 1px 2px rgba(15,20,51,.14)}.ds-mode button:focus-visible{outline:3px solid #5e67b5;outline-offset:2px}"
     },
     {
-      "name": "Select Field",
-      "kind": "input",
-      "refersTo": "field",
-      "description": "Hairline field with 14px corners.",
-      "html": "<select class=\"ds-field\"><option>1. Your First Line</option></select>",
-      "css": ".ds-field{font:1rem Inter,system-ui,-apple-system,'Segoe UI',sans-serif;border:1px solid #d9e1f2;border-radius:14px;background:#fff;color:#14213d;padding:10px;min-width:220px}.ds-field:focus-visible{outline:3px solid #6c63ff;outline-offset:2px}"
-    },
-    {
-      "name": "Tabs",
+      "name": "Rail",
       "kind": "nav",
-      "refersTo": "",
-      "description": "Learning Area tabs; the active tab joins the panel.",
-      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-on\">Syntax Help</button><button class=\"ds-tab\">Examples</button><button class=\"ds-tab\">Gallery</button></div>",
-      "css": ".ds-tabs{display:flex;gap:8px;padding:10px 14px 0;border-bottom:1px solid #d9e1f2;background:#fff}.ds-tab{font:650 1rem Inter,system-ui,-apple-system,'Segoe UI',sans-serif;border:1px solid transparent;border-bottom:0;background:transparent;color:#596579;border-radius:14px 14px 0 0;padding:10px 14px;margin-bottom:-1px;cursor:pointer}.ds-tab.ds-on{background:#fff;color:#08775b;border-color:#d9e1f2}.ds-tab:focus-visible{outline:3px solid #ffb703}"
+      "refersTo": "nav-rail-item",
+      "description": "Indigo frame rail; the open panel's item turns turquoise.",
+      "html": "<nav class=\"ds-rail\"><button class=\"cur\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z\"/></svg>Lessons</button><button><svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M4 16l5-5 5 5 2-2 4 4\"/></svg>Gallery</button><button><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 17v.01M12 13a2.5 2.5 0 1 0-2.5-2.5\"/></svg>Help</button></nav>",
+      "css": ".ds-rail{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;padding:12px 0;background:#1b2160}.ds-rail button{font:500 11px/1.2 'Readex Pro',system-ui,-apple-system,'Segoe UI',sans-serif;width:64px;padding:8px 0;border:0;border-radius:12px;background:transparent;color:#c5c9e6;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}.ds-rail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ds-rail button:hover{background:#2a327f;color:#fff}.ds-rail button.cur{background:#14b8a6;color:#070a1f;font-weight:600}.ds-rail button:focus-visible{outline:3px solid #fff;outline-offset:2px}"
     },
     {
-      "name": "Lesson Card",
-      "kind": "card",
-      "refersTo": "lesson-card",
-      "description": "Goal and challenge above the editor.",
-      "html": "<div class=\"ds-lcard\"><h3>This lesson</h3><p>🎯 <b>Goal</b> Draw one straight line.</p><p>🏆 <b>Challenge</b> Can you draw a longer line?</p></div>",
-      "css": ".ds-lcard{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#14213d;border:1px solid #d9e1f2;border-radius:16px;padding:10px 14px 12px;background:linear-gradient(135deg,#f1fff9,#fffbea);max-width:420px}.ds-lcard h3{margin:0;font-size:1rem;font-weight:650}.ds-lcard p{margin:6px 0;line-height:1.45}"
+      "name": "Girih Rosette",
+      "kind": "custom",
+      "refersTo": "lesson-bar",
+      "description": "One rosette per level, one kite petal per lesson; the current level is saffron.",
+      "html": "<div class=\"ds-ros\"><svg viewBox=\"0 0 28 28\"><circle cx=\"14\" cy=\"14\" r=\"13\" class=\"d\"/><path class=\"done\" d=\"M14 14L11 7L14 2L17 7Z\"/><path class=\"todo\" d=\"M14 14L21 11L26 14L21 17Z M14 14L17 21L14 26L11 21Z M14 14L7 17L2 14L7 11Z\"/></svg><svg class=\"cur\" viewBox=\"0 0 28 28\"><circle cx=\"14\" cy=\"14\" r=\"13\" class=\"d\"/><path class=\"done\" d=\"M14 14L11 7L14 2L17 7Z M14 14L21 11L26 14L21 17Z\"/><path class=\"todo\" d=\"M14 14L17 21L14 26L11 21Z M14 14L7 17L2 14L7 11Z\"/></svg></div>",
+      "css": ".ds-ros{display:flex;align-items:center;gap:5px}.ds-ros svg{width:26px;height:26px;overflow:visible}.ds-ros .d{fill:transparent}.ds-ros .done{fill:#5e67b5}.ds-ros .todo{fill:none;stroke:#c5c9e6;stroke-width:1.1;stroke-linejoin:round}.ds-ros svg.cur{width:38px;height:38px}.ds-ros svg.cur .d{fill:#fff3dc;stroke:#f5a524;stroke-width:1.5}.ds-ros svg.cur .done{fill:#f5a524}.ds-ros svg.cur .todo{stroke:#f5a524}"
     },
     {
       "name": "Code Board",
       "kind": "custom",
-      "refersTo": "code-editor",
-      "description": "The one dark slab: code with a line rail.",
-      "html": "<div class=\"ds-code\"><div class=\"ds-rail\">1<br>2<br>3</div><pre>import turtle\nt = turtle.Turtle()\nt.forward(100)</pre></div>",
-      "css": ".ds-code{display:flex;background:#101827;border-radius:16px;overflow:hidden;max-width:420px}.ds-rail{background:#0b1220;color:#8793a8;font:14px/1.55 ui-monospace,Consolas,monospace;padding:15px 9px;text-align:right}.ds-code pre{margin:0;padding:15px 16px;color:#eaf2ff;font:16px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}"
+      "refersTo": "code-board",
+      "description": "Indigo-900 board; saffron gutter chip for the current Step line, pomegranate for an error.",
+      "html": "<div class=\"ds-code\"><div class=\"g\"><span>4</span><span class=\"cur\">5</span><span class=\"err\">6</span></div><pre>sides = 5\n<span class=\"cur\">angle = 360 / sides</span>\n<span class=\"err\">for i in range(sides)</span></pre></div>",
+      "css": ".ds-code{display:flex;background:#0f1433;color:#e3e6f5;font:16px/24.8px 'JetBrains Mono',ui-monospace,monospace}.ds-code .g{display:flex;flex-direction:column;background:#0b1029;color:#7c86c9;text-align:right;min-width:40px}.ds-code .g span{padding:0 8px}.ds-code .g .cur{background:#f5a524;color:#3b1d00;font-weight:700}.ds-code .g .err{background:#d6365c;color:#fff;font-weight:700}.ds-code pre{margin:0;padding:0 12px;font:inherit;flex:1}.ds-code pre .cur{display:block;background:rgba(245,165,36,.2);box-shadow:inset 0 0 0 1px rgba(245,165,36,.6)}.ds-code pre .err{display:block;background:rgba(214,54,92,.32)}"
+    },
+    {
+      "name": "Variables",
+      "kind": "custom",
+      "refersTo": "changed-tag",
+      "description": "Plain list under the code during Step runs, with a saffron 'changed' tag.",
+      "html": "<div class=\"ds-vars\"><h3>Variables</h3><dl><dt>sides</dt><dd>5</dd><dt>angle</dt><dd>72.0 <span class=\"tag\">changed</span></dd></dl></div>",
+      "css": ".ds-vars{padding:8px 12px;background:#fff;border-top:1px solid #e3e6f5}.ds-vars h3{margin:0 0 4px;font:600 13px 'Readex Pro',system-ui,-apple-system,'Segoe UI',sans-serif;color:#3f489c}.ds-vars dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font:13px/1.5 'JetBrains Mono',ui-monospace,monospace;color:#0f1433}.ds-vars dt{font-weight:600}.ds-vars dt::after{content:\" =\";color:#5e67b5;font-weight:400}.ds-vars dd{margin:0}.ds-vars .tag{padding:0 6px;border-radius:999px;background:#fff8ea;color:#92400e;font:600 11px/1.6 'Readex Pro',system-ui,-apple-system,'Segoe UI',sans-serif}"
+    },
+    {
+      "name": "Robo Bubble",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "White bubble with an indigo-800 edge and a tail toward Robo.",
+      "html": "<div class=\"ds-bubble\">Nice! Your turtle moved. Try changing a number and run again.</div>",
+      "css": ".ds-bubble{position:relative;max-width:260px;padding:12px 14px;background:#fff;color:#0f1433;border:2px solid #1b2160;border-radius:16px;box-shadow:0 12px 28px rgba(15,20,51,.2);font:600 14px/1.4 'Readex Pro',system-ui,-apple-system,'Segoe UI',sans-serif}.ds-bubble::before{content:\"\";position:absolute;left:-8.5px;top:20px;width:12px;height:12px;background:inherit;border:2px solid #1b2160;border-top-color:transparent;border-right-color:transparent;transform:rotate(45deg)}"
     }
   ],
   "narrative": {
-    "northStar": "The Sunny Workbench",
-    "overview": "Turtle Lab is a bright, tidy workspace laid out on a sunlit desk. The page is a pale lavender desk washed by two soft glows of sunlight (warm yellow from the top-left, violet from the top-right). On it sit rounded white trays: the lesson list, the code tray, the drawing tray. Each floats on one soft navy shadow. Inside the trays sit the two serious tools. The **code board** is a dark navy slab with chalk-white monospace text. The **drawing paper** is a white sheet of green and violet graph paper with a green arrow marking where the turtle starts.\n\nThe workbench is warm and approachable but never babyish, because the learners are 10 to 18 and should feel taken seriously. It is also never a grown-up IDE: the one dark surface is the code board, and everything around it stays light, rounded and friendly. Controls are soft and tactile: fully rounded pill buttons with chunky bold labels that lift a pixel when touched, with one loud green Run button. Color is functional: green means go and success, amber means challenge and nudges, violet means focus and guidance, berry means stop and errors.\n\nThe workbench reads the same in both directions. Arabic mirrors the whole layout (RTL), but the code board, program output and code samples always stay left-to-right. High contrast replaces the whole desk with black and white surfaces and bright neon brand colors.",
+    "northStar": "The Girih Workbench",
+    "overview": "The app is one workbench that owns the window. A deep indigo L-shaped frame (the header across the top, the rail down the start side) holds a pale indigo ground. On the ground, white panels with 1 px indigo hairlines and 14 px corners: the lesson bar, the lesson strip, the code panel and the drawing panel. Code and drawing sit side by side at full height; everything else (lessons, gallery, projects, help, badges) slides out from the rail as a side panel and goes away again.\n\nThe world is girih tilework translated to an interface: one indigo ramp for structure, three meaning colours on top of it, and one signature, a girih rosette per level with one kite petal per lesson. The code board is the darkest surface (indigo 900), the drawing is white graph paper edge to edge. Surfaces are flat; elevation is kept for things that float over the workbench (side panels, menus, Robo's bubble, toasts).\n\nLearners are 10 to 18. The workbench is calm and serious enough to be taken seriously, with friendliness carried by Robo, the rosettes and the plain-language copy, not by decoration.",
     "keyCharacteristics": [
-      "Light, sunlit desk with frosted white trays; the code board is the only dark surface.",
-      "Fully rounded pills for every button, tag and chip; generous 14 to 20 px corners on everything else.",
-      "One floating shadow level for main panels; flat, hairline-bordered content inside them.",
-      "Color carries meaning (go, challenge, guide, stop), never decoration alone.",
-      "Bold, compact labels (650 to 800 weight) over regular-weight reading text.",
-      "Full RTL mirroring with LTR code; a complete high-contrast theme."
+      "Indigo frame (header plus rail), pale indigo ground, white hairline panels, dark indigo code board, white graph paper.",
+      "Colour by meaning only: turquoise runs, saffron marks the challenge and \"where you are\", pomegranate marks errors and an active Stop, deep indigo carries \"go on\".",
+      "Readex Pro for Latin and Arabic alike; JetBrains Mono for code. Both self-hosted.",
+      "Pills for actions, 10 px rounded squares for icon buttons, 14 px panels.",
+      "Flat at rest; shadows only on overlays.",
+      "Full RTL mirroring with code, output and the gutter staying LTR; a complete black-and-white high-contrast theme."
     ],
     "rules": [
       {
-        "name": "The Meaning-First Rule",
-        "body": "Every color says something: green = run, done, progress; amber = challenge, nudge, tip; violet = focus, guidance; berry = stop, error. Do not use a meaning color as decoration.",
+        "name": "The One Job Rule",
+        "body": "Turquoise = run. Saffron = challenge, current level, current step line. Pomegranate = error, and Stop only while it can stop. Indigo-800 = frame and \"go on\". A new control borrows a meaning colour only if it means that thing.",
         "section": "colors"
       },
       {
-        "name": "The One Dark Slab Rule",
-        "body": "Code Night appears only where code or program output lives (editor, `<pre>`, Output). The page is never dark outside high-contrast mode.",
+        "name": "The Ink-on-Turquoise Rule",
+        "body": "Text and icons on turquoise or filled saffron are dark (indigo-950, saffron-done-ink); white sits only on indigo-800 and above, and on pomegranate.",
         "section": "colors"
       },
       {
-        "name": "The Readable Red Rule",
-        "body": "White text never sits on Berry; buttons use Deep Berry.",
+        "name": "The Quiet Stop Rule",
+        "body": "At rest Stop is indigo-50 with indigo-500 text, not faded red; it turns pomegranate only during a run.",
         "section": "colors"
-      },
-      {
-        "name": "The Ink-on-Green Rule",
-        "body": "Text on Turtle Green or Mint Glow is Navy Ink (5.2:1 to 8.3:1), never white (3.1:1 to 1.9:1); in high contrast it is black on the neon green.",
-        "section": "colors"
-      },
-      {
-        "name": "The Bold Label Rule",
-        "body": "Anything you press or count is bold (650+); anything you read is regular (400). Do not set paragraphs bold for emphasis; use a labelled lead-in (for example \"Goal\", \"Challenge\") instead.",
-        "section": "typography"
       },
       {
         "name": "The Code Stays Latin Rule",
-        "body": "Code, output and Python samples are always LTR and monospace, even in Arabic.",
+        "body": "Code, output, the gutter, Variables and code chips are LTR and mono in both languages.",
         "section": "typography"
       },
       {
-        "name": "The One Float Rule",
-        "body": "Only the main trays float. New content goes inside a tray, flat, with a hairline border.",
-        "section": "elevation"
+        "name": "The Same Face Rule",
+        "body": "Arabic and English use the same family and weights; never substitute a system Arabic face or bold Arabic to compensate.",
+        "section": "typography"
       },
       {
-        "name": "The Touch Lift Rule",
-        "body": "Plain buttons lift 1 px on hover (`translateY(-1px)`); motion is cut to near zero under `prefers-reduced-motion`.",
+        "name": "The Flat Workbench Rule",
+        "body": "Nothing docked in the workbench casts a shadow; only overlays do, and every shadow is tinted indigo-900.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** put new UI inside an existing tray, flat, with a Hairline Blue (#d9e1f2) border and 14 to 18 px corners.",
-      "**Do** make every button, tag and chip a full pill (999px) with a 650+ weight label.",
-      "**Do** keep Run the only gradient-green button on screen; file and secondary actions stay transparent with a hairline border.",
-      "**Do** use color by meaning: green for go and done, amber for challenge, violet for focus and guidance, berry for stop and error.",
-      "**Do** ship a `body.hc` variant (black surfaces, white text, white or neon borders) and an RTL check for every new component; keep code and output LTR.",
-      "**Do** keep motion short (0.15 to 0.2 s, Robo's hop 0.6 s) and remove it under `prefers-reduced-motion`."
+      "Do take every colour from the `--g-*` tokens (or the older names remapped onto them: `--bg`, `--ink`, `--muted`, `--brand`, `--accent`, `--danger`, `--line`).",
+      "Do keep Run the only turquoise action and the first control in the code panel.",
+      "Do give new tools a rail entry and a side panel rather than a new region in the workbench.",
+      "Do use stroked 20px SVG icons (1.8 stroke, round caps) in the frame and icon buttons.",
+      "Do use logical properties (`inset-inline-start`, `margin-inline-start`) so RTL mirrors for free; keep code, output, Variables and the gutter LTR.",
+      "Do ship a `body.hc` rule (black, 2px white borders, turquoise / yellow meaning colours) with every new component, and check 1440, 1280, 1024 and 390px in both languages.",
+      "Do keep state changes in place (banners, chips, tags) so a run never shifts the workbench.",
+      "Do keep motion short and cut it under `prefers-reduced-motion` (scrolls become instant, no pop or burst, no Robo hops)."
     ],
     "donts": [
-      "**Don't** make it babyish or toy-like: no primary-color overload, bubbly cartoon fonts or sticker clutter. Learners are 10 to 18.",
-      "**Don't** make it look like a grown-up IDE: no dark page, dense toolbars or tiny gray text. The code board is the only dark surface.",
-      "**Don't** add a second shadow level or shadows on cards inside a tray.",
-      "**Don't** put white text on Berry (#ef476f); use Deep Berry (#c9184a).",
-      "**Don't** load a web font or any external asset for styling; the system font stack is deliberate.",
-      "**Don't** use continuous or looping animation (it slows the page and distracts); idle motion is short and timer-driven."
+      "Don't use saffron or pomegranate as decoration; saffron means challenge or \"you are here\", pomegranate means error or active Stop.",
+      "Don't put white text on turquoise or filled saffron.",
+      "Don't add shadows to docked panels or cards; shadows are for overlays.",
+      "Don't box the drawing inside a card with margins; the paper fills its pane.",
+      "Don't fade disabled controls to near-invisible; use indigo-500 text and dashed or hairline borders.",
+      "Don't load fonts or assets from a CDN; Readex Pro and JetBrains Mono are self-hosted for privacy and offline use.",
+      "Don't use continuous or looping animation."
     ]
   }
 }
