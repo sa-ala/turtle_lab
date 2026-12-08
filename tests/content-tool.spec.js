@@ -74,6 +74,13 @@ const BROKEN = [
   ["a malformed lesson id", (w) => { const a = w.json("lessons.json"); a[3].id = "Lesson 4"; w.put("lessons.json", a); }, /must look like "l12-short-title"/],
   ["a missing lesson field", (w) => { const a = w.json("lessons.json"); delete a[5].starterCode; w.put("lessons.json", a); }, /lessons\.json\[5\] is missing "starterCode"/],
   ["a level with no Arabic translation", (w) => { const a = w.json("lessons.json"); a[0].level = "Level 99: New"; w.put("lessons.json", a); }, /no Arabic for level "Level 99: New"/],
+  // F-037 lesson hints
+  ["a lesson with only one hint", (w) => { const a = w.json("lessons.json"); a[0].hints = ["only one"]; w.put("lessons.json", a); }, /lessons\.json\[0\]\.hints must hold 2 or 3 non-empty strings/],
+  ["a hint with an unpaired backtick", (w) => { const a = w.json("lessons.json"); a[0].hints[1] += " `oops"; w.put("lessons.json", a); }, /lessons\.json\[0\]\.hints\[1\] has an unpaired backtick/],
+  ["Arabic hints missing", (w) => { const a = w.json("lessons.ar.json"); delete a[2].hints; w.put("lessons.ar.json", a); }, /lessons\.ar\.json\[2\] is missing "hints"/],
+  ["Arabic hints of a lesson without hints", (w) => { const a = w.json("lessons.json"); delete a[2].hints; w.put("lessons.json", a); }, /lessons\.ar\.json\[2\] has hints but lessons\.json\[2\] has none/],
+  ["a different number of Arabic hints", (w) => { const a = w.json("lessons.ar.json"); a[0].hints.push("تلميح"); w.put("lessons.ar.json", a); }, /lessons\.ar\.json\[0\]\.hints has 3 hints but lessons\.json\[0\] has 2/],
+  ["an Arabic hint with different code", (w) => { const a = w.json("lessons.ar.json"); a[0].hints[0] = "الرقم داخل `t.forward(50)` هو عدد الخطوات."; w.put("lessons.ar.json", a); }, /lessons\.ar\.json\[0\]\.hints\[0\] must show the same `code`/],
   // F-021 gallery
   ["Arabic gallery misaligned", (w) => { const a = w.json("gallery.ar.json"); a.pop(); w.put("gallery.ar.json", a); }, /gallery\.ar\.json has 11 entries but gallery\.json has 12/],
   ["a duplicate gallery id", (w) => { const a = w.json("gallery.json"); a[1].id = a[0].id; w.put("gallery.json", a); }, /gallery\.json\[1\] reuses id "g-rainbow-spiral"/],

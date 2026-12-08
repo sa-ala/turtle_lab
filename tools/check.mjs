@@ -4,7 +4,7 @@
 // Exits 1 if any invariant in AGENTS.md section 6 is broken.
 import { readFileSync, existsSync } from "node:fs";
 import { offlineHtml, sha256, sri384, LIBS, OUT_DIR, LIB_DIR, OUT_LIB_DIR, GALLERY_DIR, OUT_GALLERY_DIR, galleryFiles, FONTS, FONT_DIR, OUT_FONT_DIR } from "./build-offline.mjs";
-import { validateGallery } from "./content.mjs";
+import { validateGallery, validateHints } from "./content.mjs";
 
 const app = readFileSync("app.html", "utf8");
 const landing = readFileSync("index.html", "utf8");
@@ -43,6 +43,8 @@ if (lessons) {
     if (lessonAr.length !== lessons.length) fail(`LESSON_AR has ${lessonAr.length} entries, lessons has ${lessons.length} (must be index-aligned)`);
     lessonAr.forEach((l, i) => { for (const f of AR_FIELDS) if (!(f in l)) fail(`LESSON_AR[${i}] missing "${f}"`); });
   }
+  // F-037: optional graded challenge hints, mirrored in Arabic with the same code.
+  for (const e of validateHints({ lessons, LESSON_AR: lessonAr })) fail(e.replace(/lessons\.ar\.json/g, "LESSON_AR").replace(/lessons\.json/g, "lessons"));
   // Stable lesson ids (F-002): present, well-formed, unique. Progress and badges are keyed by id.
   const ids = lessons.map((l) => l.id);
   ids.forEach((id, i) => { if (typeof id !== "string" || !/^l\d+-[a-z0-9-]+$/.test(id)) fail(`lessons[${i}].id "${id}" must look like "l12-short-title"`); });

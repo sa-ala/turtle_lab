@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In progress (PR 1 done, PR 2) |
+| Status | In progress (PR 1 and PR 2 done, PR 3) |
 | Priority | P2 |
 | Size | L (three PRs, a fourth optional) |
 | Depends on | F-024, F-028, F-032, F-034 |
@@ -157,9 +157,42 @@ RTL: the bubble follows the page direction, code stays LTR. High contrast: code 
 5. The Teacher switch: on by default; off hides Help me (the menu focuses Customize), removes the Ask link and the offers, gives general idle tips, closes open help, keeps the fix cheer, shows a toast and persists across reload; on brings them back. A malformed `hintsOff` reads as `false`.
 6. axe has no serious or critical issues with the offer open (Arabic) and on the Teacher & Parent panel in both languages; the two switches stack.
 
+## PR 3: graded hints for every lesson
+
+The challenge ladder said the same thing in every lesson (the challenge, the lesson hint, then Syntax Help). PR 3 gives each lesson its own hints toward its challenge.
+
+### Content
+
+- A new optional lesson field `hints`: 2 or 3 strings, graded. The first says where to look, the second gives the idea, and a third (when there is one) is a close nudge. None gives the whole answer (D-E): the learner still writes the last step. Code goes in `backticks` and shows as LTR code in the bubble (PR 1's `buddyRich`).
+- `LESSON_AR[i].hints` translates them at the same index. Code inside backticks stays English and identical, as in starter code and Syntax Help (rule 3).
+- All 51 lessons get hints (135 in each language). They are aimed at the challenge, not the starter: lessons 13 and 14 point at the broken line without writing it; the error ladder (with its fixed line) already covers a run that fails.
+- Hints are short (at most 122 characters) so the bubble stays small at 390 px.
+
+### UX
+
+| Situation | Rung 1 | Rungs 2 to 3 or 4 |
+| --- | --- | --- |
+| After a successful run, or the code changed, in a lesson with `hints` | "Your challenge: …" (as before) | The lesson's hints, one per **Another hint**; the last has **Open Syntax Help** |
+| The same, in a lesson without `hints` | The challenge (unchanged) | The lesson hint, then Syntax Help (unchanged) |
+
+The start ladder (Run first, the goal, the lesson hint) is unchanged: before the first run, the challenge hints would come too early. (This corrects the earlier plan, which had the start ladder use `hints` too.) The counter reads "Hint i of n" with n = 3 or 4, and stays on one line beside the Syntax Help button. A language switch re-renders the same rung in the other language.
+
+### Technical design
+
+- `helpLadder()`: when `lessons[current].hints` is non-empty, the challenge rungs are `helpChallenge` followed by one rung per hint, each read through `lessonData(current)` (Arabic when selected, English as the fallback), with `docs` on the last rung.
+- `tools/content.mjs` exports `validateHints(c)`, used by `validate()` (so `check` and `inject`) and by `tools/check.mjs`, like `validateGallery`. Errors: hints that are not 2 or 3 non-empty strings; an unpaired backtick; Arabic hints missing when the English lesson has them, present when it has none, a different number, or showing different `code` (the sorted backtick spans must match).
+- CSS: `.buddyActions .tourCount { white-space: nowrap }`.
+- No storage, I18N or markup change.
+
+### Acceptance criteria (PR 3)
+
+1. Every lesson has 2 or 3 hints in English and in Arabic, with the same code in each pair.
+2. After a successful run, Help me shows the challenge and then the lesson's hints in order, with the counter "Hint i of n", code in LTR `<code>`, and Open Syntax Help on the last; in Arabic too; a language switch keeps the rung.
+3. A lesson without `hints` keeps the generic challenge ladder.
+4. `content.mjs check`/`inject` and `check.mjs` reject each malformed case above, leaving `app.html` unchanged.
+
 ## Later PRs
 
-- **PR 3 (L, content):** an optional `hints` field (2–3 graded hints) per lesson in `lessons` and `LESSON_AR`, validated by `tools/content.mjs` and `tools/check.mjs`; the start and challenge ladders use it before the generic rungs.
 - **PR 4 (M, optional):** "What does this line do?" in Robo's menu: a 1–2 sentence explanation of the command word on the caret's line, from Syntax Help and a small bilingual glossary.
 
 ## Test plan
@@ -167,6 +200,9 @@ RTL: the bubble follows the page direction, code stays LTR. High contrast: code 
 `tests/buddy-help.spec.js` (new): AC1–AC9 in Chromium, both languages for the menu, the error ladder and axe; 1440 px and 390 px for bubble placement (on screen, not over the error banner). Lessons 13 and 14 via `selectLesson`. Quiet mode uses the default fixture; the fixed cheer uses `{ toured: true }`. Existing `tests/fixes.spec.js` GAP-28 compares the banner text without the Ask Robo link. Manual: high contrast and < 860 px with help open.
 
 ## Documentation updates
+
+PR 3: SPEC.md §4.2 (ladder table), §5.1 (the `hints` field and its Arabic), §12.2 (content tool), §14, baseline; ROADMAP F-037; AGENTS.md §3 test list, §4 (inject errors), §5 (Add a lesson).
+
 
 - [x] SPEC.md §3.3 (robot row), §4.2 (help and the fixed cheer), §7.4 (the banner link), §10.3 (keyboard), §12.1 (symbols), §14 (test map), baseline
 - [x] docs/ROADMAP.md: F-037 row and section

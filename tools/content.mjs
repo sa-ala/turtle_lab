@@ -79,7 +79,33 @@ export function validate(c) {
     if (Array.isArray(c.examples) && c.EXAMPLE_NAMES_AR.length !== c.examples.length) errs.push(`examples.names.ar.json has ${c.EXAMPLE_NAMES_AR.length} entries but examples.json has ${c.examples.length}: Arabic example names must be index-aligned`);
     c.EXAMPLE_NAMES_AR.forEach((v, i) => { if (!isStr(v) || !v.trim()) errs.push(`examples.names.ar.json[${i}] is missing or empty`); });
   }
+  errs.push(...validateHints(c));
   errs.push(...validateGallery(c));
+  return errs;
+}
+
+// F-037: optional graded challenge hints per lesson ("hints": 2-3 strings, code in `backticks`).
+// The Arabic entry has hints exactly when the English one does, the same number, and the same code.
+export function validateHints(c) {
+  const errs = [], isStr = (v) => typeof v === "string" && v.trim() !== "";
+  if (!Array.isArray(c.lessons)) return errs;
+  const code = (h) => (h.match(/`[^`]*`/g) || []).sort().join("\n");
+  const shape = (hs, at) => {
+    if (!Array.isArray(hs) || hs.length < 2 || hs.length > 3 || !hs.every(isStr)) { errs.push(`${at}.hints must hold 2 or 3 non-empty strings`); return false; }
+    hs.forEach((h, j) => { if ((h.match(/`/g) || []).length % 2) errs.push(`${at}.hints[${j}] has an unpaired backtick`); });
+    return true;
+  };
+  c.lessons.forEach((l, i) => {
+    const ar = Array.isArray(c.LESSON_AR) ? c.LESSON_AR[i] : undefined, en = `lessons.json[${i}]`, at = `lessons.ar.json[${i}]`;
+    const has = !!l && "hints" in l, arHas = !!ar && "hints" in ar;
+    if (!has) { if (arHas) errs.push(`${at} has hints but ${en} has none`); return; }
+    if (!shape(l.hints, en)) return;
+    if (!ar) return;
+    if (!arHas) { errs.push(`${at} is missing "hints" (${en} has ${l.hints.length})`); return; }
+    if (!shape(ar.hints, at)) return;
+    if (ar.hints.length !== l.hints.length) { errs.push(`${at}.hints has ${ar.hints.length} hints but ${en} has ${l.hints.length}`); return; }
+    l.hints.forEach((h, j) => { if (code(h) !== code(ar.hints[j])) errs.push(`${at}.hints[${j}] must show the same \`code\` as ${en}.hints[${j}]`); });
+  });
   return errs;
 }
 
