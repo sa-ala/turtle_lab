@@ -110,7 +110,10 @@ for (const lang of ["en", "ar"]) {
     await selectLesson(page, 12); // missing colon
     await runAndWait(page);
     const text = await page.evaluate(() => T("errorLine")(5, T("friendlyColon")).replace(/`/g, "")); // GAP-48: a missing colon has its own message; `:` renders as code
-    await expect(page.locator("#debugInfo")).toHaveText(text);
+    // F-037: the banner ends with the Ask Robo link; the guidance before it is unchanged
+    await expect(page.locator("#debugInfo .askBuddy")).toBeVisible();
+    const banner = await page.locator("#debugInfo").evaluate((el) => { const c = el.cloneNode(true); c.querySelectorAll(".askBuddy").forEach((b) => b.remove()); return c.textContent.replace(/\s+/g, " ").trim(); });
+    expect(banner).toBe(text);
     expect(text).toContain((await t(page, "friendlyColon")).replace(/`/g, ""));
   });
 

@@ -47,6 +47,7 @@ Forward-looking specs for agents and contributors. `SPEC.md` describes what exis
 | F-034 | The error is said once: the banner carries the message, the Errors tab counts it and holds Technical details | P2 | S | F-033, GAP-28 | 28 | Done |
 | F-035 | Syntax colours on the code board (keywords, builtins, numbers, strings, comments) | P2 | S | F-033 | — | Done |
 | F-036 | The Turtle strip reads the turtle: position, heading and pen on the closed strip | P3 | S | F-022, F-033 | — | Done |
+| F-037 | Robo helps when you ask: a ladder of hints for errors, the starter and the challenge; a cheer after a fix | P2 | L | F-024, F-028, F-032, F-034 | — | In progress (PR 1) |
 
 Suggested order: F-003, F-004, F-006 (independent quick wins) → F-001 → F-002 → F-005 → then P2 by maintainer preference.
 
@@ -441,3 +442,7 @@ A baby robot (default name Robo / روبو) welcomes first-time learners with a 
 ## F-036 The Turtle strip reads the turtle
 
 **Status: Done.** Tests in `tests/canvas-helpers.spec.js`. Full spec: [docs/specs/F-036-turtle-readout.md](specs/F-036-turtle-readout.md). The last cited departure from the F-033 finish review: the main board showed the turtle's position, heading and pen on the strip under the drawing, and the build showed only "Turtle". The closed strip now reads the first turtle, updated whenever the F-022 panel would be.
+
+## F-037 Robo helps when you ask
+
+**Status: In progress (PR 1 of 3, a fourth optional).** Approved by the maintainer on 2026-12-08 with the recommended defaults for decisions D-A to D-E. Tests in `tests/buddy-help.spec.js`. Full spec: [docs/specs/F-037-robo-helps.md](specs/F-037-robo-helps.md). Robo was a mascot, not a helper: a stuck learner could not ask it anything, and it never used the lesson's own hint. PR 1: **Help me with this lesson** in the robot menu and **Ask Robo for a hint** in the error banner open a ladder of hints, one per press (an error: where to look, what it means, then the fixed line when the fix follows from Python's message; the starter not yet run: Run first, the goal, the hint; otherwise the challenge, the hint, Syntax Help), and a run that works after an error gets a cheer. PR 2: Robo offers help after 3 failed runs and when idle, and a Teacher & Parent switch for hints. PR 3: graded hints written for each lesson. PR 4 (optional): "What does this line do?".

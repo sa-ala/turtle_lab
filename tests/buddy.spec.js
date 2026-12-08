@@ -49,8 +49,10 @@ test("AC2: the menu works with the mouse and the keyboard", async ({ page }) => 
   const menu = page.locator("#buddyMenu");
   await expect(menu).toBeVisible();
   await expect(page.locator("#buddy")).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#buddyCustomize")).toBeFocused();
+  await expect(page.locator("#buddyHelp")).toBeFocused(); // F-037: Help me comes first
   await expect(page.locator("#buddyCorner")).toBeHidden(); // only after the robot was moved
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#buddyCustomize")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.locator("#buddyReplay")).toBeFocused();
   await page.keyboard.press("ArrowDown");
@@ -61,7 +63,7 @@ test("AC2: the menu works with the mouse and the keyboard", async ({ page }) => 
   await page.keyboard.press("ArrowDown");
   await expect(page.locator("#buddyHide")).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator("#buddyCustomize")).toBeFocused(); // wraps
+  await expect(page.locator("#buddyHelp")).toBeFocused(); // wraps
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(page.locator("#buddy")).toBeFocused();
