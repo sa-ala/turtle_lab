@@ -424,7 +424,7 @@ test.describe("offers (not quiet)", () => {
     await page.click("#panelClose");
     await page.click("#buddy");
     await expect(page.locator("#buddyHelp")).toBeHidden();
-    await expect(page.locator("#buddyCustomize")).toBeFocused();
+    await expect(page.locator("#buddyLine")).toBeFocused(); // PR 4: explaining a line is not a hint, so it stays
     await page.keyboard.press("Escape");
     await selectLesson(page, MISSING_COLON);
     await failTimes(page, 3);
@@ -530,3 +530,127 @@ test("PR3 AC3: a lesson without hints keeps the generic challenge ladder", async
   await expect(text(page)).toHaveText(await say(page, "helpDocsTip"));
   await expect(docsBtn(page)).toBeFocused();
 });
+
+// PR 4: "What does this line do?" explains the line the text cursor is on, from the I18N glossary lineWords.
+const lineBtn = (page) => page.locator("#buddyLine");
+async function caretOnLine(page, n) {
+  await page.evaluate((n) => { const c = document.getElementById("code"), p = c.value.split("\n").slice(0, n - 1).join("\n").length + (n > 1 ? 1 : 0); c.focus(); c.setSelectionRange(p, p); }, n);
+}
+const explained = (page, n, word, arg) => page.evaluate(([n, w, a]) => { const v = T("lineWords")[w]; return (T("lineHead")(n) + " " + (typeof v === "function" ? v(a) : v)).replace(/`/g, ""); }, [n, word, arg]);
+
+test("PR4 AC1: the menu item explains the caret's line with its value; Open Syntax Help; Esc returns to the robot; the code is unchanged", async ({ page }) => {
+  await openApp(page);
+  const before = await page.inputValue("#code");
+  await caretOnLine(page, 4); // t.forward(100)
+  await page.click("#buddy");
+  await expect(lineBtn(page)).toHaveText(await t(page, "buddyLine"));
+  await lineBtn(page).click();
+  await expect(text(page)).toHaveText(await explained(page, 4, "forward", "100"));
+  await expect(page.locator("#buddyText code")).toHaveText(["100"]);
+  await expect(page.locator("#buddyLive")).toHaveText(await explained(page, 4, "forward", "100"));
+  await expect(docsBtn(page)).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(bubble(page)).toBeHidden();
+  await expect(page.locator("#buddy")).toBeFocused();
+  await caretOnLine(page, 1);
+  await page.click("#buddy");
+  await lineBtn(page).click();
+  await expect(text(page)).toHaveText(await explained(page, 1, "import", "turtle"));
+  await docsBtn(page).click();
+  await expect(bubble(page)).toBeHidden();
+  await expect(page.locator('.learn .tab[data-tab="syntax"]')).toHaveClass(/active/);
+  expect(await page.inputValue("#code")).toBe(before);
+});
+
+test("PR4 AC2: the explanation fits the line: commands after a dot, Python words, the learner's own functions, variables, comments, blank lines", async ({ page }) => {
+  await openApp(page);
+  const bad = await page.evaluate(() => {
+    const W = T("lineWords"), code = "def left():\n    t.forward(1)\ndef square(size):\n    t.forward(size)\n";
+    const cases = [
+      ["def left():", W.def("left")],
+      ['screen.onkey(left, "Left")', W.onkey],
+      ["left()", T("lineCall")("left")],
+      ["square(100)", T("lineCall")("square")],
+      ["t.left(90)", W.left("90")],
+      ["   ", T("lineBlank")],
+      ["# the roof", T("lineComment")],
+      ["size = 120", T("lineAssign")("size")],
+      ["count = count + 1", T("lineUpdate")("count")],
+      ["total += 50", T("lineAugment")("total")],
+      ['colors = ["red", "blue"]', T("lineList")("colors")],
+      ["for i in range(4):", W.for("i") + " " + W.range("4")],
+      ["x = random.randint(1, 5)", W.randint("1, 5") + " " + T("lineStore")("x")],
+      ["t = turtle.Turtle()", W.Turtle("t")],
+      ['print("for if while")', W.print],
+      ["t.circle(50, 90)", W.circle("50")],
+      ["t.forward(100)  # go", W.forward("100")],
+      ["if size > 100 and use_red:", W.if + " " + W.and],
+      ["hello there", T("lineUnknown")],
+    ];
+    return cases.filter(([l, want]) => lineExplain(l, code) !== want).map(([l, want]) => `${l}: got "${lineExplain(l, code)}", want "${want}"`);
+  });
+  expect(bad).toEqual([]);
+});
+
+test("PR4 AC3: every line of every lesson, example and Gallery piece is explained, in English and Arabic", async ({ page }) => {
+  await openApp(page);
+  for (const lang of ["en", "ar"]) {
+    if (lang === "ar") await page.selectOption("#langSelect", "ar");
+    const unknown = await page.evaluate(() => [...lessons.map((l) => l.starterCode), ...examples.map((e) => e.code), ...gallery.map((g) => g.code)]
+      .flatMap((p) => p.split("\n").filter((l) => lineExplain(l, p) === T("lineUnknown")).map((l) => l.trim())));
+    expect(unknown, `lines Robo cannot explain (${lang}): add their command to lineWords`).toEqual([]);
+  }
+});
+
+test("PR4 AC4: Arabic, LTR code, a language switch keeps the same line; it stays open while typing and closes on Run and a lesson change", async ({ page }) => {
+  await openApp(page);
+  await page.selectOption("#langSelect", "ar");
+  await caretOnLine(page, 3); // t = turtle.Turtle()
+  await page.click("#buddy");
+  await lineBtn(page).click();
+  await expect(text(page)).toHaveText(await explained(page, 3, "Turtle", "t"));
+  await expect(page.locator("#buddyText code").first()).toHaveAttribute("dir", "ltr");
+  await page.selectOption("#langSelect", "en");
+  await expect(text(page)).toHaveText(await explained(page, 3, "Turtle", "t"));
+  await expect(lineBtn(page)).toHaveText(await t(page, "buddyLine"));
+  await page.locator("#code").press("End");
+  await page.keyboard.type("  # mine");
+  await expect(bubble(page)).toBeVisible();
+  await runAndWait(page);
+  await expect(bubble(page)).toBeHidden();
+  await caretOnLine(page, 4);
+  await page.click("#buddy");
+  await lineBtn(page).click();
+  await expect(bubble(page)).toBeVisible();
+  await selectLesson(page, 1);
+  await expect(bubble(page)).toBeHidden();
+});
+
+test("PR4 AC5: it works with hints off and in Quiet mode, by keyboard, and writes nothing to storage", async ({ page }) => {
+  await openApp(page);
+  await page.evaluate(() => buddyHints(false));
+  const stored = await page.evaluate(() => JSON.stringify(localStorage));
+  await caretOnLine(page, 6); // turtle.done()
+  await page.locator("#buddy").focus();
+  await page.keyboard.press("Enter");
+  await expect(lineBtn(page)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(text(page)).toHaveText(await explained(page, 6, "done"));
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(stored);
+});
+
+for (const [lang, width] of [["en", 1440], ["ar", 390]]) {
+  test(`PR4 AC6: axe with a line explained (${lang}, ${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openApp(page);
+    if (lang === "ar") await page.selectOption("#langSelect", "ar");
+    await caretOnLine(page, 4);
+    await page.click("#buddy");
+    await lineBtn(page).click();
+    await expect(bubble(page)).toBeVisible();
+    const box = await bubble(page).boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}
