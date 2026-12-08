@@ -10,7 +10,7 @@ approved roadmap or a guarantee of browser compatibility.
 | Attribute | Baseline |
 | --- | --- |
 | Review date | 2026-12-08 |
-| Source revision | `26501ab` (F-037 PR 1) plus F-037 PR 2 (Robo offers help; the Teacher hints switch) |
+| Source revision | `e6cd623` (F-037 PR 2) plus F-037 PR 3 (graded challenge hints for every lesson) |
 | Primary sources | [index.html](index.html), [app.html](app.html) |
 | Supporting sources | [README.md](README.md), [LICENSE](LICENSE) |
 | Product | Turtle Lab |
@@ -234,7 +234,8 @@ off hopping; completions still get a bubble at the dock.
 | --- | --- | --- | --- |
 | The last run in this lesson ended in an error (`helpErr`; kept through edits, forgotten by the next run, a lesson change or a replaced program: Load Example, Gallery, a project, Reset lesson code, Syntax Help Try it) | Where to look: "Look at line N…", or "Read your code from the top…" with no line | What that kind of error means, with a one-line wrong/right example (`helpWhy<Kind>`) | The fixed line as text (`helpFix()`), or `helpNoFix` with **Open Syntax Help** |
 | No successful run yet in this lesson visit and the code equals the starter | Press Run first | The lesson goal, then change one thing | The lesson hint |
-| Otherwise | The lesson challenge, one change at a time | The lesson hint | Syntax Help has an example of every command, with **Open Syntax Help** |
+| Otherwise, for a lesson with `hints` (all 51, F-037 PR 3) | The lesson challenge, one change at a time | The lesson's first hint (where to look) | Its second hint (the idea), then a third where the lesson has one (a close nudge, never the whole answer); the last has **Open Syntax Help** |
+| Otherwise, for a lesson without `hints` | The lesson challenge, one change at a time | The lesson hint | Syntax Help has an example of every command, with **Open Syntax Help** |
 
 A time-limit error has two hints (what it means, then where to look) and a drawing-area error one. `helpFix()` shows a fix only when it follows from Python's message: a missing colon (the error line or the non-blank line above, `badInputHint()`'s rules; a trailing comment kept), a missing indent (the colon line's indent plus 4 spaces), a `NameError` on a colour name in `HELP_COLORS` (quoted), or an `AttributeError` whose name is within 2 edits of a command in `HELP_CMDS`. Robo never types into the code. Text between backticks shows as `<code dir="ltr">` with its spaces kept. The help bubble stays open while the learner edits, and closes on Run, a lesson change or a replaced program. Asking again in the same situation reopens the furthest hint reached (`helpAt`); a lesson change starts every ladder over. Help works in Quiet mode, ends the tour, and stores nothing. The Teacher & Parent switch "The robot buddy may give hints" (`hintsOff` in `tl.buddy.v1`) turns off Help me, the Ask Robo link and the offers, closes open help, and makes the idle nudge a general tip; the cheers stay.
 
@@ -349,13 +350,14 @@ examples or Try it buttons.
 | `challenge` | string | Extension task |
 | `tryThis` | string | Suggested experimentation/creative idea |
 | `teacherNote` | string | Adult-facing teaching guidance |
+| `hints` | string[] (optional) | 2 or 3 graded hints toward the challenge for Robo's challenge ladder (F-037 PR 3, §4.2); code in `backticks`. All 51 lessons have them |
 
 All baseline lessons have the same expected-result text: "Run the code and
 compare the drawing with the goal." All share three steps: run the starter;
 change one number, color, or command; run again and observe.
 
 `LESSON_AR` contains **51 index-aligned objects**, translating every lesson
-field above except `id`, `level` and `starterCode`. `LEVEL_AR` translates the ten
+field above except `id`, `level` and `starterCode` (`hints` exactly when the English lesson has them, the same number, with the same code in backticks). `LEVEL_AR` translates the ten
 English level names. `lessonData(i)` merges the Arabic fields over the English
 base when Arabic is selected, with the base available as fallback.
 
@@ -1197,7 +1199,10 @@ writes the content arrays to a git-ignored `content/` folder as pretty JSON.
 exact existing format, so an unedited round trip is byte-identical. Invalid
 JSON, misaligned Arabic arrays, missing lesson fields, levels without Arabic,
 bad or duplicate ids, and invalid gallery pieces (unknown lesson ids or levels,
-not 2–3 remix ideas) abort `inject` with `app.html` unchanged. The site never
+not 2–3 remix ideas), and invalid lesson `hints` (not 2–3 strings, an unpaired
+backtick, or Arabic hints that are missing, a different number, or show
+different code; F-037) abort `inject` with `app.html` unchanged; `check.mjs`
+runs the same hint checks. The site never
 needs this tool.
 
 The only build-like step is `node tools/build-offline.mjs`, which generates
@@ -1355,7 +1360,7 @@ for the limitations above.
 | Calmer first screen (F-025) | Header at most 72 px and one-row drawing controls at 1280 and 1440 px in both languages; Copy, Export, XY, Pointer and Save PNG from the More and Tools menus; XY/Pointer `aria-checked`, persistence and the Tools indicator in both languages; menu keyboard, Esc focus return, one menu at a time with the robot menu, closed by a click outside, Tab, a run or a language switch; menus inside the viewport at 390, 800 and 1280 px; print; axe with each menu open (covered by `tests/toolbars.spec.js`, `tests/a11y.spec.js`) |
 | Girih workbench (F-033) | At 1440/1280/1024 px in both languages the frame, lesson bar, whole code board and drawing fit the window and the paper fills its pane; each rail button opens its panel (tabs, title, focus) and Esc, close, a second press and the backdrop close it; rosettes (one petal per lesson, progress, reload, reset); previous/next; choosing a lesson in the panel; the run-mode radio group; Run and frame colours; same-origin fonts; Robo in the rail (`tests/workbench.spec.js`) |
 | Robot buddy (F-024) | Dock side per language, menu by mouse and keyboard, Customize preview/Save/Cancel, plain-text names and default per language, badge unlocks and reset behavior, malformed `tl.buddy.v1`, drag with click threshold and persistence, clamping on resize, keyboard move, Return to corner, Hide and the Teacher switch, print, axe with menu/dialog/bubble in both languages; welcome tour steps, hops beside each target, name field, Back/Next/Skip/✕/Esc, persistence, Replay, deep link, Arabic at 800 px, no drag during the tour, axe on tour steps; first-run and first-error tips beside their targets and only once, no tip during a Step run, completion and badge messages with Try it on, level welcome once, menu placement while away, Quiet mode, idle nudge timing with a fake clock (covered by `tests/buddy.spec.js`) |
-| Robo helps (F-037) | Help me first and focused in the robot menu in both languages; the start ladder (Run first, goal, hint) with the counter, focus and announcement; the challenge ladder and Open Syntax Help; lessons 13 and 14 from Ask Robo with the rule as code and the fixed line (4 spaces kept), the code unchanged; a misspelled or capitalised command and an unquoted colour fixed, no fix for an unknown name or a missing bracket; open while typing, closed by Run, Reset lesson code and a lesson change, Esc back to the robot, the furthest hint kept; Quiet mode, no storage writes, Ask Robo hidden with the robot; cheers after a fix only, in turn, not instead of the first-run tip, not in Quiet mode; Arabic with LTR code and a re-render on a language switch; axe and placement at 1440 and 390 px in both languages; high contrast; PR 2: the offer on the third failed run (not before, once per visit, none after asking, a success restarts the count, Yes/No, focus unchanged, Quiet mode, Arabic, closed by Run), the idle offer and the general tip in a finished lesson, the Teacher hints switch (hidden Help me and Ask link, no offers, open help closed, cheer kept, toast, persistence) and axe on the Teacher panel (covered by `tests/buddy-help.spec.js`) |
+| Robo helps (F-037) | Help me first and focused in the robot menu in both languages; the start ladder (Run first, goal, hint) with the counter, focus and announcement; the challenge ladder and Open Syntax Help; lessons 13 and 14 from Ask Robo with the rule as code and the fixed line (4 spaces kept), the code unchanged; a misspelled or capitalised command and an unquoted colour fixed, no fix for an unknown name or a missing bracket; open while typing, closed by Run, Reset lesson code and a lesson change, Esc back to the robot, the furthest hint kept; Quiet mode, no storage writes, Ask Robo hidden with the robot; cheers after a fix only, in turn, not instead of the first-run tip, not in Quiet mode; Arabic with LTR code and a re-render on a language switch; axe and placement at 1440 and 390 px in both languages; high contrast; PR 2: the offer on the third failed run (not before, once per visit, none after asking, a success restarts the count, Yes/No, focus unchanged, Quiet mode, Arabic, closed by Run), the idle offer and the general tip in a finished lesson, the Teacher hints switch (hidden Help me and Ask link, no offers, open help closed, cheer kept, toast, persistence) and axe on the Teacher panel; PR 3: every lesson's hints in both languages with the same code, the challenge ladder from a lesson's hints in Arabic with LTR code and a language switch, the generic ladder for a lesson without hints (covered by `tests/buddy-help.spec.js`; the hint validation errors by `tests/content-tool.spec.js`) |
 | Persistence resilience | Malformed JSON, non-array progress, duplicate/invalid indexes, fractional selection, invalid mode/speed/zoom, empty draft, storage denial/quota, multiple tabs |
 
 Use isolated storage contexts for independent scenarios and named fixtures for

@@ -57,16 +57,21 @@ test("AC2: with the starter not yet run, the ladder is Run first, the goal, then
   await expect(page.locator("#buddyLive")).toHaveText(`${await say(page, "helpCount", 3, 3)}. ${await say(page, "helpHint", l.hint)}`);
 });
 
-test("AC3: after a successful run the ladder is the challenge, and its last hint opens Syntax Help", async ({ page }) => {
+test("AC3: after a successful run the ladder is the challenge, then the lesson's hints; the last one opens Syntax Help", async ({ page }) => {
   await openApp(page);
   await runAndWait(page);
   await openHelp(page);
   const l = await lesson(page);
+  expect(l.hints).toHaveLength(2);
   await expect(text(page)).toHaveText(await say(page, "helpChallenge", l.challenge));
+  await expect(docsBtn(page)).toHaveCount(0);
   await more(page).click();
-  await expect(text(page)).toHaveText(await say(page, "helpHint", l.hint));
+  await expect(text(page)).toHaveText(plain(l.hints[0]));
+  await expect(page.locator("#buddyText code")).toHaveText(["t.forward(100)"]);
+  await expect(page.locator("#buddyText code")).toHaveAttribute("dir", "ltr");
   await more(page).click();
-  await expect(text(page)).toHaveText(await say(page, "helpDocsTip"));
+  await expect(text(page)).toHaveText(plain(l.hints[1]));
+  await expect(count(page)).toHaveText(await say(page, "helpCount", 3, 3));
   await expect(docsBtn(page)).toBeFocused();
   await docsBtn(page).click();
   await expect(bubble(page)).toBeHidden();
@@ -473,3 +478,55 @@ for (const lang of ["en", "ar"]) {
     expect(await seriousViolations(page)).toEqual([]);
   });
 }
+
+// PR 3: every lesson's own graded challenge hints (lessons[i].hints, LESSON_AR[i].hints).
+test("PR3 AC1: every lesson has 2 or 3 challenge hints, in English and Arabic, with the same code", async ({ page }) => {
+  await openApp(page);
+  const bad = await page.evaluate(() => {
+    const code = (h) => (h.match(/`[^`]*`/g) || []).sort().join("|");
+    return lessons.flatMap((l, i) => {
+      const en = l.hints, ar = LESSON_AR[i].hints;
+      if (!Array.isArray(en) || en.length < 2 || en.length > 3) return [`${l.id}: ${en && en.length} hints`];
+      if (!Array.isArray(ar) || ar.length !== en.length) return [`${l.id}: Arabic has ${ar && ar.length}`];
+      return en.flatMap((h, j) => code(h) === code(ar[j]) ? [] : [`${l.id} hint ${j + 1}: code differs`]);
+    });
+  });
+  expect(bad).toEqual([]);
+});
+
+test("PR3 AC2: Arabic: a lesson with three hints climbs challenge, then hints 1-3; code is LTR; a switch to English keeps the hint", async ({ page }) => {
+  await openApp(page);
+  await page.selectOption("#langSelect", "ar");
+  await selectLesson(page, 11);
+  await runAndWait(page);
+  await openHelp(page);
+  const l = await lesson(page);
+  expect(l.hints).toHaveLength(3);
+  await expect(text(page)).toHaveText(await say(page, "helpChallenge", l.challenge));
+  for (let j = 0; j < 3; j++) {
+    await more(page).click();
+    await expect(text(page)).toHaveText(plain(l.hints[j]));
+    await expect(count(page)).toHaveText(await say(page, "helpCount", j + 2, 4));
+  }
+  await expect(page.locator("#buddyText code").first()).toHaveAttribute("dir", "ltr");
+  await expect(more(page)).toHaveCount(0);
+  await expect(docsBtn(page)).toBeVisible();
+  await page.selectOption("#langSelect", "en");
+  const en = await lesson(page);
+  await expect(text(page)).toHaveText(plain(en.hints[2]));
+  await expect(count(page)).toHaveText(await say(page, "helpCount", 4, 4));
+});
+
+test("PR3 AC3: a lesson without hints keeps the generic challenge ladder", async ({ page }) => {
+  await openApp(page);
+  await page.evaluate(() => { delete lessons[0].hints; delete LESSON_AR[0].hints; });
+  await runAndWait(page);
+  await openHelp(page);
+  const l = await lesson(page);
+  await expect(text(page)).toHaveText(await say(page, "helpChallenge", l.challenge));
+  await more(page).click();
+  await expect(text(page)).toHaveText(await say(page, "helpHint", l.hint));
+  await more(page).click();
+  await expect(text(page)).toHaveText(await say(page, "helpDocsTip"));
+  await expect(docsBtn(page)).toBeFocused();
+});
