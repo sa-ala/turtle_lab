@@ -3017,7 +3017,7 @@ function buddySay(fn,opts={}){if(buddy.off||buddy.hidden)return;clearTimeout(bud
 function buddyPassing(){if(tourIdx<0&&!$("buddyBubble").hidden&&$("buddyActions").hidden&&!buddyMoving)buddyHush()}
 // F-032: at home the robot tucks against the window edge while it would sit on the code or the drawing, and comes back on hover, focus or when it speaks
 function buddyTuck(){let d=$("buddyDock"),tuck=false;if(d&&!d.hidden&&!buddy.pos&&!buddyAt&&tourIdx<0&&!buddyMoving&&$("buddyBubble").hidden&&$("buddyMenu").hidden){let r=buddyHomeRect();tuck=[document.querySelector(".editwrap"),$("stage")].some(el=>{if(!el||!el.getClientRects().length)return false;let a=el.getBoundingClientRect();return r.left<a.right-12&&r.right>a.left+12&&r.top<a.bottom-12&&r.bottom>a.top+12})}if(d)d.classList.toggle("tucked",tuck)}
-function buddyHush(){clearTimeout(buddySay.t);buddySayFn=null;buddyAvoid=[];helpOn=null;helpOffer=null;$("buddyBubble").hidden=true;$("buddyActions").hidden=true;$("buddyActions").innerHTML="";buddyHome()}
+function buddyHush(){clearTimeout(buddySay.t);if(buddyQueue?.kind!=="level"){clearTimeout(buddyEvent.t);buddyQueue=null}buddySayFn=null;buddyAvoid=[];helpOn=null;helpOffer=null;$("buddyBubble").hidden=true;$("buddyActions").hidden=true;$("buddyActions").innerHTML="";buddyHome()}
 // ✕, or Esc while the bubble or robot has focus: ends the tour, or closes a tip (help and its offers give focus back to the robot, F-037)
 function buddyClose(){if(tourIdx>=0){endTour();return}let back=(helpOn||helpOffer)&&$("buddyBubble").contains(document.activeElement);buddyHush();if(back)$("buddy").focus()}
 // The robot never hops while a program runs, waits for input() or listens, or while a dialog is open
