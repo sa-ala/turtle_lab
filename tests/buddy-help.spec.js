@@ -2,7 +2,7 @@
 // for the situation (an error, the starter not yet run, the challenge); a run that works after an error gets a cheer.
 // docs/specs/F-037-robo-helps.md, SPEC.md §4.2.
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, openApp, t, runAndWait, selectLesson, menuClick } from "./fixtures.js";
+import { test, expect, openApp, t, runAndWait, selectLesson, menuClick, openLearnTab } from "./fixtures.js";
 
 const text = (page) => page.locator("#buddyText");
 const bubble = (page) => page.locator("#buddyBubble");
@@ -312,3 +312,164 @@ test("AC9: high contrast keeps code in the bubble legible", async ({ page }) => 
   expect(await c.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor])).toEqual(["rgb(255, 255, 255)", "rgb(0, 0, 0)"]);
   expect(await seriousViolations(page)).toEqual([]);
 });
+
+// ---- PR 2: offers and the Teacher & Parent switch ----
+const yes = (page) => page.locator('#buddyActions [data-help="yes"]');
+const no = (page) => page.locator('#buddyActions [data-help="no"]');
+const failTimes = async (page, n) => { for (let i = 0; i < n; i++) await runAndWait(page); };
+const settle = (page) => page.waitForTimeout(600); // events are queued for 60 ms and retried every 400 ms
+
+test.describe("offers (not quiet)", () => {
+  test.use({ buddy: { toured: true, seen: ["first-run", "first-error"] } });
+
+  test("PR2 AC1: the third failed run in a row brings an offer; Yes opens the error hints; focus stays put", async ({ page }) => {
+    await openApp(page);
+    await selectLesson(page, MISSING_COLON);
+    await failTimes(page, 2);
+    await settle(page);
+    await expect(bubble(page)).toBeHidden();
+    await page.focus("#code");
+    await runAndWait(page);
+    await expect(text(page)).toHaveText(await t(page, "helpOffer"));
+    await expect(yes(page)).toHaveText(await t(page, "helpYes"));
+    await expect(no(page)).toHaveText(await t(page, "helpNo"));
+    await expect(page.locator("#buddyLive")).toHaveText(await t(page, "helpOffer"));
+    await expect(page.locator("#code")).toBeFocused(); // an offer never takes focus
+    await yes(page).click();
+    await expect(text(page)).toHaveText(await say(page, "helpLook", 5));
+    await expect(more(page)).toBeFocused();
+    // once per lesson visit: no second offer after more failures
+    await failTimes(page, 3);
+    await settle(page);
+    await expect(bubble(page)).toBeHidden();
+  });
+
+  test("PR2 AC1: No closes the offer and gives focus to the robot; a success resets the count; a lesson change allows a new offer", async ({ page }) => {
+    await openApp(page);
+    await selectLesson(page, MISSING_COLON);
+    await failTimes(page, 3);
+    await expect(text(page)).toHaveText(await t(page, "helpOffer"));
+    await no(page).click();
+    await expect(bubble(page)).toBeHidden();
+    await expect(page.locator("#buddy")).toBeFocused();
+    await failTimes(page, 3);
+    await settle(page);
+    await expect(bubble(page)).toBeHidden(); // already offered in this visit
+    await selectLesson(page, 0);
+    await selectLesson(page, MISSING_COLON);
+    const broken = await page.inputValue("#code");
+    await failTimes(page, 2);
+    await page.fill("#code", broken.replace("range(4)\n", "range(4):\n"));
+    await runAndWait(page); // a success: cheered, and the count starts over
+    await page.click("#buddyBubbleClose");
+    await page.fill("#code", broken);
+    await failTimes(page, 2);
+    await settle(page);
+    await expect(bubble(page)).toBeHidden();
+    await runAndWait(page);
+    await expect(text(page)).toHaveText(await t(page, "helpOffer"));
+  });
+
+  test("PR2 AC1: asking for help first means no offer; an offer is re-rendered in Arabic and closes on Run", async ({ page }) => {
+    await openApp(page);
+    await selectLesson(page, MISSING_COLON);
+    await runAndWait(page);
+    await ask(page).click();
+    await page.keyboard.press("Escape");
+    await failTimes(page, 3);
+    await settle(page);
+    await expect(bubble(page)).toBeHidden();
+    await selectLesson(page, BAD_INDENT);
+    await failTimes(page, 3);
+    await expect(text(page)).toHaveText(await t(page, "helpOffer"));
+    await page.selectOption("#langSelect", "ar");
+    await expect(text(page)).toHaveText(await t(page, "helpOffer"));
+    await expect(yes(page)).toHaveText(await t(page, "helpYes"));
+    expect(await seriousViolations(page)).toEqual([]);
+    await runAndWait(page); // closes the offer; no second offer in this visit
+    await settle(page);
+    await expect(bubble(page)).toBeHidden();
+  });
+
+  test("PR2 AC2: idle in an unfinished lesson offers a hint for it; idle in a finished lesson gives a general tip", async ({ page }) => {
+    await page.clock.install();
+    await openApp(page);
+    await page.clock.fastForward("03:30");
+    await expect(text(page)).toHaveText(await page.evaluate(() => T("helpOfferIdle")(iso(lessonData(current).title))));
+    await yes(page).click();
+    await expect(text(page)).toHaveText(await say(page, "helpRunFirst"));
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => complete(current));
+    await page.evaluate(() => buddyHush());
+    await page.clock.fastForward("05:30");
+    await expect(bubble(page)).toBeVisible();
+    expect(await t(page, "idleTips")).toContain(await text(page).textContent());
+  });
+
+  test("PR2 AC3: the Teacher & Parent switch turns hints off: no Help me, no Ask link, no offers, general idle tips; it persists", async ({ page }) => {
+    await page.clock.install();
+    await openApp(page);
+    await openLearnTab(page, "teacher");
+    const sw = page.locator("#buddyHintsOn");
+    await expect(sw).toBeChecked();
+    await expect(page.locator("label:has(#buddyHintsOn)")).toContainText(await t(page, "buddyHintsShow"));
+    await sw.uncheck();
+    await expect(page.locator("#toast")).toHaveText(await t(page, "hintsOffToast"));
+    expect((await page.evaluate(() => JSON.parse(localStorage.getItem("tl.buddy.v1")))).hintsOff).toBe(true);
+    await page.click("#panelClose");
+    await page.click("#buddy");
+    await expect(page.locator("#buddyHelp")).toBeHidden();
+    await expect(page.locator("#buddyCustomize")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await selectLesson(page, MISSING_COLON);
+    await failTimes(page, 3);
+    await settle(page);
+    await expect(ask(page)).toHaveCount(0);
+    await expect(bubble(page)).toBeHidden();
+    await page.clock.fastForward("03:30");
+    await expect(bubble(page)).toBeVisible();
+    expect(await t(page, "idleTips")).toContain(await text(page).textContent());
+    await page.reload();
+    await page.waitForFunction(() => typeof pyState !== "undefined" && pyState === "ready");
+    await openLearnTab(page, "teacher");
+    await expect(page.locator("#buddyHintsOn")).not.toBeChecked();
+    await page.locator("#buddyHintsOn").check();
+    await expect(page.locator("#toast")).toHaveText(await t(page, "hintsOnToast"));
+    await page.click("#panelClose");
+    await page.click("#buddy");
+    await expect(page.locator("#buddyHelp")).toBeFocused();
+  });
+
+  test("PR2 AC3: turning hints off closes open help and hides an Ask link already in the banner; the fix cheer stays", async ({ page }) => {
+    await openApp(page);
+    await selectLesson(page, MISSING_COLON);
+    await runAndWait(page);
+    await ask(page).click();
+    await page.evaluate(() => buddyHints(false));
+    await expect(bubble(page)).toBeHidden();
+    await expect(ask(page)).toBeHidden();
+    await page.fill("#code", (await page.inputValue("#code")).replace("range(4)\n", "range(4):\n"));
+    await runAndWait(page);
+    await expect(text(page)).toHaveText((await page.evaluate(() => T("tipFixed")))[0]);
+  });
+});
+
+test("PR2 AC1: Quiet mode drops the offer", async ({ page }) => {
+  await openApp(page); // the default fixture: quiet
+  await selectLesson(page, MISSING_COLON);
+  await failTimes(page, 3);
+  await settle(page);
+  await expect(bubble(page)).toBeHidden();
+});
+
+for (const lang of ["en", "ar"]) {
+  test(`PR2 AC4: axe on the Teacher & Parent panel with both switches (${lang})`, async ({ page }) => {
+    await openApp(page);
+    if (lang === "ar") await page.selectOption("#langSelect", "ar");
+    await openLearnTab(page, "teacher");
+    await expect(page.locator("label:has(#buddyHintsOn)")).toContainText(await t(page, "buddyHintsShow"));
+    const [a, b] = await Promise.all([page.locator("label:has(#buddyTeacherOn)").boundingBox(), page.locator("label:has(#buddyHintsOn)").boundingBox()]);
+    expect(b.y, "the switches stack").toBeGreaterThanOrEqual(a.y + a.height);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}
