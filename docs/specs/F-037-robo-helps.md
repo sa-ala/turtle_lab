@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In progress (PR 1) |
+| Status | In progress (PR 1 done, PR 2) |
 | Priority | P2 |
 | Size | L (three PRs, a fourth optional) |
 | Depends on | F-024, F-028, F-032, F-034 |
@@ -125,9 +125,40 @@ RTL: the bubble follows the page direction, code stays LTR. High contrast: code 
 9. Arabic: strings translated, code LTR inside the RTL bubble; axe has no serious or critical issues with the help bubble open in both languages; high contrast legible.
 10. No new network requests, no storage writes from help, all existing tests green.
 
+## PR 2: offers and the Teacher & Parent switch
+
+### User experience
+
+- **After 3 failed runs in a row** in one lesson visit (runs that end in an error; Stop does not count, a successful run, a lesson change or a replaced program starts the count over), Robo offers help from the dock: "Want a hint? I can help you find the bug." with **Yes, a hint** and **No, thanks**. Yes opens the help ladder (focus moves into it); No, ✕ or Esc close the offer and give focus to the robot. The offer comes at most once per lesson visit, and not at all once the learner has asked for help in that visit. It is a tip: it waits while Robo is busy, never takes focus (the live region reads it), closes after 15 s or on Run, and is dropped in Quiet mode. The first error ever still gets the F-024 first-error tip.
+- **The idle nudge** (same timing: 3 min idle, at most once per 5 min, not in Quiet mode) offers a hint for the lesson while it is unfinished: "Stuck on “title”? I have a hint for you." with the same two buttons. In a finished lesson, or with hints off, it gives one of the four general tips as before.
+- **Teacher & Parent** gets a second switch under "Show the robot buddy": **The robot buddy may give hints** (on by default). Off hides Help me in the menu and the Ask Robo link (also one already in the banner), drops the offers, closes help or an offer that is open, and makes the idle nudge a general tip; the cheers and every other tip stay. A toast confirms each change. It persists.
+
+| Key | en | ar |
+| --- | --- | --- |
+| `helpOffer` | Want a hint? I can help you find the bug. | هل تريد تلميحًا؟ يمكنني مساعدتك في إيجاد الخطأ. |
+| `helpOfferIdle` | (t) => Stuck on “${t}”? I have a hint for you. | (t) => هل توقفت عند «${t}»؟ لدي تلميح لك. |
+| `helpYes` | Yes, a hint | نعم، تلميح |
+| `helpNo` | No, thanks | لا، شكرًا |
+| `buddyHintsShow` | The robot buddy may give hints | يمكن للصديق الروبوت تقديم التلميحات |
+| `hintsOnToast` | Robot hints are on | تلميحات الروبوت مفعّلة |
+| `hintsOffToast` | Robot hints are off | تلميحات الروبوت متوقفة |
+
+### Technical design
+
+- `run()` counts failed runs in `helpFails` (reset on success, by `lessonFresh()` and `helpForget()`) and passes `{offer}` to `buddyEvent("runError")` when the count reaches 3, nothing was offered or asked in this visit (`helpOffered`, also set by `helpOpen()`) and hints are on. `buddyTip` shows `helpOfferShow("fails")` after the first-error tip has been seen; the idle branch shows `helpOfferShow("idle")` for an unfinished lesson. `helpOffer` marks an open offer (cleared by `buddyHush()`); `buddyUI()` re-renders it on a language switch; Run closes it.
+- Storage: `tl.buddy.v1` gains an optional boolean `hintsOff` (default `false`), read by `sanitizeBuddy()` like the other flags. This is additive: no existing field changes meaning, a stored value without it reads as hints on, and an older build ignores it, so the key keeps its version and needs no migration. `buddyHints(on)` writes it; the Teacher panel's `#buddyHintsOn` checkbox calls it.
+
+### Acceptance criteria
+
+1. Two failed runs: no offer. The third: the offer with both buttons, announced, focus unchanged. Yes opens the error ladder at hint 1 with focus on Another hint; No closes it and focuses the robot.
+2. No second offer in the same lesson visit, and none after the learner asked for help; a success restarts the count; after a lesson change a new offer can come.
+3. Quiet mode drops the offer; the offer re-renders on a language switch and closes on Run.
+4. Idle in an unfinished lesson: the lesson offer, whose Yes opens the ladder; idle in a finished lesson: a general tip.
+5. The Teacher switch: on by default; off hides Help me (the menu focuses Customize), removes the Ask link and the offers, gives general idle tips, closes open help, keeps the fix cheer, shows a toast and persists across reload; on brings them back. A malformed `hintsOff` reads as `false`.
+6. axe has no serious or critical issues with the offer open (Arabic) and on the Teacher & Parent panel in both languages; the two switches stack.
+
 ## Later PRs
 
-- **PR 2 (S):** after 3 failed runs in a row in one lesson visit, Robo offers "Want a hint?" (Yes opens help, No closes; once per lesson visit; not in Quiet mode; waits while busy like other tips). The idle nudge becomes a lesson-specific offer ("Stuck on *title*? I have a hint.") with the same timing. Teacher & Parent gets "Robo may give hints" (stored in `tl.buddy.v1` as a new boolean, sanitized like the others): off hides Help me, the Ask Robo link and the offers.
 - **PR 3 (L, content):** an optional `hints` field (2–3 graded hints) per lesson in `lessons` and `LESSON_AR`, validated by `tools/content.mjs` and `tools/check.mjs`; the start and challenge ladders use it before the generic rungs.
 - **PR 4 (M, optional):** "What does this line do?" in Robo's menu: a 1–2 sentence explanation of the command word on the caret's line, from Syntax Help and a small bilingual glossary.
 

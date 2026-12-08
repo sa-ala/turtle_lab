@@ -181,9 +181,9 @@ test("AC5: malformed tl.buddy.v1 never throws and each bad field falls back on i
     expect(await page.evaluate(() => ({ ...buddy }))).toMatchObject({ name: "", color: "teal", antenna: "bulb", hidden: false, pos: null });
     await expect(page.locator("#buddy")).toBeVisible();
   }
-  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ name: 7, color: "plaid", antenna: "spring", eyes: null, accessory: "bow", hidden: "yes", off: 1, seen: ["ok", 3, "BAD!", "ok"], pos: { x: "1", y: 0.5 } })), KEY);
+  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ name: 7, color: "plaid", antenna: "spring", eyes: null, accessory: "bow", hidden: "yes", off: 1, hintsOff: "yes", seen: ["ok", 3, "BAD!", "ok"], pos: { x: "1", y: 0.5 } })), KEY);
   await reopen(page);
-  expect(await page.evaluate(() => ({ ...buddy }))).toMatchObject({ name: "", color: "teal", antenna: "spring", eyes: "round", accessory: "bow", hidden: false, off: false, seen: ["ok"], pos: null });
+  expect(await page.evaluate(() => ({ ...buddy }))).toMatchObject({ name: "", color: "teal", antenna: "spring", eyes: "round", accessory: "bow", hidden: false, off: false, hintsOff: false, seen: ["ok"], pos: null });
   await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ pos: { x: 5, y: -2 } })), KEY);
   await reopen(page);
   expect(await page.evaluate(() => buddy.pos)).toEqual({ x: 1, y: 0 });
@@ -590,8 +590,8 @@ test.describe("tips (not quiet)", () => {
     await expect(bubble(page)).toBeHidden();
     await page.clock.fastForward("01:00");
     await expect(bubble(page)).toBeVisible();
-    const tips = await t(page, "idleTips");
-    expect(tips).toContain(await tourText(page).textContent());
+    // F-037 PR 2: in an unfinished lesson the nudge offers a hint for it (tests/buddy-help.spec.js covers the general tips)
+    await expect(tourText(page)).toHaveText(await page.evaluate(() => T("helpOfferIdle")(iso(lessonData(current).title))));
     await page.click("#buddyBubbleClose");
     await page.clock.fastForward("03:30"); // idle again, but within 5 minutes of the last nudge
     await expect(bubble(page)).toBeHidden();
