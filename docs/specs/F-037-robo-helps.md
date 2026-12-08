@@ -2,9 +2,9 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In progress (PR 1 and PR 2 done, PR 3) |
+| Status | Done (PR 1 to PR 4) |
 | Priority | P2 |
-| Size | L (three PRs, a fourth optional) |
+| Size | L (four PRs) |
 | Depends on | F-024, F-028, F-032, F-034 |
 | Related gaps | — |
 | Owner / agent | Claude Code |
@@ -18,7 +18,7 @@ Robo (F-024) is a mascot, not a helper (SPEC.md §3.3, §4.2). After the welcome
 - The learner can ask Robo for help at any time, from its menu and from the error banner.
 - Help comes as a short ladder of hints, one per press, fitted to the situation: an error, code still at the starter, or the challenge. The first hint never gives the answer.
 - Robo cheers when a run works right after an error ("You fixed it!").
-- Later PRs: Robo offers help (never a hint itself) after repeated errors and when idle, with lesson-specific idle tips; a Teacher & Parent switch for hints; graded hints written for each lesson; optionally, "What does this line do?".
+- Later PRs (all done): Robo offers help (never a hint itself) after repeated errors and when idle, with lesson-specific idle tips; a Teacher & Parent switch for hints; graded hints written for each lesson; optionally, "What does this line do?".
 
 ## Non-goals
 
@@ -191,15 +191,47 @@ The start ladder (Run first, the goal, the lesson hint) is unchanged: before the
 3. A lesson without `hints` keeps the generic challenge ladder.
 4. `content.mjs check`/`inject` and `check.mjs` reject each malformed case above, leaving `app.html` unchanged.
 
-## Later PRs
+## PR 4: What does this line do?
 
-- **PR 4 (M, optional):** "What does this line do?" in Robo's menu: a 1–2 sentence explanation of the command word on the caret's line, from Syntax Help and a small bilingual glossary.
+Approved by the maintainer on 2026-12-08 ("go ahead"). A learner reading a starter, an example or their own code can ask Robo what one line does, without leaving the editor.
+
+### UX
+
+- **🔍 What does this line do?** is the robot menu's second item, after Help me. It explains the line the text cursor is on, in the bubble at the dock: "Line N:" then 1 to 3 short sentences. Code is LTR `<code>`. **Open Syntax Help** (focused) opens the Syntax Help panel; ✕ or Esc gives focus back to the robot.
+- It explains the first two known words on the line, in order, with the call's own value where that helps: `t.forward(size)` → "Moves the turtle forward `size` steps…". Turtle, screen and `random` commands count only after a dot (`t.left`), Python words only without one, so a learner's own `def left():` is explained as a new function, not as the turtle's turn.
+- `def`, `for`, `import` and `global` name the word that follows (`for i …`: "Each time round, `i` holds the next value"); `t = turtle.Turtle()` names the turtle `t`; another assignment adds "The answer is stored in the variable `x`".
+- Lines with no known word: a blank line, a comment, a variable (a value, a list, a new value from its old one, `+=`), a call of the learner's own function (when the program defines it), else "I don't know this line yet" with Syntax Help. Every line of the 51 lessons, 13 examples and 12 Gallery pieces gets an explanation.
+- The bubble stays open while the learner types (the explanation is of the line as it was when asked), closes on Run, a lesson change or a replaced program, and re-renders in the other language on a switch. It stores nothing.
+- It is not a hint: it explains code, as Syntax Help does, and never gives an answer. So it stays available in Quiet mode and with the Teacher & Parent hints switch off.
+
+### Strings
+
+`buddyLine` (menu), `lineHead(n)`, `lineBlank`, `lineComment`, `lineAssign(n)`, `lineList(n)`, `lineUpdate(n)`, `lineAugment(n)`, `lineStore(n)`, `lineCall(n)`, `lineUnknown`, and the glossary `lineWords` (63 words: turtle and screen commands, `random.choice`/`randint`, `append`, and Python words), in `I18N` `en` and `ar`. Entries that show a value are functions of the argument text, wrapped by `lineCode()` (code, cut to 28 characters).
+
+### Technical design
+
+- `lineOpen()` snapshots `{n, text, code}` from `E.code.selectionStart` and calls `lineShow()` (sticky bubble, actions, `lineOn` set; `helpOn`/`helpOffer` cleared, and `helpShow`/`helpOfferShow` clear `lineOn`). `buddyHush` clears `lineOn`; `run()`, `helpForget()` and `buddyClose()` treat it like open help; `buddyUI()` re-renders it.
+- `lineExplain(line, code)` blanks string contents (keeping positions), drops a trailing comment, scans words with `LINE_BARE` (Python words, no dot) against the rest (dot words), reads arguments with `lineArgs()` (balanced brackets) and `lineFirst()` (first top-level argument, except `LINE_ALL_ARGS`), and names follow-on words for `LINE_NAMED` and assignment targets for `LINE_TARGET`.
+- `check.mjs`: nested string tables in `I18N`/`DEBUG_I18N` (`lineWords`) need the same keys in both languages.
+- No storage or content change.
+
+### Acceptance criteria (PR 4)
+
+1. The menu item explains the caret's line with its value, focuses Open Syntax Help, which opens Syntax Help; Esc gives focus back to the robot; the code is unchanged.
+2. Each kind of line gets the right explanation (dot and bare words, the learner's own functions, variables, lists, updates, `+=`, comments, blank lines, strings and trailing comments ignored, unknown).
+3. Every line of every lesson, example and Gallery piece is explained, in English and Arabic.
+4. Arabic with LTR code; a language switch keeps the same line; open while typing; closed by Run and a lesson change.
+5. Works with hints off, in Quiet mode and by keyboard; writes nothing to storage.
+6. axe has no serious or critical issues with a line explained (English at 1440 px, Arabic at 390 px), and the bubble is on screen.
 
 ## Test plan
 
 `tests/buddy-help.spec.js` (new): AC1–AC9 in Chromium, both languages for the menu, the error ladder and axe; 1440 px and 390 px for bubble placement (on screen, not over the error banner). Lessons 13 and 14 via `selectLesson`. Quiet mode uses the default fixture; the fixed cheer uses `{ toured: true }`. Existing `tests/fixes.spec.js` GAP-28 compares the banner text without the Ask Robo link. Manual: high contrast and < 860 px with help open.
 
 ## Documentation updates
+
+PR 4: SPEC.md §3.3 (menu and ids), §4.2 (What does this line do?), §10.3 (focus), §12.1 (symbols), §14, baseline; ROADMAP F-037 done; AGENTS.md §3 test list.
+
 
 PR 3: SPEC.md §4.2 (ladder table), §5.1 (the `hints` field and its Arabic), §12.2 (content tool), §14, baseline; ROADMAP F-037; AGENTS.md §3 test list, §4 (inject errors), §5 (Add a lesson).
 

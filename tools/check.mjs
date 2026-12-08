@@ -93,6 +93,14 @@ for (const [name, dict] of [["I18N", I18N], ["DEBUG_I18N", DEBUG]]) {
   const en = Object.keys(dict.en || {}), ar = new Set(Object.keys(dict.ar || {}));
   for (const k of en) if (!ar.has(k)) fail(`${name}.ar missing key "${k}"`);
   for (const k of ar) if (!(k in dict.en)) fail(`${name}.en missing key "${k}"`);
+  // Nested string tables (F-037 lineWords) need the same keys in both languages too.
+  for (const k of en) {
+    const e = dict.en[k], a = dict.ar && dict.ar[k];
+    if (!e || typeof e !== "object") continue;
+    if (!a || typeof a !== "object") { fail(`${name}.ar.${k} must be an object like ${name}.en.${k}`); continue; }
+    for (const s of Object.keys(e)) if (!(s in a)) fail(`${name}.ar.${k} missing key "${s}"`);
+    for (const s of Object.keys(a)) if (!(s in e)) fail(`${name}.en.${k} missing key "${s}"`);
+  }
 }
 
 // Every id used via $("x") should exist in the markup (or be a known optional hook).

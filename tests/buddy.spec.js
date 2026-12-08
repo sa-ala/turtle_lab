@@ -52,6 +52,8 @@ test("AC2: the menu works with the mouse and the keyboard", async ({ page }) => 
   await expect(page.locator("#buddyHelp")).toBeFocused(); // F-037: Help me comes first
   await expect(page.locator("#buddyCorner")).toBeHidden(); // only after the robot was moved
   await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#buddyLine")).toBeFocused(); // F-037 PR 4
+  await page.keyboard.press("ArrowDown");
   await expect(page.locator("#buddyCustomize")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.locator("#buddyReplay")).toBeFocused();
